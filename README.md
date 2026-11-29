@@ -210,6 +210,15 @@ Keep in mind:
 
 `npm audit` reports a "high" issue in a file-matching library used only by the Tailwind build tool on your computer. It never reaches the published site and takes no outside input, so it needs no action. Do not run `npm audit fix --force`; it downgrades the build tool.
 
+## Robyho portfolio (`/portfolio`)
+
+A separate personal portfolio lives in `site/portfolio/` and is published at `/portfolio` (for example `hug-atelier.vercel.app/portfolio`). It shares the domain and the security headers with the lookbook, nothing else: no links between the two, its own styles, scripts and fonts, and the lookbook's offline copy (`sw.js`) never touches it.
+
+- **Edit the content:** everything shown comes from `site/portfolio/content.js`, with the same rules as `products.js`. The current text is sample copy; replace every school, company, date and number before sharing the link.
+- **Preview:** `npm run serve`, then open http://localhost:8080/portfolio. Opening the file straight from the folder does not work, because the page uses `/portfolio/…` addresses.
+- **Change the design:** `src/portfolio/styles.css`, then `npm run build:portfolio` (or `npm run build` for both sites).
+- **Search engines:** like the lookbook, it is marked `noindex` and blocked in `robots.txt`, so it is reachable only by its link.
+
 ## Files
 
 ```

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types hug-sw">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0E0F11">
+  <meta name="color-scheme" content="dark light">
+  <title>Robyho · Portfolio</title>
+  <!-- Standalone page: absolute /portfolio/ paths, nothing shared with the lookbook. -->
+  <link rel="icon" href="/portfolio/assets/icons/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/portfolio/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/portfolio/assets/css/portfolio.css">
+  <script src="/portfolio/content.js" defer></script>
+  <script src="/portfolio/assets/js/portfolio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <a class="bar-mark" href="#top" data-name>Robyho</a>
+    <nav class="bar-nav" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact" class="bar-cta">Contact</a>
+    </nav>
+    <span class="bar-progress" aria-hidden="true"><i id="progress"></i></span>
+  </header>
+
+  <main>
+    <!-- 01 Hero: the name fills the screen, then zooms through as you scroll. -->
+    <section id="top" class="hero" data-scene data-tone="dark">
+      <div class="hero-stage">
+        <p class="hero-kicker reveal"><span data-role></span><span class="dot" aria-hidden="true"></span><span data-location></span></p>
+        <h1 class="hero-name" id="hero-name" data-name>Robyho</h1>
+        <p class="hero-intro" data-intro></p>
+        <p class="hero-cue" aria-hidden="true"><span>Scroll</span><i></i></p>
+      </div>
+    </section>
+
+    <!-- 02 Executive summary: words light up with the scroll. -->
+    <section id="about" class="summary" data-scene data-tone="dark" aria-labelledby="about-h">
+      <div class="summary-stage">
+        <p class="eyebrow"><span>01</span>Executive summary</p>
+        <h2 id="about-h" class="sr-only">Executive summary</h2>
+        <p class="summary-text" id="summary-text"></p>
+        <dl class="metrics" id="metrics"></dl>
+      </div>
+    </section>
+
+    <!-- 03 Education and business projects (light chapter). -->
+    <section id="work" class="work" data-tone="light" aria-labelledby="work-h">
+      <div class="wrap">
+        <p class="eyebrow"><span>02</span>Education &amp; projects</p>
+        <article class="edu reveal" id="education"></article>
+        <h2 id="work-h" class="section-title reveal">Selected business projects</h2>
+      </div>
+      <div class="rail" id="rail" data-scene>
+        <div class="rail-stage">
+          <ol class="rail-track" id="projects"></ol>
+          <p class="rail-hint" aria-hidden="true"><span id="rail-count">01</span><i><b id="rail-bar"></b></i><span id="rail-total">04</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Experience and leadership. -->
+    <section id="experience" class="exp" data-tone="dark" aria-labelledby="exp-h">
+      <div class="wrap">
+        <p class="eyebrow"><span>03</span>Experience &amp; leadership</p>
+        <h2 id="exp-h" class="section-title reveal">Where I've led</h2>
+        <ol class="exp-list" id="experience-list"></ol>
+      </div>
+    </section>
+
+    <!-- 05 Contact. -->
+    <section id="contact" class="contact" data-tone="dark" aria-labelledby="contact-h">
+      <div class="wrap">
+        <p class="eyebrow"><span>04</span>Contact</p>
+        <h2 id="contact-h" class="contact-title" data-contact-heading></h2>
+        <p class="contact-note reveal" data-contact-note></p>
+        <div class="contact-row reveal">
+          <a class="contact-mail" id="contact-mail" href="#contact"></a>
+          <button type="button" class="contact-copy" id="contact-copy">Copy</button>
+        </div>
+        <ul class="contact-links reveal" id="contact-links"></ul>
+      </div>
+      <footer class="foot">
+        <span>© <span id="year"></span> <span data-name>Robyho</span></span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- A project card expands into this case study. -->
+  <dialog class="case" id="case" aria-labelledby="case-title">
+    <div class="case-panel" id="case-panel">
+      <button type="button" class="case-close" id="case-close" aria-label="Close">
+        <span aria-hidden="true"></span>
+      </button>
+      <p class="case-meta" id="case-meta"></p>
+      <h3 class="case-title" id="case-title"></h3>
+      <p class="case-result" id="case-result"></p>
+      <dl class="case-body" id="case-body"></dl>
+      <ul class="tags" id="case-tags"></ul>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">This portfolio needs JavaScript to show its content.</p></noscript>
+</body>
+</html>
