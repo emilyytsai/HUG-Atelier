@@ -1,7 +1,10 @@
 /*
- * 3D view, the default on wide screens with motion allowed: each section becomes a
- * panel standing in depth and the scroll flies the camera from one to the next.
- * One button, fixed bottom left, switches between the two; the choice is kept.
+ * 3D view, the default on wide screens with motion allowed. The sections stand edge to
+ * edge around the inside of a ring; the scroll turns the ring, so the next page swings
+ * in from the right. Seen from inside, the near ends of the ring loom larger, so the
+ * tops of the pages curve up toward the sides.
+ * One button, fixed bottom left, switches between the ring and the flat page; the page
+ * on show shrinks into the ring or grows back out to fill the screen. The choice is kept.
  * Narrow screens and reduced motion get the flat page and no switch.
  * DOM only (the site's policy allows no innerHTML); every node goes back where it was.
  */
@@ -15,10 +18,13 @@
 
   const allowed = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
   const KEY = "roby-portfolio-view";
-  const GAP = 1500; // px of depth between panels
+  const REST = 0.74; // a page's size in the ring, against the full screen
+  const ANGLE = 24; // degrees of ring per page
+  const MORPH_MS = 750;
   const names = ["Roby Ho", "About", "Projects", "Experience", "Contact"];
 
   let on = false;
+  let busy = false;
   let panels = [];
   let marks = [];
   let fly = null;
@@ -27,10 +33,14 @@
   let rail = null;
   let hint = null;
   let cam = 0;
+  let lockCam = null;
   let raf = 0;
   let current = -1;
+  let morph = 0; // 0: the page fills the screen, 1: it stands in the ring
+  let anim = null;
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
   const step = () => window.innerHeight * 1.1;
   const el = (tag, cls) => {
     const n = document.createElement(tag);
@@ -39,7 +49,7 @@
   };
   const sections = () => Array.from(document.querySelectorAll("main > section, footer.closing"));
 
-  function mark3d(is3d) {
+  function setLabel(is3d) {
     label.textContent = is3d ? "Flat view" : "3D view";
   }
 
@@ -56,8 +66,12 @@
     window.scrollTo({ top: i * step(), behavior: smooth ? "smooth" : "auto" });
   }
 
+  function animate(to, done) {
+    anim = { from: morph, to, start: performance.now(), done };
+  }
+
   function enter(start) {
-    if (on || !allowed.matches) return;
+    if (on || busy || !allowed.matches) return;
     if (start === undefined) start = sectionInView();
     panels = sections();
     marks = panels.map((p) => {
@@ -67,7 +81,7 @@
     });
 
     fly = el("div", "fly");
-    fly.append(el("div", "fly__glow"), el("div", "fly__floor"));
+    fly.append(el("div", "fly__ground"), el("div", "fly__glow"), el("div", "fly__floor"));
     world = el("div", "fly__world");
     panels.forEach((p) => {
       p.classList.add("fly__panel");
@@ -82,16 +96,16 @@
       b.type = "button";
       const dot = el("i");
       dot.setAttribute("aria-hidden", "true");
-      const label = el("span");
-      label.textContent = names[i] || "Section " + (i + 1);
-      b.append(label, dot);
+      const name = el("span");
+      name.textContent = names[i] || "Section " + (i + 1);
+      b.append(name, dot);
       b.addEventListener("click", () => goTo(i));
       rail.append(b);
     });
     fly.append(rail);
 
     hint = el("p", "fly__hint");
-    hint.textContent = "Scroll to move through the page";
+    hint.textContent = "Scroll to turn the pages";
     fly.append(hint);
 
     track = el("div", "fly__track");
@@ -102,16 +116,27 @@
     root.classList.remove("pre-3d");
     root.dataset.tone = "dark";
     on = true;
-    mark3d(true);
+    busy = true;
+    setLabel(true);
 
     cam = start;
+    current = -1;
+    morph = 0;
     goTo(start, false);
-    loop();
+    animate(1, () => (busy = false));
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
   }
 
   function leave() {
-    if (!on) return;
-    const at = current < 0 ? 0 : current;
+    if (!on || busy) return;
+    busy = true;
+    lockCam = Math.round(cam);
+    animate(0, restore);
+  }
+
+  function restore() {
+    const at = lockCam === null ? 0 : lockCam;
     cancelAnimationFrame(raf);
     panels.forEach((p, i) => {
       p.classList.remove("fly__panel", "is-current");
@@ -123,43 +148,65 @@
     track.remove();
     root.classList.remove("is-3d");
     on = false;
+    busy = false;
+    lockCam = null;
     current = -1;
-    mark3d(false);
+    setLabel(false);
     if (panels[at]) panels[at].scrollIntoView({ block: "start" });
     window.dispatchEvent(new Event("scroll"));
   }
 
-  function loop() {
-    raf = requestAnimationFrame(loop);
-    const target = clamp(window.scrollY / step(), 0, panels.length - 1);
-    cam += (target - cam) * 0.1;
-    if (Math.abs(target - cam) < 0.0005) cam = target;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
 
+    if (anim) {
+      const p = clamp((now - anim.start) / MORPH_MS, 0, 1);
+      morph = anim.from + (anim.to - anim.from) * ease(p);
+      if (p >= 1) {
+        const done = anim.done;
+        anim = null;
+        if (done) done();
+        if (!on) return;
+      }
+    }
+
+    // The camera follows the scroll; it holds still while the page grows back out.
+    if (lockCam !== null) {
+      cam += (lockCam - cam) * 0.25;
+    } else {
+      const target = clamp(window.scrollY / step(), 0, panels.length - 1);
+      cam += (target - cam) * 0.1;
+      if (Math.abs(target - cam) < 0.0005) cam = target;
+    }
+
+    // Ring geometry: pages REST wide, touching edge to edge, ANGLE degrees apart.
     const vw = window.innerWidth;
+    const scale = 1 + (REST - 1) * morph;
+    const width = vw * scale;
+    const radius = width / (2 * Math.sin((ANGLE * Math.PI) / 360));
     panels.forEach((p, i) => {
-      const d = i - cam; // > 0: ahead of the camera, < 0: flown past
-      const side = i % 2 ? 1 : -1;
-      const weave = Math.min(Math.max(d, 0), 1);
-      const z = d > 0 ? -d * GAP : -d * GAP * 0.5;
-      const x = side * weave * vw * 0.22;
-      const ry = -side * weave * 14;
-      const opacity = d > 0 ? clamp(1 - (d - 1.4) / 1.2, 0, 1) : clamp(1 + d / 0.4, 0, 1);
-      p.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(var(--fly-rest))`;
+      const d = i - cam;
+      const far = clamp(1 - (Math.abs(d) - 1.5) / 0.6, 0, 1);
+      const opacity = Math.abs(d) < 0.5 ? 1 : far * morph;
+      p.style.transform =
+        `translateZ(${radius.toFixed(1)}px) rotateY(${(-d * ANGLE).toFixed(3)}deg) ` +
+        `translateZ(${(-radius).toFixed(1)}px) scale(${scale.toFixed(4)})`;
       p.style.opacity = opacity.toFixed(3);
       p.style.visibility = opacity < 0.01 ? "hidden" : "visible";
-      p.style.zIndex = String(100 - Math.round(Math.abs(d) * 10));
+      p.style.borderRadius = (28 * morph).toFixed(1) + "px";
     });
     fly.style.setProperty("--cam", cam.toFixed(4));
+    fly.style.setProperty("--morph", morph.toFixed(4));
 
-    const now = Math.round(cam);
-    if (now !== current) {
-      current = now;
+    const at = Math.round(cam);
+    if (at !== current) {
+      current = at;
       panels.forEach((p, i) => {
-        p.inert = i !== now;
-        p.classList.toggle("is-current", i === now);
+        p.inert = i !== at;
+        p.classList.toggle("is-current", i === at);
       });
-      Array.from(rail.children).forEach((b, i) => (i === now ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
-      const id = panels[now] && panels[now].id;
+      Array.from(rail.children).forEach((b, i) => (i === at ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+      const id = panels[at] && panels[at].id;
       document.querySelectorAll(".nav__links a[href^='#']").forEach((a) =>
         a.hash === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"),
       );
@@ -167,7 +214,7 @@
     if (window.scrollY > 40) hint.classList.add("is-gone");
   }
 
-  // Page links fly to their panel instead of scrolling the flat page.
+  // Page links turn the ring to their page instead of scrolling the flat page.
   document.addEventListener(
     "click",
     (e) => {
@@ -185,6 +232,7 @@
   );
 
   sw.addEventListener("click", () => {
+    if (busy) return;
     if (on) {
       localStorage.setItem(KEY, "flat");
       leave();
@@ -194,22 +242,27 @@
     }
   });
   allowed.addEventListener("change", () => {
-    if (!allowed.matches) leave();
-    else if (localStorage.getItem(KEY) !== "flat") enter();
+    if (!allowed.matches) {
+      if (on) {
+        anim = null;
+        lockCam = Math.round(cam);
+        restore();
+      }
+    } else if (localStorage.getItem(KEY) !== "flat") enter();
   });
   window.addEventListener("keydown", (e) => {
-    if (!on || e.target.closest("input, textarea, dialog")) return;
-    if (e.key === "ArrowDown" || e.key === "PageDown") {
+    if (!on || busy || e.target.closest("input, textarea, dialog")) return;
+    if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === "ArrowRight") {
       e.preventDefault();
       goTo(Math.min(current + 1, panels.length - 1));
-    } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+    } else if (e.key === "ArrowUp" || e.key === "PageUp" || e.key === "ArrowLeft") {
       e.preventDefault();
       goTo(Math.max(current - 1, 0));
     }
   });
 
-  // Default: 3D, unless the visitor picked Flat before. A link to a section opens on it.
-  mark3d(false);
+  // Default: 3D, unless the visitor picked flat before. A link to a section opens on it.
+  setLabel(false);
   if (allowed.matches && localStorage.getItem(KEY) !== "flat") {
     const hashed = location.hash ? sections().findIndex((s) => "#" + s.id === location.hash) : -1;
     enter(Math.max(0, hashed));

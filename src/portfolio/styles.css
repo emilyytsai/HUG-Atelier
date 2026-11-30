@@ -1352,38 +1352,45 @@ html.is-3d .nav {
   box-shadow: none;
 }
 .fly {
-  --fly-rest: 0.8;
   position: fixed;
   inset: 0;
   z-index: 10;
   overflow: hidden;
-  perspective: 1100px;
-  perspective-origin: 50% 46%;
+  /* The camera stands inside the ring: the near ends loom, so page tops curve up. */
+  perspective: 2000px;
+  perspective-origin: 50% 52%;
+}
+.fly__ground {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(ellipse 70% 50% at 50% 42%, rgb(62 76 89 / 0.55), transparent 70%),
     var(--color-charcoal);
+  opacity: var(--morph, 1);
 }
 .fly__glow {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 46%, rgb(201 206 212 / 0.12), transparent 38%);
+  opacity: var(--morph, 1);
   pointer-events: none;
 }
-/* The floor: a slate grid running away under the panels, moving with the camera. */
+/* The floor: a slate grid under the ring, sliding sideways as the ring turns. */
 .fly__floor {
   position: absolute;
   left: -60%;
   right: -60%;
-  top: 58%;
+  top: 60%;
   height: 160vh;
   transform-origin: 50% 0;
-  transform: rotateX(78deg);
+  transform: rotateX(80deg);
   background-image:
     linear-gradient(rgb(201 206 212 / 0.16) 1px, transparent 1px),
     linear-gradient(90deg, rgb(201 206 212 / 0.16) 1px, transparent 1px);
   background-size: 120px 120px;
-  background-position: 0 calc(var(--cam, 0) * 480px);
+  background-position: calc(var(--cam, 0) * -420px) 0;
   mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 50%, transparent);
+  opacity: var(--morph, 1);
   pointer-events: none;
 }
 .fly__world {
@@ -1441,13 +1448,22 @@ html.is-3d .mo-wh strong .mo-w {
   z-index: 200;
   display: grid;
   gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  /* Its own dark ground, so the dots read over a light page swinging past. */
+  background: rgb(14 15 17 / 0.85);
+  box-shadow: 0 0 0 1px rgb(244 244 242 / 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: var(--morph, 1);
   transform: translateY(-50%);
 }
 .fly__chapter {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
+  justify-content: center;
+  width: 36px;
   min-height: 44px;
   font: inherit;
   font-size: var(--t-small);
@@ -1455,6 +1471,13 @@ html.is-3d .mo-wh strong .mo-w {
   cursor: pointer;
 }
 .fly__chapter span {
+  position: absolute;
+  right: 46px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(14 15 17 / 0.85);
+  white-space: nowrap;
+  pointer-events: none;
   opacity: 0;
   transform: translateX(6px);
   transition:
