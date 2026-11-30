@@ -2501,3 +2501,17 @@ html {
   bottom: auto;
   pointer-events: auto;
 }
+
+/* The ASI heading lights up word by word as it scrolls in. */
+#asi-h .mo-w {
+  color: rgb(242 241 251 / 0.3);
+  transition: color 160ms ease;
+}
+#asi-h .mo-w.is-on {
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  #asi-h .mo-w {
+    color: #fff;
+  }
+}
