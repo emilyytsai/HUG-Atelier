@@ -2095,9 +2095,20 @@ html[data-tone="light"] .nav {
   }
 }
 .hero__tagline {
+  max-width: 34em;
   font-family: var(--font-display);
-  font-size: var(--t-h3);
+  font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.4;
   color: #dcdcf5;
+}
+.hero__tagline q {
+  quotes: "“" "”";
+}
+.hero__tagline cite {
+  font-style: normal;
+  color: var(--muted);
+  white-space: nowrap;
 }
 .hero__lead {
   max-width: 34em;
