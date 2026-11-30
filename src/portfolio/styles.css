@@ -1932,7 +1932,8 @@ html.reel-open footer.closing {
 .tl.is-model .tl__card:focus-visible {
   z-index: 9999 !important;
 }
-.tl.is-model .tl__events:has(.tl__card:hover) .tl__card:not(:hover) {
+#asi:not(.is-stars) .tl.is-model .tl__events:has(.tl__card:hover) .tl__card:not(:hover),
+#asi.is-stars .tl.is-model .tl__events:has(.tl__card:hover) .tl__card.is-told:not(:hover) {
   opacity: 0.4 !important;
 }
 .tl.is-model .tl__thumb {
@@ -1940,10 +1941,14 @@ html.reel-open footer.closing {
 }
 .tl.is-model .tl__card:hover .tl__thumb,
 .tl.is-model .tl__card:focus-visible .tl__thumb {
+  /* Thin, since the poster grows several times over on hover. */
   box-shadow:
-    0 0 0 2px var(--color-paper),
-    0 0 36px rgb(214 226 240 / 0.55),
-    0 18px 40px rgb(0 0 0 / 0.6);
+    0 0 0 0.4px var(--color-paper),
+    0 0 8px rgb(214 226 240 / 0.45),
+    0 4px 10px rgb(0 0 0 / 0.6);
+}
+#asi.has-model.is-peek .asi__head {
+  opacity: 0;
 }
 .tl.is-model .tl__card:hover .tl__thumb img {
   transform: none;

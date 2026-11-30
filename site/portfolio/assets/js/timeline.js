@@ -181,7 +181,7 @@
   const g = canvas.getContext("2d");
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
-  const GROW = 1.6; // how much a hovered poster grows
+  const FILL = 0.84; // a hovered poster grows to this share of the screen's height
   const FZ = n * 0.82; // zoom that fills the screen with one semester
   const HOME = { yaw: -3, pitch: 60, zoom: 0.95, mz: 1, px: 0, py: 190, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.56, op: 1 };
   const tgt = { ...HOME };
@@ -536,8 +536,8 @@
 
     // The posters, placed over the canvas: bottom centre on the stalk's end, leaning partway with the model.
     for (const c of cards) {
-      c.big += ((c.hot && c.vis > 0.5 ? 1 : 0) - c.big) * 0.2;
-      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis) * (1 + (GROW - 1) * c.big);
+      c.big += ((c.hot && c.vis > 0.5 ? 1 : 0) - c.big) * 0.18;
+      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis) * (c.gf || 1);
       const sway = Math.sin(t / 1900 + c.phase) * 3;
       const ry = Math.max(-38, Math.min(38, -cur.yaw * 0.35 - ((c.at.x - V.W / 2) / V.W) * 22 + sway));
       const rx = Math.max(-30, Math.min(30, (cur.pitch - 60) * 0.35 + Math.cos(t / 2300 + c.phase) * 2));
@@ -548,6 +548,8 @@
       c.card.style.opacity = (cur.op * c.vis).toFixed(3);
       c.card.style.pointerEvents = c.vis > 0.5 ? "auto" : "none";
     }
+    // While a poster is enlarged, the heading steps aside.
+    section.classList.toggle("is-peek", cards.some((c) => c.big > 0.25));
     // Semester buttons stay out of sight (they only show for the keyboard), kept by their cluster.
     terms.forEach((term, i) => {
       const m = curve((i + 0.5) / n);
@@ -618,15 +620,20 @@
     for (const c of live) {
       const x = c.at.x + c.want.x;
       const y = c.at.y + c.want.y;
-      const grow = 1 + (GROW - 1) * c.big; // a grown poster stays on screen too
-      const w = c.w * grow;
-      const h = c.h * grow;
+      // Hovered, it grows toward nearly the whole screen, and stays on it.
+      const e = c.big * c.big * (3 - 2 * c.big);
+      const fill = Math.min((FILL * H) / c.h, (0.9 * W) / c.w);
+      c.gf = 1 + (Math.max(1, fill) - 1) * e;
+      const w = c.w * c.gf;
+      const h = c.h * c.gf;
+      const roof = top + (84 - top) * e;
       if (x - w / 2 < 16) c.want.x += 16 - (x - w / 2);
       if (x + w / 2 > W - 16) c.want.x -= x + w / 2 - (W - 16);
-      if (y - h < top) c.want.y += top - (y - h);
+      if (y - h < roof) c.want.y += roof - (y - h);
       if (y > H - 16) c.want.y -= y - (H - 16);
     }
     for (const c of cards) {
+      if (c.vis <= 0.05) c.gf = 1;
       c.off.x += (c.want.x - c.off.x) * 0.15;
       c.off.y += (c.want.y - c.off.y) * 0.15;
     }
