@@ -10,8 +10,8 @@
   const text = document.querySelector("#top .hero__lead");
   if (!text) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const FROM = 0.6; // the paragraph's top at this share of the screen lights the first word
-  const TO = 0.18; // its bottom at this share lights the last
+  const FROM = 0.92; // the paragraph's top at this share of the screen lights the first word
+  const TO = 0.5; // its bottom at this share lights the last
 
   // Wrap every word in a span, keeping the bold keyword wrappers around them.
   const words = [];

@@ -20,7 +20,7 @@ export default function (root, opts, lib) {
   root.classList.add('mo-wh');
   const words = lib.split(text, 'words').map(i => i.parentElement);
   if (lib.reduced()) { words.forEach(w => w.classList.add('is-on')); root.classList.add('is-done'); return {}; }
-  const from = opts.from ?? 0.85, to = opts.to ?? 0.45;
+  const from = opts.from ?? 0.92, to = opts.to ?? 0.5;
   let n = -1;
   const s = lib.scrub(text, (p, r) => {
     const vh = innerHeight, start = vh * from, end = vh * to;
