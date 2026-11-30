@@ -128,6 +128,11 @@
     const [y, m, d] = time.getAttribute("datetime").split("-").map(Number);
     title.textContent = ev.querySelector(".tl__title").textContent;
     date.textContent = `${MONTHS[m - 1]} ${d}, ${y}`;
+    if (closing) {
+      clearTimeout(closing);
+      closing = 0;
+      if (dialog.open) dialog.close();
+    }
     opener = from;
     urls = [];
     for (let k = 1; k <= count; k++) urls.push(`${BASE}${slug}/${String(k).padStart(2, "0")}.jpg`);
@@ -162,13 +167,20 @@
     if (!none) raf = requestAnimationFrame(frame);
   }
 
+  // Closing fades it all out first (the photos shrink back, the page un-blurs), then shuts.
+  let closing = 0;
   function shut() {
-    if (!dialog.open) return;
-    cancelAnimationFrame(raf);
+    if (!dialog.open || closing) return;
     dialog.classList.remove("is-open");
-    dialog.close();
-    root.classList.remove("case-lock", "reel-open");
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    root.classList.remove("reel-open");
+    const done = () => {
+      closing = 0;
+      cancelAnimationFrame(raf);
+      dialog.close();
+      root.classList.remove("case-lock");
+      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+    closing = setTimeout(done, still.matches ? 0 : 420);
   }
 
   // Every event card in the timeline opens its photos.
@@ -200,6 +212,12 @@
     if (!e.target.closest(".reel__head, .reel__poster, .reel__close")) shut();
   });
   dialog.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      // Caught here so the browser does not shut the dialog before it fades.
+      e.preventDefault();
+      shut();
+      return;
+    }
     if (e.key === "ArrowRight") goal = Math.round(goal) + 1;
     if (e.key === "ArrowLeft") goal = Math.round(goal) - 1;
   });

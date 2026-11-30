@@ -393,7 +393,8 @@
     transition:
       color 300ms,
       background-color 300ms,
-      box-shadow 300ms;
+      box-shadow 300ms,
+      filter 420ms var(--m-ease);
   }
   .nav.is-solid {
     box-shadow: 0 1px 0 var(--nav-line, rgb(244 244 242 / 0.12));
@@ -1774,10 +1775,25 @@ footer.closing {
   background: transparent;
   color: var(--color-paper);
   opacity: 0;
-  transition: opacity 400ms var(--m-ease);
+  transition: opacity 420ms var(--m-ease);
 }
 .reel.is-open {
   opacity: 1;
+}
+/* The photos grow in on open and shrink back on close. */
+.reel__stage,
+.reel__poster,
+.reel__head {
+  transition: transform 420ms var(--m-ease), opacity 420ms var(--m-ease);
+}
+.reel:not(.is-open) .reel__stage {
+  transform: scale(0.92);
+}
+.reel:not(.is-open) .reel__head {
+  transform: translateY(-10px);
+}
+.reel:not(.is-open) .reel__poster {
+  transform: translate(-50%, -50%) scale(0.92);
 }
 .reel::backdrop {
   background: transparent;
@@ -1788,11 +1804,14 @@ footer.closing {
   inset: 0;
   background: rgb(14 15 17 / 0.45);
 }
+main,
+footer.closing {
+  transition: filter 420ms var(--m-ease);
+}
 html.reel-open main,
 html.reel-open .nav,
 html.reel-open footer.closing {
   filter: blur(16px);
-  transition: filter 400ms var(--m-ease);
 }
 .reel__head {
   position: absolute;

@@ -401,7 +401,14 @@
     // The photos and text, placed over the canvas: bottom centre on the stalk's end.
     for (const c of cards) {
       const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
-      c.card.style.transform = `translate(${(c.at.x + c.off.x).toFixed(1)}px, ${(c.at.y + c.off.y).toFixed(1)}px) scale(${s.toFixed(3)}) translate(-50%, -100%)`;
+      // Each poster leans partway with the line: it turns with the model's spin, tips with
+      // its tilt, angles a little toward the middle of the screen, and sways on its own.
+      const sway = Math.sin(t / 1900 + c.phase) * 3;
+      const ry = Math.max(-38, Math.min(38, -cur.yaw * 0.35 - ((c.at.x - V.W / 2) / V.W) * 22 + sway));
+      const rx = Math.max(-30, Math.min(30, (cur.pitch - 60) * 0.35 + Math.cos(t / 2300 + c.phase) * 2));
+      c.card.style.transform =
+        `translate(${(c.at.x + c.off.x).toFixed(1)}px, ${(c.at.y + c.off.y).toFixed(1)}px) scale(${s.toFixed(3)}) ` +
+        `perspective(900px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translate(-50%, -100%)`;
       c.card.style.zIndex = String(Math.round(2000 + c.at.d));
       c.card.style.opacity = (cur.op * fade(c)).toFixed(3);
     }
