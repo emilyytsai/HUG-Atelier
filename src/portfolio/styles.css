@@ -298,6 +298,15 @@
     }
   }
 
+  /* Desktop: grow to fit the cards instead of clamping to one screen, so the Contact
+     section and its divider sit below the projects rather than cutting into them. */
+  @media (min-width: 1024px) {
+    #projects {
+      height: auto;
+      min-height: calc(var(--h, 1) * 100svh);
+    }
+  }
+
   /* On a phone the four cards stack: the section takes two whole screens. */
   @media (max-width: 639px) {
     #projects {
