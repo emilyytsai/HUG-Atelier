@@ -1938,3 +1938,18 @@ h4,
 .role__name {
   letter-spacing: 0;
 }
+
+/* The portrait sits in the headline, right after the name. */
+.hero__face {
+  display: inline-block;
+  height: 0.82em;
+  width: auto;
+  aspect-ratio: 4 / 5;
+  margin-left: 0.08em;
+  vertical-align: -0.04em;
+  object-fit: cover;
+  border-radius: 0.16em;
+  box-shadow:
+    0 0 0 1px rgb(244 244 242 / 0.18),
+    0 0.12em 0.4em rgb(0 0 0 / 0.45);
+}
