@@ -1260,7 +1260,7 @@
 /* ------------------------------------------------------------- 3D view */
 /* fly.js: "View in 3D" in the nav turns the sections into panels standing in depth,
    and the scroll flies the camera through them. Wide screens with motion only. */
-/* The 3D | Flat switch, fixed bottom left on every screen of the page. */
+/* The 3D / flat switch: one button, fixed bottom left on every screen of the page. */
 .view-switch {
   position: fixed;
   left: 24px;
@@ -1268,8 +1268,9 @@
   z-index: 45;
   display: none;
   align-items: center;
-  gap: 4px;
-  padding: 4px 4px 4px 14px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px 0 16px;
   border-radius: 999px;
   background: rgb(14 15 17 / 0.88);
   color: var(--color-paper);
@@ -1278,7 +1279,24 @@
     0 12px 32px rgb(0 0 0 / 0.3);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  font: inherit;
   font-size: var(--t-small);
+  cursor: pointer;
+  transition:
+    box-shadow var(--m-out),
+    transform var(--m-press);
+}
+.view-switch:hover {
+  box-shadow:
+    0 0 0 1px rgb(244 244 242 / 0.4),
+    0 12px 32px rgb(0 0 0 / 0.3);
+}
+.view-switch:active {
+  transform: translateY(1px) scale(0.985);
+}
+.view-switch:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
 }
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   html.js .view-switch {
@@ -1288,39 +1306,6 @@
   html.js:not(.is-3d) .reel__bar {
     bottom: calc(var(--padb) * -0.5 + 64px);
   }
-}
-.view-switch .nav__cube {
-  margin-right: 8px;
-}
-.view-switch button {
-  min-width: 56px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font: inherit;
-  color: inherit;
-  opacity: 0.7;
-  cursor: pointer;
-  transition:
-    background-color var(--m-out),
-    color var(--m-out),
-    opacity var(--m-out),
-    transform var(--m-press);
-}
-.view-switch button:hover {
-  opacity: 1;
-}
-.view-switch button:active {
-  transform: scale(0.97);
-}
-.view-switch button[aria-pressed="true"] {
-  background: var(--color-paper);
-  color: var(--color-charcoal);
-  opacity: 1;
-}
-.view-switch button:focus-visible {
-  outline: 2px solid var(--color-paper);
-  outline-offset: 2px;
 }
 html.pre-3d main,
 html.pre-3d footer.closing {

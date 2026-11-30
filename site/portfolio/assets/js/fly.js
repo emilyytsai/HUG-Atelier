@@ -1,7 +1,7 @@
 /*
  * 3D view, the default on wide screens with motion allowed: each section becomes a
  * panel standing in depth and the scroll flies the camera from one to the next.
- * The 3D | Flat switch, fixed bottom left, changes between the two; the choice is kept.
+ * One button, fixed bottom left, switches between the two; the choice is kept.
  * Narrow screens and reduced motion get the flat page and no switch.
  * DOM only (the site's policy allows no innerHTML); every node goes back where it was.
  */
@@ -11,8 +11,7 @@
   const root = document.documentElement;
   const sw = document.getElementById("view-switch");
   if (!sw) return;
-  const btn3d = sw.querySelector('[data-view="3d"]');
-  const btnFlat = sw.querySelector('[data-view="flat"]');
+  const label = sw.querySelector(".view-switch__label") || sw;
 
   const allowed = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
   const KEY = "roby-portfolio-view";
@@ -41,8 +40,7 @@
   const sections = () => Array.from(document.querySelectorAll("main > section, footer.closing"));
 
   function mark3d(is3d) {
-    btn3d.setAttribute("aria-pressed", String(is3d));
-    btnFlat.setAttribute("aria-pressed", String(!is3d));
+    label.textContent = is3d ? "Flat view" : "3D view";
   }
 
   function sectionInView() {
@@ -186,13 +184,14 @@
     true,
   );
 
-  btn3d.addEventListener("click", () => {
-    localStorage.removeItem(KEY);
-    enter();
-  });
-  btnFlat.addEventListener("click", () => {
-    localStorage.setItem(KEY, "flat");
-    leave();
+  sw.addEventListener("click", () => {
+    if (on) {
+      localStorage.setItem(KEY, "flat");
+      leave();
+    } else {
+      localStorage.removeItem(KEY);
+      enter();
+    }
   });
   allowed.addEventListener("change", () => {
     if (!allowed.matches) leave();
