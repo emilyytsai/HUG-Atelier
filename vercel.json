@@ -1,5 +1,11 @@
 {
   "outputDirectory": "site",
+  "rewrites": [
+    {
+      "source": "/resume",
+      "destination": "/portfolio/Roby_Ho_Resume.pdf"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

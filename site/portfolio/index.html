@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="page-type" content="service">
   <meta name="site-kind" content="other">
-  <meta name="theme-color" content="#0E0F11">
+  <meta name="theme-color" content="#05060F">
   <meta name="color-scheme" content="light dark">
   <title>Roby Ho | Marketing Portfolio</title>
   <meta name="description" content="Roby Ho's marketing portfolio, with the Vega Resort showroom launch for Hoang Gia Pearl, an omnichannel CRM prototype, a Blizzard Entertainment panel for ASI Esports and the community behind Oddinary Farm.">
@@ -26,7 +26,9 @@
   <link rel="modulepreload" href="/portfolio/assets/moments/word-highlight/moment.js">
   <!-- Standalone page: every path starts at /portfolio/, nothing is shared with the lookbook. -->
   <script src="/portfolio/assets/js/boot.js"></script>
+  <script src="/portfolio/assets/js/space.js" defer></script>
   <script src="/portfolio/assets/js/portfolio.js" defer></script>
+  <script src="/portfolio/assets/js/photo.js" defer></script>
   <script src="/portfolio/assets/js/timeline.js" defer></script>
   <script src="/portfolio/assets/js/carousel.js" defer></script>
   <script type="module" src="/portfolio/assets/moments/moments.js"></script>
@@ -73,37 +75,21 @@
   <main>
     <!-- Hero (word): the headline names the person and the category. -->
     <section class="hero tone-dark" id="top" data-chapter="Roby Ho" data-enter aria-labelledby="hero-h">
-      <!-- Hero reel: the project photos, greyed and blurred, behind the headline. A click on the ground opens the case on show.
-           Swap the photos by file name in /portfolio/assets/images/ (1600 x 1000). -->
-      <img class="reel__img is-on" src="/portfolio/assets/images/project-showroom.jpg" alt="" width="1600" height="1000" decoding="async" fetchpriority="high">
-      <img class="reel__img" src="/portfolio/assets/images/project-crm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
-      <img class="reel__img" src="/portfolio/assets/images/project-blizzard-panel.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
-      <img class="reel__img" src="/portfolio/assets/images/project-oddinary-farm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
-      <div class="wrap hero__wrap"><div class="hero-text">
-        <h1 class="hero__h1" id="hero-h"><span class="ln"><span><span translate="no">Roby Ho</span>, <img class="hero__face" src="/portfolio/assets/images/roby-ho.jpg" alt="Roby Ho speaking at an ASI event" width="640" height="800" decoding="async" fetchpriority="high"></span></span> <span class="ln"><span>Marketing Specialist</span></span></h1>
-        <div class="hero__foot">
-          <div class="hero__lead-col">
-            <p class="hero__lead">I study Marketing and General Management at Cal State Fullerton, and this past summer I launched Hoang Gia Pearl’s resort showroom in Nha Trang.</p>
+      <div class="wrap hero__wrap">
+        <div class="hero__grid">
+          <div class="hero__text">
+            <h1 class="hero__h1 hero__name" id="hero-h"><span class="ln"><span translate="no">Roby Ho</span></span></h1>
+            <!-- Placeholders: Roby writes these. -->
+            <p class="hero__tagline is-placeholder">Tagline goes here</p>
+            <p class="hero__lead is-placeholder">A short paragraph about you goes here: who you are, what you do and what you're looking for next.</p>
             <div class="hero__actions">
-              <a class="btn btn--solid btn--xl" href="mailto:robyhobusiness@gmail.com">Email Roby</a>
-              <a class="btn btn--text" href="#projects">See the projects</a>
+              <a class="btn btn--solid btn--xl" href="/resume" target="_blank" rel="noopener">Resume</a>
+              <a class="btn btn--glass btn--xl" href="#contact">Contact</a>
             </div>
           </div>
-          <dl class="facts">
-            <div><dt>Degree</dt><dd>BBA, Marketing and Management</dd></div>
-            <div><dt>Graduating</dt><dd>Fall 2027</dd></div>
-            <div><dt>Showroom launch</dt><dd>$18,000 in sales in two weeks</dd></div>
-            <div><dt>Open to</dt><dd>Marketing, brand and community roles</dd></div>
-          </dl>
-        </div>
-      </div>
-        <div class="reel__bar" role="group" aria-label="Project photos">
-          <button type="button" class="reel__dot" aria-label="Show photo 1 of 4: The Vega Resort showroom launch" aria-current="true"></button>
-          <button type="button" class="reel__dot" aria-label="Show photo 2 of 4: One CRM for 33,000+ records"></button>
-          <button type="button" class="reel__dot" aria-label="Show photo 3 of 4: Blizzard Entertainment speaker panel"></button>
-          <button type="button" class="reel__dot" aria-label="Show photo 4 of 4: Oddinary Farm’s Steam wishlists"></button>
-          <button type="button" class="reel__pause" id="reel-pause" aria-pressed="false"><span class="sr-only">Pause the photos</span><span class="reel__pause-icon" aria-hidden="true"></span></button>
-          <span class="reel__now" id="reel-now">The Vega Resort showroom launch</span>
+          <button type="button" class="hero__photo" id="photo-open" aria-label="See the full photo of Roby Ho">
+            <img src="/portfolio/assets/images/roby-ho.jpg" alt="Roby Ho speaking at an ASI event" width="960" height="1200" decoding="async" fetchpriority="high">
+          </button>
         </div>
       </div>
     </section>
@@ -116,7 +102,7 @@
       <div class="asi__head">
         <div class="head">
           <h2 class="h2" id="asi-h">My Journey with ASI at CSUF.</h2>
-          <p class="head__lead stage__hint">Drag to turn it, right-drag to move it, Ctrl + scroll to zoom. Select a semester to look closer.</p>
+          <p class="head__lead stage__hint">Hover a star to see the event and click it for the photos. Drag to turn, right-drag to move, Ctrl + scroll to zoom.</p>
         </div>
       </div>
       <div class="tl-scroll">
@@ -361,7 +347,7 @@
     </section>
 
     <!-- About: the dealt moment (word-highlight) on the statement, then the education row. -->
-    <section class="section tone-light" id="about" data-chapter="About" data-moment="word-highlight" aria-labelledby="about-h">
+    <section class="section tone-dark" id="about" data-chapter="About" data-moment="word-highlight" aria-labelledby="about-h">
       <div class="wrap">
         <h2 class="h2" id="about-h">About Roby</h2>
         <p class="mo-wh__text statement">I grew up in my parents’ pearl showroom in Sài Gòn, Vietnam, and I’ve worked across Hoang Gia Pearl as it’s grown into the biggest pearl brand in Vietnam. Now I’m bringing that to the <strong>player communities</strong> I help run at Cal State Fullerton.</p>
@@ -383,7 +369,7 @@
     </section>
 
     <!-- Projects: four cards; each opens its case study (the <template> beside it). -->
-    <section class="section tone-surface" id="projects" data-chapter="Projects" aria-labelledby="projects-h">
+    <section class="section tone-dark" id="projects" data-chapter="Projects" aria-labelledby="projects-h">
       <div class="wrap">
         <div class="head">
           <h2 class="h2" id="projects-h">Marketing projects</h2>
@@ -518,7 +504,7 @@
   </main>
 
   <!-- Close (close-type) and footer (footer-visit) in one section. -->
-  <footer class="closing tone-light" id="contact" data-chapter="Contact" aria-labelledby="contact-h">
+  <footer class="closing tone-dark" id="contact" data-chapter="Contact" aria-labelledby="contact-h">
     <div class="wrap closing__wrap">
       <div class="closing__close">
         <h2 class="closing__h" id="contact-h">Thank you for your time.</h2>
@@ -544,6 +530,13 @@
       </div>
     </div>
   </footer>
+
+  <!-- The hero portrait opens full size in here (photo.js). -->
+  <dialog class="reel photo" id="photo" aria-label="Roby Ho, full photo">
+    <div class="reel__blur" aria-hidden="true"></div>
+    <img class="photo__img" src="/portfolio/assets/images/roby-ho-full.jpg" alt="Roby Ho speaking at an ASI event" width="2000" height="1333" loading="lazy" decoding="async">
+    <button type="button" class="reel__close"><span class="sr-only">Close the photo</span><span class="case__x" aria-hidden="true"></span></button>
+  </dialog>
 
   <!-- An ASI event opens its photos in here, on the inside of a cylinder (carousel.js). -->
   <dialog class="reel" id="reel">

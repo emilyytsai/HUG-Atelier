@@ -63,6 +63,28 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+@font-face {
+  font-family: "Epic Pro";
+  font-display: swap;
+  src: local("Epic Pro"), local("EpicPro-Regular"), local("Epic Pro Regular");
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/cinzel-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/cinzel-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 /* ----------------------------------------------------------------- tokens */
 
 @theme {
@@ -1521,21 +1543,6 @@
 }
 
 
-/* --------------------------------------------------- seamless section joins */
-/* Each section's top padding fades from the ground of the one before it. */
-#about {
-  background: linear-gradient(var(--color-charcoal), var(--color-paper) 110px);
-}
-#projects {
-  background: linear-gradient(var(--color-paper), var(--color-stone) 110px);
-}
-#experience {
-  background: linear-gradient(var(--color-stone), var(--color-charcoal) 110px);
-}
-footer.closing {
-  background: linear-gradient(var(--color-charcoal), var(--color-paper) 110px);
-}
-
 /* ------------------------------------------------ ASI timeline, 3D model */
 /* Wide screens with motion allowed (timeline.js adds .has-model). One screen tall. The
    timeline is one winding tube drawn on a canvas, a piece per semester; each event's
@@ -1971,4 +1978,216 @@ h4,
   box-shadow:
     0 0 0 1px rgb(244 244 242 / 0.18),
     0 0.12em 0.4em rgb(0 0 0 / 0.45);
+}
+
+/* ================================================================ space */
+/* One ground for the whole page: deep space (space.js draws it on a fixed canvas behind
+   everything, sliding layers of stars and clouds as the page scrolls). Every section is
+   see-through and every tone is the dark one. */
+html {
+  background: #05060f;
+}
+/* See-through, so the space canvas behind it shows. */
+body {
+  background: transparent !important;
+}
+.space {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tone-light,
+.tone-surface,
+.tone-dark {
+  --bg: #0a0b1c;
+  --ink: #f2f1fb;
+  --muted: #a9adc8;
+  --accent: #b9b2ff;
+  --line: rgb(214 220 255 / 0.15);
+  --action: #f2f1fb;
+  --action-ink: #0a0b1c;
+  background: transparent;
+  color: var(--ink);
+}
+.hero::before {
+  display: none;
+}
+.nav,
+html[data-tone="light"] .nav {
+  --nav-ink: #f2f1fb;
+  --nav-bg: #070816;
+  --nav-line: rgb(214 220 255 / 0.12);
+  background-color: rgb(7 8 22 / 0.45);
+}
+/* Panels sit on the sky as frosted glass. */
+.card__btn,
+.case__panel {
+  background: rgb(18 20 44 / 0.55) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgb(214 220 255 / 0.12);
+}
+
+/* ================================================================ hero */
+.hero__grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+}
+@media (min-width: 900px) {
+  .hero__grid {
+    grid-template-columns: 1fr auto;
+  }
+}
+.hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+/* The name: Epic Pro in capitals, a soft violet-blue aurora that slowly shifts. */
+.hero__name {
+  font-family: "Epic Pro", "Cinzel", var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3.2rem, 9vw, 8.6rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.hero__name .ln > span {
+  color: transparent !important;
+  background-image: linear-gradient(100deg, #8fa2ff 0%, #b49bff 18%, #7fe0ff 34%, #c7a6ff 50%, #6d8bff 66%, #a8f0ff 82%, #8fa2ff 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: aurora 16s ease-in-out infinite alternate;
+}
+/* The glow and the slow colour drift sit on the heading, not the clipped text. */
+.hero__name {
+  animation: aurora-glow 11s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes aurora-glow {
+  0% {
+    filter: drop-shadow(0 0 22px rgb(130 140 255 / 0.3)) hue-rotate(0deg);
+  }
+  50% {
+    filter: drop-shadow(0 0 34px rgb(160 120 255 / 0.45)) hue-rotate(-16deg);
+  }
+  100% {
+    filter: drop-shadow(0 0 26px rgb(110 200 255 / 0.38)) hue-rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__name,
+  .hero__name .ln > span {
+    animation: none;
+  }
+}
+.hero__tagline {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  color: #dcdcf5;
+}
+.hero__lead {
+  max-width: 34em;
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* Placeholders show as dashed boxes until Roby writes them. */
+.is-placeholder {
+  padding: 6px 12px;
+  border: 1px dashed rgb(214 220 255 / 0.35);
+  border-radius: 8px;
+  font-style: italic;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.btn--glass {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(214 220 255 / 0.3);
+}
+.btn--glass:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+/* The portrait: large, framed in a faint glow; a click opens it full size. */
+.hero__photo {
+  position: relative;
+  display: block;
+  width: clamp(220px, 28vw, 400px);
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  cursor: zoom-in;
+  box-shadow:
+    0 0 0 1px rgb(214 220 255 / 0.2),
+    0 0 60px rgb(130 120 255 / 0.25),
+    0 30px 80px rgb(0 0 0 / 0.5);
+  transition: transform 300ms var(--m-ease), box-shadow 300ms var(--m-ease);
+}
+.hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--m-ease);
+}
+.hero__photo:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 1px rgb(214 220 255 / 0.4),
+    0 0 80px rgb(140 130 255 / 0.4),
+    0 30px 80px rgb(0 0 0 / 0.55);
+}
+.hero__photo:hover img {
+  transform: scale(1.03);
+}
+.hero__photo:focus-visible {
+  outline: 2px solid #f2f1fb;
+  outline-offset: 4px;
+}
+@media (max-width: 899px) {
+  .hero__photo {
+    width: min(70vw, 320px);
+    order: -1;
+  }
+}
+/* The full photo. */
+.photo__img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: auto;
+  max-width: 90vw;
+  max-height: 84vh;
+  border-radius: 14px;
+  box-shadow: 0 30px 90px rgb(0 0 0 / 0.6);
+  transform: translate(-50%, -50%) scale(0.94);
+  transition: transform 420ms var(--m-ease);
+  cursor: zoom-out;
+}
+.photo.is-open .photo__img {
+  transform: translate(-50%, -50%);
+}
+
+/* ================================================================ constellation */
+.tl.is-model .tl__card {
+  transition: none;
 }

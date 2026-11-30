@@ -2,12 +2,11 @@
  * ASI timeline layout. Each event carries its place on the line (0 to 1) in data-x;
  * the semesters share the line equally.
  *
- * Model (wide landscape screens, motion allowed): the timeline floats as one tube that
- * winds gently in 3D, a piece per semester, with each event's photo and text floating
- * on a stalk above its date. The visitor drives it: drag turns it, right-drag or
- * Shift-drag moves it, Ctrl + scroll or a pinch zooms; the page scroll never moves it.
- * A semester glows under the pointer and a click zooms in on it; "All semesters", the
- * reset button or Esc goes back.
+ * Model (wide landscape screens, motion allowed): the timeline is a constellation, every
+ * event a glowing star joined in date order by one unbroken line, each semester its own
+ * cluster. Hovering a star shows its poster, clicking it opens its photos; clicking near a
+ * cluster zooms in on that semester. Drag turns it, right-drag or Shift-drag moves it,
+ * Ctrl + scroll or a pinch zooms; the page scroll never moves it.
  *
  * Landscape without the model: the line runs across the page and each card gets a lane,
  * above or below, so cards never cover each other and no line runs through a card.
@@ -158,14 +157,17 @@
   }
 
   // ------------------------------------------------------------------- model
-  // The timeline is one tube that winds gently in 3D, cut into a piece per semester.
-  // The tube, the stalks and the dots are drawn on a canvas from a small hand-rolled
-  // camera; each event's photo and text float as ordinary page elements placed over it,
-  // so the text stays sharp. A semester glows when the pointer is on it, and a click
-  // flies the camera in. Every camera value eases toward its target, so it glides.
+  // The timeline as a constellation. Every event is a glowing star, placed along a winding
+  // path in 3D with a little scatter, and one unbroken line joins the stars in date order.
+  // Each semester's stars sit in their own cluster. Hovering a star shows its poster;
+  // clicking it opens its photos. Hovering a cluster lights it; clicking empty sky by it
+  // flies in, and the semester's posters fan out above their stars. Drawn on a canvas
+  // from a small hand-rolled camera; the posters are page elements placed over it.
   let model = false;
   let zoom = -1; // focused semester, -1 for none
   let hover = -1;
+  let star = null; // the star under the pointer
+  let starTimer = 0;
   let raf = 0;
   let seen = false;
   const stage = section.querySelector(".tl-scroll");
@@ -177,19 +179,18 @@
   const g = canvas.getContext("2d");
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
-  const R = 0; // the dots sit on the line itself
-  const CUT = 0.032; // gap between semesters, along the line
   const FZ = n * 0.82; // zoom that fills the screen with one semester
-  const HOME = { yaw: -3, pitch: 66, zoom: 0.92, mz: 1, px: 0, py: 210, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.66, op: 1 };
+  const HOME = { yaw: -3, pitch: 58, zoom: 0.95, mz: 1, px: 0, py: 130, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.7, op: 1 };
   const tgt = { ...HOME };
   const cur = { ...HOME, pitch: 80, py: 200, op: 0 };
-  let L = 1000; // length of the line, set from the stage width
+  let L = 1000; // length of the path, set from the stage width
   let cards = [];
+  let chain = []; // the stars in date order
   let V = null; // this frame's camera
   let bob = 0;
-  let hits = []; // projected tube points, for the pointer
+  let hits = []; // projected points of the line and stars, for the pointer
 
-  // The line: two slow waves across the floor and two up and down, so it never runs straight.
+  // The path the stars follow: two slow waves across and two up and down.
   function curve(s) {
     const t = s * Math.PI * 2;
     return {
@@ -197,6 +198,12 @@
       y: L * (0.075 * Math.sin(t * 1.1 + 0.6) + 0.03 * Math.sin(t * 2.6 + 2.1)),
       z: L * (0.028 * Math.sin(t * 1.8 + 1.3) + 0.012 * Math.sin(t * 4.1 + 0.4)),
     };
+  }
+
+  // A star: on the path, pushed off it a little so the shape reads as a constellation.
+  function starAt(c) {
+    const b = curve(c.s);
+    return { x: b.x, y: b.y + L * 0.05 * c.jy, z: b.z + L * 0.035 * c.jz };
   }
 
   function project(p) {
@@ -210,12 +217,19 @@
     return { x: V.W / 2 + cur.px + x1 * k, y: V.H / 2 + cur.py + bob + (y1 * V.sp - z * V.cp) * k, k, d };
   }
 
-  // An event's place on the line, drawn in toward the middle of its own semester, so the
-  // semesters stand further apart from each other. Matches the shorter line pieces.
+  // An event's place on the path, drawn in toward the middle of its own semester, so the
+  // semesters stand apart as clusters.
   function gather(x) {
     const i = Math.min(n - 1, Math.floor(x * n));
     const within = x * n - i;
     return (i + 0.5 + (within - 0.5) * 0.7) / n;
+  }
+
+  // Star colour by kind: Titan Cups gold, Titan XP blue, everything else violet.
+  function tint(title) {
+    if (/^Titan Cup/.test(title)) return [255, 206, 122];
+    if (/^Titan XP/.test(title)) return [128, 214, 255];
+    return [214, 162, 255];
   }
 
   function buildModel() {
@@ -225,31 +239,29 @@
     tl.prepend(canvas);
     zooms.forEach((b) => (b.disabled = false));
     if (ctrl) ctrl.hidden = false;
-    across(); // which side of the line each event sits on, and how far out
     cards = events.map((ev, i) => {
-      const lane = parseInt(ev.style.getPropertyValue("--lane") || "0", 10) || 0;
-      const behind = ev.classList.contains("is-up");
-      const home = {
-        dx: ((i * 37) % 9) - 4, // a little scatter so nothing lines up
-        depth: behind ? -(50 + lane * 70) : 40 + lane * 55,
-        rise: 60 + lane * 42 + ((i * 53) % 4) * 14,
-      };
+      const home = { dx: 0, depth: 0, rise: 22 }; // a poster shows just above its star
       return {
         ev,
         card: ev.querySelector(".tl__card"),
         s: gather(parseFloat(ev.dataset.x)),
         term: Number(ev.dataset.term),
+        color: tint(ev.querySelector(".tl__title").textContent),
+        jy: Math.sin(i * 2.39 + 0.7),
+        jz: Math.cos(i * 1.93 + 0.2),
         home,
         goal: { ...home },
         now: { ...home },
         phase: i * 1.7,
-        off: { x: 0, y: 0 }, // nudge on screen, eased, so photos never sit on each other
+        vis: 0, // how much of the poster shows, eased
+        off: { x: 0, y: 0 },
         want: { x: 0, y: 0 },
         size: null,
         at: null,
         dot: null,
       };
     });
+    chain = [...cards].sort((a, b) => a.s - b.s);
     setZoom(zoom);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
@@ -259,13 +271,14 @@
     cancelAnimationFrame(raf);
     setZoom(-1);
     canvas.remove();
-    cards.forEach((c) => ["transform", "z-index", "opacity"].forEach((p) => c.card.style.removeProperty(p)));
+    cards.forEach((c) => ["transform", "z-index", "opacity", "pointer-events"].forEach((p) => c.card.style.removeProperty(p)));
     terms.forEach((t) => {
       const h = t.querySelector(".tl__term-h");
       h.style.removeProperty("transform");
       t.classList.remove("is-hover", "is-open");
     });
     cards = [];
+    chain = [];
     section.classList.remove("has-model");
     tl.classList.remove("is-model");
     stage.removeAttribute("tabindex");
@@ -273,22 +286,17 @@
     if (ctrl) ctrl.hidden = true;
   }
 
-  // Zoomed in, the semester's events fan out evenly along it in two rows, alternating
-  // in front of the line and behind it, oldest first; each stalk leans back to its dot.
+  // Zoomed in, the semester's posters fan out above its stars in two rows, oldest first.
   function spread(i) {
     const zk = 1.25 / FZ;
-    const a = curve(i / n).x;
-    const b = curve((i + 1) / n).x;
+    const a = curve(i / n + 0.02).x;
+    const b = curve((i + 1) / n - 0.02).x;
     const list = cards.filter((c) => c.term === i).sort((p, q) => p.s - q.s);
     const rows = [list.filter((_, k) => k % 2 === 0), list.filter((_, k) => k % 2 === 1)];
     rows.forEach((row, r) =>
       row.forEach((c, k) => {
         const x = a + (b - a) * ((k + 0.5) / row.length);
-        c.goal = {
-          dx: (x - curve(c.s).x) / zk,
-          depth: r === 0 ? -20 : -150,
-          rise: r === 0 ? 70 : 270,
-        };
+        c.goal = { dx: (x - starAt(c).x) / zk, depth: r === 0 ? -20 : -150, rise: r === 0 ? 80 : 280 };
       }),
     );
   }
@@ -316,29 +324,75 @@
     stage.classList.toggle("is-pointing", i >= 0);
   }
 
-  // The line: one thin stroke per semester, with a gap between semesters. A semester
-  // under the pointer (or zoomed into) glows and turns white.
-  function drawTube() {
+  // A star stays picked a moment after the pointer leaves it, so the pointer can reach its poster.
+  function setStar(c) {
+    clearTimeout(starTimer);
+    if (c) star = c;
+    else starTimer = setTimeout(() => (star = null), 260);
+  }
+
+  // The constellation: one line through every star in date order (brighter inside a lit
+  // semester), then the stars, each a soft glow with a four-point flare.
+  function drawSky(t) {
     hits = [];
+    const zs = Math.min(2.4, Math.sqrt(cur.zoom));
     g.lineCap = "round";
-    g.lineJoin = "round";
-    for (let i = 0; i < n; i++) {
-      const a = i / n + CUT;
-      const b = (i + 1) / n - CUT;
-      const N = 48;
-      const pts = [];
-      for (let j = 0; j <= N; j++) pts.push(project(curve(a + ((b - a) * j) / N)));
-      pts.forEach((p) => hits.push({ x: p.x, y: p.y, w: 6, i }));
-      const lit = i === hover || i === zoom;
-      g.strokeStyle = lit ? "#ffffff" : "rgba(244, 244, 242, 0.55)";
-      g.lineWidth = (lit ? 2.6 : 1.8) * Math.min(2.5, Math.sqrt(cur.zoom));
-      g.shadowColor = "rgba(214, 226, 240, 0.95)";
-      g.shadowBlur = lit ? 18 : 0;
+    for (let k = 0; k < chain.length - 1; k++) {
+      const a = chain[k];
+      const b = chain[k + 1];
+      const same = a.term === b.term;
+      const lit = same && (a.term === hover || a.term === zoom);
+      let alpha = lit ? 0.85 : same ? 0.4 : 0.26;
+      if (zoom >= 0 && !(same && a.term === zoom)) alpha *= 0.3;
+      g.globalAlpha = cur.op * alpha;
+      g.strokeStyle = lit ? "#e6e9ff" : "#aab4ff";
+      g.lineWidth = (lit ? 1.6 : 1) * zs;
+      g.shadowColor = "rgba(170, 180, 255, 0.9)";
+      g.shadowBlur = lit ? 14 : 0;
       g.beginPath();
-      pts.forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+      g.moveTo(a.dot.x, a.dot.y);
+      g.lineTo(b.dot.x, b.dot.y);
       g.stroke();
+      if (same) {
+        for (let j = 0; j <= 10; j++) {
+          hits.push({ x: a.dot.x + ((b.dot.x - a.dot.x) * j) / 10, y: a.dot.y + ((b.dot.y - a.dot.y) * j) / 10, w: 8, i: a.term });
+        }
+      }
     }
     g.shadowBlur = 0;
+    g.globalCompositeOperation = "lighter";
+    for (const c of cards) {
+      const p = c.dot;
+      const lit = c.term === hover || c.term === zoom;
+      const tw = 0.82 + 0.18 * Math.sin(t / 650 + c.phase * 3);
+      let r = (c === star ? 8 : lit ? 6.2 : 4.6) * Math.sqrt(p.k) * tw;
+      if (zoom >= 0 && c.term !== zoom) r *= 0.7;
+      const fade = zoom >= 0 && c.term !== zoom ? 0.35 : 1;
+      const [cr, cg, cb] = c.color;
+      g.globalAlpha = cur.op * fade;
+      const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5);
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(0.12, `rgba(${cr},${cg},${cb},0.9)`);
+      gr.addColorStop(0.4, `rgba(${cr},${cg},${cb},0.22)`);
+      gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(p.x, p.y, r * 5, 0, Math.PI * 2);
+      g.fill();
+      // Flare.
+      g.strokeStyle = `rgba(${cr},${cg},${cb},0.55)`;
+      g.lineWidth = Math.max(0.8, r * 0.18);
+      const f = r * (c === star ? 5 : 3.6);
+      g.beginPath();
+      g.moveTo(p.x - f, p.y);
+      g.lineTo(p.x + f, p.y);
+      g.moveTo(p.x, p.y - f);
+      g.lineTo(p.x, p.y + f);
+      g.stroke();
+      hits.push({ x: p.x, y: p.y, w: r * 2, i: c.term });
+    }
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
   }
 
   function frame(t) {
@@ -356,96 +410,84 @@
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
     }
-    L = W * 0.78;
+    L = W * 0.8;
 
     const goal = seen ? tgt : { ...tgt, pitch: 80, py: 200, op: 0 };
     for (const key in goal) cur[key] += (goal[key] - cur[key]) * (key === "op" ? 0.06 : 0.12);
-    bob = Math.sin(t / 1700) * 5; // a slow float, like something hanging in the air
+    bob = Math.sin(t / 1700) * 5; // a slow float
     V = { W, H, cy: Math.cos(rad(cur.yaw)), sy: Math.sin(rad(cur.yaw)), cp: Math.cos(rad(cur.pitch)), sp: Math.sin(rad(cur.pitch)) };
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
-    g.globalAlpha = cur.op;
-    drawTube();
 
-    // Events: ease each toward its spot, then a stalk from the dot to the photo.
+    // Stars and posters: ease each poster toward its spot, then show it if wanted.
     const zk = cur.zk;
-    const fade = (c) => (zoom >= 0 && c.term !== zoom ? 0.08 : 1);
     for (const c of cards) {
       for (const key of ["dx", "depth", "rise"]) c.now[key] += (c.goal[key] - c.now[key]) * 0.12;
-      const base = curve(c.s);
-      const sway = Math.sin(t / 1300 + c.phase) * 4; // each one drifts on its own
+      const base = starAt(c);
+      const sway = Math.sin(t / 1300 + c.phase) * 4;
       c.dot = project(base);
       c.at = project({ x: base.x + c.now.dx * zk, y: base.y + c.now.depth * zk, z: base.z + (c.now.rise + sway) * zk });
+      const show = zoom >= 0 ? c.term === zoom : c === star;
+      c.vis += ((show ? 1 : 0) - c.vis) * 0.18;
     }
     separate();
-    g.lineWidth = 1.2;
+    drawSky(t);
+
+    // Thin stalks from a star to its poster, while the poster shows.
+    g.lineWidth = 1;
+    g.strokeStyle = "#c9d0ff";
     for (const c of cards) {
-      g.globalAlpha = cur.op * fade(c) * 0.55;
-      g.strokeStyle = "#e8ebee";
+      if (c.vis < 0.02) continue;
+      g.globalAlpha = cur.op * c.vis * 0.5;
       g.beginPath();
       g.moveTo(c.dot.x, c.dot.y);
       g.lineTo(c.at.x + c.off.x, c.at.y + c.off.y);
       g.stroke();
     }
-    for (const c of cards) {
-      const r = Math.max(2.5, 4.5 * Math.sqrt(c.dot.k));
-      g.globalAlpha = cur.op * fade(c);
-      g.fillStyle = "#f4f4f2";
-      g.beginPath();
-      g.arc(c.dot.x, c.dot.y - R * 0.6 * c.dot.k, r, 0, Math.PI * 2);
-      g.fill();
-    }
     g.globalAlpha = 1;
 
-    // The photos and text, placed over the canvas: bottom centre on the stalk's end.
+    // The posters, placed over the canvas: bottom centre on the stalk's end, leaning partway with the model.
     for (const c of cards) {
-      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
-      // Each poster leans partway with the line: it turns with the model's spin, tips with
-      // its tilt, angles a little toward the middle of the screen, and sways on its own.
+      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis);
       const sway = Math.sin(t / 1900 + c.phase) * 3;
       const ry = Math.max(-38, Math.min(38, -cur.yaw * 0.35 - ((c.at.x - V.W / 2) / V.W) * 22 + sway));
       const rx = Math.max(-30, Math.min(30, (cur.pitch - 60) * 0.35 + Math.cos(t / 2300 + c.phase) * 2));
       c.card.style.transform =
         `translate(${(c.at.x + c.off.x).toFixed(1)}px, ${(c.at.y + c.off.y).toFixed(1)}px) scale(${s.toFixed(3)}) ` +
         `perspective(900px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translate(-50%, -100%)`;
-      c.card.style.zIndex = String(Math.round(2000 + c.at.d));
-      c.card.style.opacity = (cur.op * fade(c)).toFixed(3);
+      c.card.style.zIndex = String(Math.round(2000 + c.at.d + (c === star ? 5000 : 0)));
+      c.card.style.opacity = (cur.op * c.vis).toFixed(3);
+      c.card.style.pointerEvents = c.vis > 0.5 ? "auto" : "none";
     }
-    // Semester buttons stay out of sight (they only show for the keyboard), kept by their piece of the line.
+    // Semester buttons stay out of sight (they only show for the keyboard), kept by their cluster.
     terms.forEach((term, i) => {
       const m = curve((i + 0.5) / n);
-      const p = project({ x: m.x, y: m.y + L * 0.06, z: m.z - 6 });
+      const p = project({ x: m.x, y: m.y + L * 0.07, z: m.z - 6 });
       const h = term.querySelector(".tl__term-h");
       h.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, 0) scale(${Math.min(1.6, Math.sqrt(p.k)).toFixed(3)})`;
-      h.style.opacity = (cur.op * (zoom >= 0 && zoom !== i ? 0.15 : 1)).toFixed(3);
     });
   }
 
-  // Keeps every photo on screen and below the heading, eased; the stalk follows the photo.
+  // Keeps every showing poster on screen and below the heading, eased; the stalk follows.
   function separate() {
-    const live = cards.filter((c) => zoom < 0 || c.term === zoom);
+    const live = cards.filter((c) => c.vis > 0.05);
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const top = zoom < 0 ? 200 : 90;
     for (const c of live) {
       if (!c.size) c.size = { w: c.card.offsetWidth, h: c.card.offsetHeight };
       const k = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
       c.w = c.size.w * k;
       c.h = c.size.h * k;
-      c.want.x *= 0.97; // drift home when there is room
+      c.want.x *= 0.97;
       c.want.y *= 0.97;
-    }
-    {
-      // Photos may overlap (they read as stacked, physical); only keep them on screen, and below the heading when not zoomed in.
-      const W = stage.clientWidth;
-      const H = stage.clientHeight;
-      const top = zoom < 0 ? 215 : 90;
-      for (const c of live) {
-        const x = c.at.x + c.want.x;
-        const y = c.at.y + c.want.y;
-        if (x - c.w / 2 < 16) c.want.x += 16 - (x - c.w / 2);
-        if (x + c.w / 2 > W - 16) c.want.x -= x + c.w / 2 - (W - 16);
-        if (y - c.h < top) c.want.y += top - (y - c.h);
-        if (y > H - 16) c.want.y -= y - (H - 16);
-      }
+      const x = c.at.x + c.want.x;
+      const y = c.at.y + c.want.y;
+      if (x - c.w / 2 < 16) c.want.x += 16 - (x - c.w / 2);
+      if (x + c.w / 2 > W - 16) c.want.x -= x + c.w / 2 - (W - 16);
+      if (y - c.h < top) c.want.y += top - (y - c.h);
+      if (y > H - 16) c.want.y -= y - (H - 16);
     }
     for (const c of cards) {
       c.off.x += (c.want.x - c.off.x) * 0.15;
@@ -453,7 +495,25 @@
     }
   }
 
-  // Which semester is under the pointer: the nearest drawn point of the tube, within reach.
+  // The star under the pointer, if any.
+  function starTest(e) {
+    const b = stage.getBoundingClientRect();
+    const x = e.clientX - b.left;
+    const y = e.clientY - b.top;
+    let best = null;
+    let dist = 18;
+    for (const c of cards) {
+      if (!c.dot || (zoom >= 0 && c.term !== zoom)) continue;
+      const d = Math.hypot(c.dot.x - x, c.dot.y - y);
+      if (d < dist) {
+        dist = d;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  // Which semester is under the pointer: the nearest drawn point of its line or stars.
   function hitTest(e) {
     const b = stage.getBoundingClientRect();
     const x = e.clientX - b.left;
@@ -467,7 +527,7 @@
         best = h.i;
       }
     }
-    return dist < 16 ? best : -1;
+    return dist < 22 ? best : -1;
   }
 
   // ------------------------------------------------------------- the mouse
@@ -498,7 +558,13 @@
   stage.addEventListener("pointermove", (e) => {
     if (!model) return;
     if (!pointers.has(e.pointerId)) {
-      setHover(e.target.closest(".tl__zoom") ? zooms.indexOf(e.target.closest(".tl__zoom")) : hitTest(e));
+      if (e.target.closest(".tl__card")) {
+        setStar(star); // on a showing poster: keep it
+        return;
+      }
+      const s = starTest(e);
+      setStar(s);
+      setHover(e.target.closest(".tl__zoom") ? zooms.indexOf(e.target.closest(".tl__zoom")) : s ? s.term : hitTest(e));
       return;
     }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -542,7 +608,11 @@
   };
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
-  stage.addEventListener("pointerleave", () => !drag && setHover(-1));
+  stage.addEventListener("pointerleave", () => {
+    if (drag) return;
+    setHover(-1);
+    setStar(null);
+  });
   stage.addEventListener("contextmenu", (e) => model && e.preventDefault());
   // A drag that ends somewhere is not a click there; a plain click on a semester opens it.
   stage.addEventListener(
@@ -554,7 +624,12 @@
         moved = false;
         return;
       }
-      if (!model || e.target.closest(".tl__zoom, .tl__card")) return; // a card opens its photos
+      if (!model || e.target.closest(".tl__zoom, .tl__card")) return; // a poster opens its photos
+      const s = starTest(e);
+      if (s) {
+        s.card.click(); // a star opens its photos too
+        return;
+      }
       const i = hitTest(e);
       if (i >= 0) setZoom(zoom === i ? -1 : i);
     },

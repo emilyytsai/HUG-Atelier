@@ -38,6 +38,8 @@ function expected() {
   const blocks = readHeaders();
   const vercel = {
     outputDirectory: "site",
+    // hug-atelier.vercel.app/resume is Roby's resume.
+    rewrites: [{ source: "/resume", destination: "/portfolio/Roby_Ho_Resume.pdf" }],
     headers: blocks.map((b) => ({
       source: b.path === "/*" ? "/(.*)" : b.path,
       headers: Object.entries(b.headers).map(([key, value]) => ({ key, value })),

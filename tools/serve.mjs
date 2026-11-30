@@ -71,6 +71,7 @@ function locate(rawUrl) {
   if (path.includes("\0") || path.includes("\\")) return null;
   if (path === "/") path = "/index.html";
   if (path === "/portfolio" || path === "/portfolio/") path = "/portfolio/index.html";
+  if (path === "/resume" || path === "/resume/") path = "/portfolio/Roby_Ho_Resume.pdf";
   const file = resolve(ROOT, `.${path}`);
   const rel = relative(ROOT, file).split(sep).join("/");
   if (!rel || rel.startsWith("..") || rel.split("/").some((part) => part.startsWith("."))) return null;
