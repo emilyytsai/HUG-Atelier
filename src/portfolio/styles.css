@@ -63,10 +63,24 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* GC Epic Pro by Glyphonic, demo version: free for personal use (licence note in the fonts folder). */
 @font-face {
   font-family: "Epic Pro";
+  font-weight: 500;
   font-display: swap;
-  src: local("Epic Pro"), local("EpicPro-Regular"), local("Epic Pro Regular");
+  src: url("../fonts/epic-pro-medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Epic Pro";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/epic-pro-semibold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Epic Pro";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/epic-pro-bold.woff2") format("woff2");
 }
 @font-face {
   font-family: "Cinzel";
@@ -2052,9 +2066,10 @@ html[data-tone="light"] .nav {
 .hero__name {
   font-family: "Epic Pro", "Cinzel", var(--font-display);
   font-weight: 600;
-  font-size: clamp(3.2rem, 9vw, 8.6rem);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
+  font-size: clamp(2.5rem, 9.4vw, 8.6rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 .hero__name .ln > span {
