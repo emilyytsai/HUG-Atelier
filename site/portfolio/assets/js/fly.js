@@ -1,6 +1,6 @@
 /*
- * 3D view (after the Expo Mode of Shopify Editions), the default on wide screens with
- * motion allowed. The whole page becomes one sheet: near the viewer it lies back on the
+ * 3D view (after the Expo Mode of Shopify Editions), offered on wide screens with motion
+ * allowed; the flat page is the default. The whole page becomes one sheet: near the viewer it lies back on the
  * floor, and further up it curves smoothly into a wall ahead. The scroll slides the
  * sheet away and up the curve.
  *
@@ -271,10 +271,10 @@
   sw.addEventListener("click", () => {
     if (busy) return;
     if (on) {
-      localStorage.setItem(KEY, "flat");
+      localStorage.removeItem(KEY);
       leave();
     } else {
-      localStorage.removeItem(KEY);
+      localStorage.setItem(KEY, "3d");
       enter();
     }
   });
@@ -284,7 +284,7 @@
         anim = null;
         restore();
       }
-    } else if (localStorage.getItem(KEY) !== "flat") enter();
+    } else if (localStorage.getItem(KEY) === "3d") enter();
   });
   // A new window size changes every section's height: cut the strips again.
   let resizing = 0;
@@ -304,9 +304,9 @@
     }
   });
 
-  // Default: 3D, unless the visitor picked flat before.
+  // Default: the flat page, unless the visitor picked 3D before.
   setLabel(false);
-  if (allowed.matches && localStorage.getItem(KEY) !== "flat") {
+  if (allowed.matches && localStorage.getItem(KEY) === "3d") {
     enter();
   } else {
     root.classList.remove("pre-3d");

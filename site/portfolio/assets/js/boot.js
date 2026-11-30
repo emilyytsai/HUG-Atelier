@@ -10,9 +10,9 @@
   if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     html.classList.add("m-enter");
   }
-  // The 3D view is the default on wide screens (fly.js): hide the flat page until it is built, 1.5 s at most.
+  // A visitor who picked the 3D view (fly.js): hide the flat page until it is built, 1.5 s at most.
   try {
-    if (window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)").matches && localStorage.getItem("roby-portfolio-view") !== "flat") {
+    if (window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)").matches && localStorage.getItem("roby-portfolio-view") === "3d") {
       html.classList.add("pre-3d");
       setTimeout(() => html.classList.remove("pre-3d"), 1500);
     }
