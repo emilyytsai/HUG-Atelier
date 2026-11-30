@@ -180,7 +180,8 @@
   const g = canvas.getContext("2d");
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
-  const FILL = 0.84; // a hovered poster grows to this share of the screen's height
+  const GROW = 2.4; // a hovered poster grows this many times over
+  const FILL = 0.84; // but never past this share of the screen's height
   const FZ = n * 0.82; // zoom that fills the screen with one semester
   const HOME = { yaw: -3, pitch: 60, zoom: 0.95, mz: 1, px: 0, py: 190, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.56, op: 1 };
   const tgt = { ...HOME };
@@ -619,9 +620,9 @@
     for (const c of live) {
       const x = c.at.x + c.want.x;
       const y = c.at.y + c.want.y;
-      // Hovered, it grows toward nearly the whole screen, and stays on it.
+      // Hovered, it grows, and stays on screen.
       const e = c.big * c.big * (3 - 2 * c.big);
-      const fill = Math.min((FILL * H) / c.h, (0.9 * W) / c.w);
+      const fill = Math.min(GROW, (FILL * H) / c.h, (0.9 * W) / c.w);
       c.gf = 1 + (Math.max(1, fill) - 1) * e;
       const w = c.w * c.gf;
       const h = c.h * c.gf;

@@ -1922,11 +1922,11 @@ html.reel-open footer.closing {
 }
 .tl.is-model .tl__card:hover .tl__thumb,
 .tl.is-model .tl__card:focus-visible .tl__thumb {
-  /* Thin, since the poster grows several times over on hover. */
+  /* Thin, since the poster grows over twice its size on hover. */
   box-shadow:
-    0 0 0 0.4px var(--color-paper),
-    0 0 8px rgb(214 226 240 / 0.45),
-    0 4px 10px rgb(0 0 0 / 0.6);
+    0 0 0 0.8px var(--color-paper),
+    0 0 15px rgb(214 226 240 / 0.5),
+    0 8px 18px rgb(0 0 0 / 0.6);
 }
 #asi.has-model.is-peek .asi__head {
   opacity: 0;
