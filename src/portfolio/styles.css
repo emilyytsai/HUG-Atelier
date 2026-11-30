@@ -1722,3 +1722,39 @@ html.is-3d .mo-wh strong .mo-w {
 .tl.is-vertical .tl__title {
   margin-top: 0;
 }
+
+/* 3D view: the ASI cards stand up off the sheet on stalks (fly.js); the flat copies on
+   the sheet fade out as the sheet bends, and the standing ones fade in. */
+.fly.has-pins .fly__copy .tl__card,
+.fly.has-pins .fly__copy .tl__line {
+  opacity: calc(1 - var(--morph, 1));
+}
+.fly__stalk {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: #8a939c;
+  transform-origin: 50% 0;
+  opacity: var(--morph, 1);
+  pointer-events: none;
+}
+.fly__flag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  border-radius: 10px;
+  padding: 8px 8px 10px;
+  box-shadow:
+    0 0 0 1px rgb(14 15 17 / 0.08),
+    0 18px 40px rgb(0 0 0 / 0.35);
+  opacity: var(--morph, 1);
+  pointer-events: none;
+}
+.fly__flag .tl__card {
+  position: static;
+  width: 160px;
+  background: none;
+}

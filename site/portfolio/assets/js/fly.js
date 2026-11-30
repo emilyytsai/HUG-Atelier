@@ -40,6 +40,7 @@
   let sections = [];
   let tops = [];
   let strips = [];
+  let pins = []; // ASI timeline cards standing up off the sheet
   let fly = null;
   let world = null;
   let rail = null;
@@ -112,6 +113,39 @@
         strips.push({ el: strip, v: tops[i] + (k + 0.5) * slice });
       }
     });
+    buildPins();
+  }
+
+  // The ASI timeline: its line and dots stay flat on the sheet, and each event's card
+  // stands up off it on a stalk. Cards the flat layout put above the line stand behind
+  // it, cards below stand in front, and the further a card's lane, the taller its stalk.
+  function buildPins() {
+    pins = [];
+    const tl = document.getElementById("asi-timeline");
+    fly.classList.remove("has-pins");
+    if (!tl || tl.classList.contains("is-vertical")) return;
+    fly.classList.add("has-pins");
+    Array.from(tl.querySelectorAll(".tl__event")).forEach((ev, i) => {
+      const d = ev.querySelector(".tl__dot").getBoundingClientRect();
+      const lane = parseInt(ev.style.getPropertyValue("--lane") || "0", 10) || 0;
+      const behind = ev.classList.contains("is-up");
+      const stalk = el("div", "fly__stalk");
+      const flag = el("div", "fly__flag tone-light");
+      const card = ev.querySelector(".tl__card").cloneNode(true);
+      flag.append(card);
+      world.append(stalk, flag);
+      pins.push({
+        stalk,
+        flag,
+        x: d.left + d.width / 2 - window.innerWidth / 2,
+        v: d.top + d.height / 2 + window.scrollY,
+        rise: 70 + lane * 95 + (i % 4) * 34,
+        depth: behind ? 90 + lane * 160 : -(70 + lane * 120),
+        flip: ev.classList.contains("is-flip"),
+        h: 0,
+        w: 0,
+      });
+    });
   }
 
   function enter() {
@@ -171,6 +205,7 @@
     busy = false;
     current = -1;
     strips = [];
+    pins = [];
     setLabel(false);
     window.dispatchEvent(new Event("scroll"));
   }
@@ -230,25 +265,53 @@
     }
 
     const edge = vh / 2 + 160;
-    for (const s of strips) {
-      const u = reading - s.v;
-      const f = u / STEP + back;
+    // Where a point of the page (v, from the top) sits on the sheet: y, z and its angle.
+    const sample = (v) => {
+      const f = (reading - v) / STEP + back;
       const j = Math.floor(f);
-      if (j < 0 || j >= ys.length - 1) {
-        s.el.style.visibility = "hidden";
-        continue;
-      }
+      if (j < 0 || j >= ys.length - 1) return null;
       const t = f - j;
-      const y = lift + scale * (ys[j] + (ys[j + 1] - ys[j]) * t);
-      const z = scale * (zs[j] + (zs[j + 1] - zs[j]) * t);
-      const a = as[j] + (as[j + 1] - as[j]) * t;
-      const shown = y * (PERSPECTIVE / (PERSPECTIVE - z));
-      if (z > PERSPECTIVE - 260 || Math.abs(shown) > edge) {
+      return {
+        y: lift + scale * (ys[j] + (ys[j + 1] - ys[j]) * t),
+        z: scale * (zs[j] + (zs[j + 1] - zs[j]) * t),
+        a: as[j] + (as[j + 1] - as[j]) * t,
+      };
+    };
+    const seen = (p) => p && p.z < PERSPECTIVE - 260 && Math.abs(p.y * (PERSPECTIVE / (PERSPECTIVE - p.z))) <= edge;
+    for (const s of strips) {
+      const p = sample(s.v);
+      if (!seen(p)) {
         s.el.style.visibility = "hidden";
         continue;
       }
       s.el.style.visibility = "visible";
-      s.el.style.transform = `translate3d(0, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${(90 - a).toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+      s.el.style.transform = `translate3d(0, ${p.y.toFixed(2)}px, ${p.z.toFixed(2)}px) rotateX(${(90 - p.a).toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+    }
+    for (const pin of pins) {
+      const dot = sample(pin.v);
+      const base = sample(pin.v - pin.depth);
+      if (!seen(dot) || !base) {
+        pin.stalk.style.visibility = pin.flag.style.visibility = "hidden";
+        continue;
+      }
+      if (!pin.h) {
+        pin.h = pin.flag.offsetHeight;
+        pin.w = pin.flag.offsetWidth;
+      }
+      // Out of the sheet: the normal at the base point (up on the floor, out of the wall).
+      const rise = pin.rise * scale;
+      const by = base.y - Math.cos(rad(base.a)) * rise;
+      const bz = base.z + Math.sin(rad(base.a)) * rise;
+      const x = pin.x * scale;
+      const dy = by - dot.y;
+      const dz = bz - dot.z;
+      const len = Math.hypot(dy, dz);
+      const card = scale * 0.85;
+      const left = pin.flip ? x - pin.w * card : x; // a card near the right end opens to the left
+      pin.stalk.style.visibility = pin.flag.style.visibility = "visible";
+      pin.stalk.style.height = len.toFixed(1) + "px";
+      pin.stalk.style.transform = `translate3d(${x.toFixed(1)}px, ${dot.y.toFixed(1)}px, ${dot.z.toFixed(1)}px) rotateX(${((Math.atan2(dz, dy) * 180) / Math.PI).toFixed(2)}deg)`;
+      pin.flag.style.transform = `translate3d(${left.toFixed(1)}px, ${(by - pin.h * card).toFixed(1)}px, ${bz.toFixed(1)}px) scale(${card.toFixed(4)})`;
     }
     fly.style.setProperty("--cam", (view / vh).toFixed(4));
     fly.style.setProperty("--morph", morph.toFixed(4));
