@@ -192,6 +192,7 @@
   let V = null; // this frame's camera
   let bob = 0;
   let hits = []; // projected points of the line and stars, for the pointer
+  let labels = []; // where each semester's name was drawn, for the pointer
 
   // The path the stars follow: two slow waves across and two up and down.
   function curve(s) {
@@ -279,10 +280,13 @@
     // A hovered or focused poster grows.
     cards.forEach((c) => {
       const on = () => (c.hot = true);
+      const focusOn = () => {
+        if (c.card.matches(":focus-visible")) c.hot = true;
+      };
       const off = () => (c.hot = false);
       c.card.onpointerenter = on; // assigned, not added, so a rebuild replaces them
       c.card.onpointerleave = off;
-      c.card.onfocus = on;
+      c.card.onfocus = focusOn;
       c.card.onblur = off;
     });
     setZoom(zoom);
@@ -396,6 +400,8 @@
       g.shadowColor = "rgba(160, 170, 255, 0.8)";
       g.shadowBlur = lit ? 24 : 10;
       g.fillText(text, p.x, p.y);
+      const tw = g.measureText(text).width;
+      labels[i] = { x0: p.x - tw / 2 - 10, x1: p.x + tw / 2 + 10, y0: p.y - size * 0.8, y1: p.y + size * 0.8 };
     });
     g.restore();
   }
@@ -726,6 +732,14 @@
     return dist < 34 ? best : -1;
   }
 
+  // The semester whose name is under the pointer, if any.
+  function labelTest(e) {
+    const b = stage.getBoundingClientRect();
+    const x = e.clientX - b.left;
+    const y = e.clientY - b.top;
+    return labels.findIndex((r) => r && x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1);
+  }
+
   // ------------------------------------------------------------- the mouse
   // Drag turns the model, right-drag or Shift-drag moves it, Ctrl + scroll (or a
   // trackpad pinch) zooms. A plain scroll still scrolls the page. Two fingers pinch.
@@ -759,7 +773,8 @@
       }
       const s = starTest(e);
       setStar(s);
-      setHover(e.target.closest(".tl__zoom") ? zooms.indexOf(e.target.closest(".tl__zoom")) : s ? s.term : hitTest(e));
+      const named = labelTest(e);
+      setHover(e.target.closest(".tl__zoom") ? zooms.indexOf(e.target.closest(".tl__zoom")) : named >= 0 ? named : s ? s.term : hitTest(e));
       return;
     }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -820,6 +835,11 @@
         return;
       }
       if (!model || e.target.closest(".tl__zoom, .tl__card")) return; // a poster opens its photos
+      const named = labelTest(e);
+      if (named >= 0) {
+        setZoom(zoom === named ? -1 : named); // a semester's name opens it
+        return;
+      }
       const s = starTest(e);
       if (s) {
         s.card.click(); // a star opens its photos too

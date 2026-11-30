@@ -1912,6 +1912,7 @@ html.reel-open footer.closing {
 .tl.is-model .tl__card:hover,
 .tl.is-model .tl__card:focus-visible {
   z-index: 9999 !important;
+  outline: none; /* the ring goes round the poster only, below */
 }
 #asi:not(.is-stars) .tl.is-model .tl__events:has(.tl__card:hover) .tl__card:not(:hover),
 #asi.is-stars .tl.is-model .tl__events:has(.tl__card:hover) .tl__card.is-told:not(:hover) {
