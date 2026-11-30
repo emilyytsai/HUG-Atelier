@@ -38,7 +38,7 @@ const PUBLIC =
   /^(?:index\.html|products\.js|sw\.js|manifest\.webmanifest|robots\.txt|assets\/(?:css\/[^/]+\.css|js\/[^/]+\.js|fonts\/[^/]+\.(?:woff2|txt)|icons\/[^/]+\.(?:svg|png)|products\/(?:[^/]+\/)*[^/]+\.(?:webp|avif|jpe?g|png)))$/i;
 // The portfolio (http://localhost:8080/portfolio) is a separate site in its own folder.
 const PORTFOLIO_PUBLIC =
-  /^portfolio\/(?:index\.html|content\.js|[^/]+\.pdf|assets\/(?:css\/[^/]+\.css|js\/[^/]+\.js|fonts\/[^/]+\.(?:woff2|txt)|icons\/[^/]+\.(?:svg|png)|images\/[^/]+\.(?:webp|avif|jpe?g|png)))$/i;
+  /^portfolio\/(?:index\.html|share\.jpg|[^/]+\.pdf|assets\/(?:css\/[^/]+\.css|js\/[^/]+\.js|moments\/(?:[^/]+\/)?[^/]+\.(?:js|css)|fonts\/[^/]+\.(?:woff2|txt)|icons\/[^/]+\.(?:svg|png)|images\/[^/]+\.(?:webp|avif|jpe?g|png)))$/i;
 
 // Same headers as the hosted site, minus the https-only ones.
 const SITE = readHeaders().find((b) => b.path === "/*").headers;

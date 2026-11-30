@@ -1,113 +1,296 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-type="service" data-radius="soft" data-buttons="block" data-tone="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types hug-sw">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="page-type" content="service">
+  <meta name="site-kind" content="other">
   <meta name="theme-color" content="#0E0F11">
-  <meta name="color-scheme" content="dark light">
-  <title>Robyho · Portfolio</title>
-  <!-- Standalone page: absolute /portfolio/ paths, nothing shared with the lookbook. -->
+  <meta name="color-scheme" content="light dark">
+  <title>Roby Ho, marketing student · Portfolio</title>
+  <meta name="description" content="Portfolio of Roby Ho, a marketing student at Cal State Fullerton: a resort showroom launch, a CRM prototype, an esports panel and a student game’s growth.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Roby Ho, marketing student">
+  <meta property="og:description" content="Brand, event and community marketing work, with roles and contact details.">
+  <meta property="og:image" content="/portfolio/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/portfolio/assets/icons/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="/portfolio/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/portfolio/assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/assets/css/portfolio.css">
-  <script src="/portfolio/content.js" defer></script>
+  <link rel="modulepreload" href="/portfolio/assets/moments/moments.js">
+  <link rel="modulepreload" href="/portfolio/assets/moments/lib.js">
+  <link rel="modulepreload" href="/portfolio/assets/moments/word-highlight/moment.js">
+  <!-- Standalone page: every path starts at /portfolio/, nothing is shared with the lookbook. -->
+  <script src="/portfolio/assets/js/boot.js"></script>
   <script src="/portfolio/assets/js/portfolio.js" defer></script>
+  <script type="module" src="/portfolio/assets/moments/moments.js"></script>
 </head>
 <body>
-  <a class="skip" href="#about">Skip to content</a>
-
-  <header class="bar" id="bar">
-    <a class="bar-mark" href="#top" data-name>Robyho</a>
-    <nav class="bar-nav" aria-label="Sections">
-      <a href="#about">About</a>
-      <a href="#work">Work</a>
-      <a href="#experience">Experience</a>
-      <a href="#contact" class="bar-cta">Contact</a>
-    </nav>
-    <span class="bar-progress" aria-hidden="true"><i id="progress"></i></span>
+  <!--
+    Plan (tasteskill 2.5, kind: service; brief: charcoal, white and slate, scroll-led like the GTA VI site)
+    Deal: hero word (redealt: no film or photograph) · palette: the brief's own (charcoal #0E0F11,
+    paper #F4F4F2, slate #3E4C59), executive and colourless like a printed annual report · type schibsted
+    (self-hosted) · radius soft · nav-mega (one page, so plain anchors) · footer-visit · close-type ·
+    rhythm dark-band · buttons block · mark stack · moment word-highlight (the summary statement).
+    Brief overrides, waived in .taste-skill/waivers.json: the hero headline zooms through as the first
+    screen scrolls away (the GTA VI nod); charcoal hero and experience band on a service page.
+    Copy source: Roby's resumes (Sep to Oct 2026) and LinkedIn profile.
+    #top        hero, 1 screen: name and category, lead, two actions, four facts
+    #about      statement moment + education row, 1 screen
+    #projects   four case-study cards, each opens its case, 1 screen
+    #experience dark band, three roles, 1 screen
+    footer      close-type + links and legal row, 1 screen
+  -->
+  <header class="nav" id="nav">
+    <div class="wrap nav__row">
+      <a class="skip" href="#about">Skip to content</a>
+      <a class="mark" href="#top" aria-label="Roby Ho, back to top">
+        <span class="mark__stack" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mark__word" translate="no">Roby Ho</span>
+      </a>
+      <nav class="nav__links" id="nav-links" aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Roles</a>
+        <a class="btn btn--solid nav__cta" href="mailto:robyho@email.example">Email Roby</a>
+      </nav>
+      <button type="button" class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">
+        <span class="sr-only">Menu</span><span class="nav__bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
   </header>
 
   <main>
-    <!-- 01 Hero: the name fills the screen, then zooms through as you scroll. -->
-    <section id="top" class="hero" data-scene data-tone="dark">
-      <div class="hero-stage">
-        <p class="hero-kicker reveal"><span data-role></span><span class="dot" aria-hidden="true"></span><span data-location></span></p>
-        <h1 class="hero-name" id="hero-name" data-name>Robyho</h1>
-        <p class="hero-intro" data-intro></p>
-        <p class="hero-cue" aria-hidden="true"><span>Scroll</span><i></i></p>
+    <!-- Hero (word): the headline names the person and the category. -->
+    <section class="hero tone-dark" id="top" data-enter aria-labelledby="hero-h">
+      <!-- Hero reel: the project photos, greyed and blurred, behind the headline. A click on the ground opens the case on show.
+           Swap the photos by file name in /portfolio/assets/images/ (1600 x 1000). -->
+      <img class="reel__img is-on" src="/portfolio/assets/images/project-showroom.jpg" alt="" width="1600" height="1000" decoding="async" fetchpriority="high">
+      <img class="reel__img" src="/portfolio/assets/images/project-crm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
+      <img class="reel__img" src="/portfolio/assets/images/project-blizzard-panel.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
+      <img class="reel__img" src="/portfolio/assets/images/project-oddinary-farm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
+      <div class="wrap hero__wrap"><div class="hero-text">
+        <h1 class="hero__h1" id="hero-h"><span class="ln"><span><span translate="no">Roby Ho</span>,</span></span> <span class="ln"><span>marketing student</span></span></h1>
+        <div class="hero__foot">
+          <div class="hero__lead-col">
+            <p class="hero__lead">I study marketing at Cal State Fullerton. I launched a resort showroom for my family’s pearl company and run events and community for campus esports.</p>
+            <div class="hero__actions">
+              <a class="btn btn--solid btn--xl" href="mailto:robyho@email.example">Email Roby</a>
+              <a class="btn btn--text" href="#projects">See the projects</a>
+            </div>
+          </div>
+          <dl class="facts">
+            <div><dt>Degree</dt><dd>BBA, marketing and management</dd></div>
+            <div><dt>Graduating</dt><dd>Cal State Fullerton, fall 2027</dd></div>
+            <div><dt>Showroom launch</dt><dd>$18K in sales in two weeks</dd></div>
+            <div><dt>Open to</dt><dd>Marketing, brand and community roles</dd></div>
+          </dl>
+        </div>
       </div>
-    </section>
-
-    <!-- 02 Executive summary: words light up with the scroll. -->
-    <section id="about" class="summary" data-scene data-tone="dark" aria-labelledby="about-h">
-      <div class="summary-stage">
-        <p class="eyebrow"><span>01</span>Executive summary</p>
-        <h2 id="about-h" class="sr-only">Executive summary</h2>
-        <p class="summary-text" id="summary-text"></p>
-        <dl class="metrics" id="metrics"></dl>
-      </div>
-    </section>
-
-    <!-- 03 Education and business projects (light chapter). -->
-    <section id="work" class="work" data-tone="light" aria-labelledby="work-h">
-      <div class="wrap">
-        <p class="eyebrow"><span>02</span>Education &amp; projects</p>
-        <article class="edu reveal" id="education"></article>
-        <h2 id="work-h" class="section-title reveal">Selected business projects</h2>
-      </div>
-      <div class="rail" id="rail" data-scene>
-        <div class="rail-stage">
-          <ol class="rail-track" id="projects"></ol>
-          <p class="rail-hint" aria-hidden="true"><span id="rail-count">01</span><i><b id="rail-bar"></b></i><span id="rail-total">04</span></p>
+        <div class="reel__bar" role="group" aria-label="Project photos">
+          <button type="button" class="reel__dot" aria-label="Show photo 1 of 4: Opened a resort showroom" aria-current="true"></button>
+          <button type="button" class="reel__dot" aria-label="Show photo 2 of 4: Built a 33,000-record CRM"></button>
+          <button type="button" class="reel__dot" aria-label="Show photo 3 of 4: Produced a Blizzard panel"></button>
+          <button type="button" class="reel__dot" aria-label="Show photo 4 of 4: Grew a game’s Steam wishlists"></button>
+          <button type="button" class="reel__pause" id="reel-pause" aria-pressed="false"><span class="sr-only">Pause the photos</span><span class="reel__pause-icon" aria-hidden="true"></span></button>
+          <span class="reel__now" id="reel-now">Opened a resort showroom</span>
         </div>
       </div>
     </section>
 
-    <!-- 04 Experience and leadership. -->
-    <section id="experience" class="exp" data-tone="dark" aria-labelledby="exp-h">
+    <!-- About: the dealt moment (word-highlight) on the statement, then the education row. -->
+    <section class="section tone-light" id="about" data-moment="word-highlight" aria-labelledby="about-h">
       <div class="wrap">
-        <p class="eyebrow"><span>03</span>Experience &amp; leadership</p>
-        <h2 id="exp-h" class="section-title reveal">Where I've led</h2>
-        <ol class="exp-list" id="experience-list"></ol>
+        <h2 class="h2" id="about-h">About Roby</h2>
+        <p class="mo-wh__text statement">I grew up in my family’s pearl showroom in Sài Gòn. Now I bring my parents’ mix of strategy and selling to brand campaigns, events and <strong>player communities</strong>.</p>
+        <dl class="edu">
+          <div>
+            <dt>Degree</dt>
+            <dd><span class="edu__main">BBA, marketing and management</span> Cal State Fullerton, graduating fall 2027</dd>
+          </div>
+          <div>
+            <dt>Exchange</dt>
+            <dd><span class="edu__main">Sophia University, Tokyo</span> Exchange program, spring 2027</dd>
+          </div>
+          <div>
+            <dt>Awards and certificates</dt>
+            <dd><span class="edu__main">CSUF Sales Games, 1st place (2025)</span> Adobe Certified Professional in Premiere Pro · English and Vietnamese, fluent</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
-    <!-- 05 Contact. -->
-    <section id="contact" class="contact" data-tone="dark" aria-labelledby="contact-h">
+    <!-- Projects: four cards; each opens its case study (the <template> beside it). -->
+    <section class="section tone-surface" id="projects" aria-labelledby="projects-h">
       <div class="wrap">
-        <p class="eyebrow"><span>04</span>Contact</p>
-        <h2 id="contact-h" class="contact-title" data-contact-heading></h2>
-        <p class="contact-note reveal" data-contact-note></p>
-        <div class="contact-row reveal">
-          <a class="contact-mail" id="contact-mail" href="#contact"></a>
-          <button type="button" class="contact-copy" id="contact-copy">Copy</button>
+        <div class="head">
+          <h2 class="h2" id="projects-h">Marketing projects</h2>
+          <p class="head__lead">Four projects from work, campus esports and a student game studio. Each one opens to show the situation, what I did and the result.</p>
         </div>
-        <ul class="contact-links reveal" id="contact-links"></ul>
+        <ul class="cards">
+          <li class="card">
+            <button type="button" class="card__btn" aria-haspopup="dialog">
+              <span class="card__media"><img class="card__img" src="/portfolio/assets/images/project-showroom.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy"></span>
+              <span class="card__kind">Market launch</span>
+              <span class="card__title">Opened a resort showroom</span>
+              <span class="card__body">$18,000 in sales in the first two weeks, double the location’s prior-year sales.</span>
+              <span class="card__cta">Read the case <i aria-hidden="true">→</i></span>
+            </button>
+            <template>
+              <img class="case__img" src="/portfolio/assets/images/project-showroom.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
+              <p class="case__meta">Hoang Gia Pearl · Summer 2026</p>
+              <h3 class="case__title">Opened a resort showroom</h3>
+              <dl class="case__body">
+                <dt>Situation</dt><dd>Hoang Gia Pearl needed a replacement showroom at Vega Resort in Nha Trang, where Russian visitors make up 60 to 80% of sales.</dd>
+                <dt>What I did</dt><dd>Designed the space and its jewelry cabinets, ran a campaign aimed at Russian clients, and signed 16 Russian creators with 700K Instagram followers, paid on commission through referrals.</dd>
+                <dt>Result</dt><dd>120+ visitors on opening day and $18,000 in sales in two weeks, double the prior year. The Russian customer base grew 50 to 70%.</dd>
+              </dl>
+              <ul class="tags"><li>Campaign strategy</li><li>Influencer partnerships</li><li>Retail design</li></ul>
+            </template>
+          </li>
+          <li class="card">
+            <button type="button" class="card__btn" aria-haspopup="dialog">
+              <span class="card__media"><img class="card__img" src="/portfolio/assets/images/project-crm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy"></span>
+              <span class="card__kind">Customer data</span>
+              <span class="card__title">Built a 33,000-record CRM</span>
+              <span class="card__body">A customer data platform prototype that pulls five sales channels into one view.</span>
+              <span class="card__cta">Read the case <i aria-hidden="true">→</i></span>
+            </button>
+            <template>
+              <img class="case__img" src="/portfolio/assets/images/project-crm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
+              <p class="case__meta">Hoang Gia Pearl · Summer 2026</p>
+              <h3 class="case__title">Built a 33,000-record CRM</h3>
+              <dl class="case__body">
+                <dt>Situation</dt><dd>Customer records sat in five separate sales channels, so no one could see a client’s full history.</dd>
+                <dt>What I did</dt><dd>Designed and built a prototype customer data platform that merges every channel’s records into one omnichannel CRM.</dd>
+                <dt>Result</dt><dd>One prototype holding 33,000+ customer records from all five channels.</dd>
+              </dl>
+              <ul class="tags"><li>CRM and CDP design</li><li>Omnichannel</li><li>Data</li></ul>
+            </template>
+          </li>
+          <li class="card">
+            <button type="button" class="card__btn" aria-haspopup="dialog">
+              <span class="card__media"><img class="card__img" src="/portfolio/assets/images/project-blizzard-panel.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy"></span>
+              <span class="card__kind">Event marketing</span>
+              <span class="card__title">Produced a Blizzard panel</span>
+              <span class="card__body">128 RSVPs and 78 attendees, the program’s largest turnout outside a tournament.</span>
+              <span class="card__cta">Read the case <i aria-hidden="true">→</i></span>
+            </button>
+            <template>
+              <img class="case__img" src="/portfolio/assets/images/project-blizzard-panel.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
+              <p class="case__meta">ASI Esports, CSUF</p>
+              <h3 class="case__title">Produced a Blizzard panel</h3>
+              <dl class="case__body">
+                <dt>Situation</dt><dd>CSUF’s esports program wanted a career event with speakers from Blizzard Entertainment.</dd>
+                <dt>What I did</dt><dd>Produced and moderated the panel, and promoted it through direct outreach to campus organizations.</dd>
+                <dt>Result</dt><dd>128 RSVPs and 78 attendees, the program’s largest non-tournament turnout. About 60% of RSVPs came from my outreach.</dd>
+              </dl>
+              <ul class="tags"><li>Event production</li><li>Outreach</li><li>Moderation</li></ul>
+            </template>
+          </li>
+          <li class="card">
+            <button type="button" class="card__btn" aria-haspopup="dialog">
+              <span class="card__media"><img class="card__img" src="/portfolio/assets/images/project-oddinary-farm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy"></span>
+              <span class="card__kind">Community growth</span>
+              <span class="card__title">Grew a game’s Steam wishlists</span>
+              <span class="card__body">Views and wishlists up 66.6% in three months for Oddinary Farm.</span>
+              <span class="card__cta">Read the case <i aria-hidden="true">→</i></span>
+            </button>
+            <template>
+              <img class="case__img" src="/portfolio/assets/images/project-oddinary-farm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
+              <p class="case__meta">Video Game Development Club, CSUF · 2025 to now</p>
+              <h3 class="case__title">Grew a game’s Steam wishlists</h3>
+              <dl class="case__body">
+                <dt>Situation</dt><dd>Oddinary Farm, a student-made game from Spring Roll Studio, needed players before launch and a way to pay its team.</dd>
+                <dt>What I did</dt><dd>Ran social strategy and content, built a target player profile from audience research, and designed a revenue-share plan for the team.</dd>
+                <dt>Result</dt><dd>Views and Steam wishlists up 66.6% in three months. The revenue share caps payouts near $7,000 across the team.</dd>
+              </dl>
+              <ul class="tags"><li>Social media</li><li>Audience research</li><li>Community</li></ul>
+            </template>
+          </li>
+        </ul>
       </div>
-      <footer class="foot">
-        <span>© <span id="year"></span> <span data-name>Robyho</span></span>
-        <a href="#top">Back to top ↑</a>
-      </footer>
+    </section>
+
+    <!-- Experience: the dark band, three roles. -->
+    <section class="section tone-dark" id="experience" aria-labelledby="experience-h">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="h2" id="experience-h">Roles in marketing and sales</h2>
+          <p class="head__lead">Three roles, newest first, with what I owned in each.</p>
+        </div>
+        <ol class="roles">
+          <li class="role">
+            <div class="role__who">
+              <h3 class="role__name">ASI Esports, 2024 to now</h3>
+              <p class="role__meta">Esports student assistant · ASI, CSUF</p>
+            </div>
+            <ul class="role__points">
+              <li>Won sponsors including MSI, Cooler Master and Alienware.</li>
+              <li>Host 3 tournaments a semester with 80+ players each, and run the 1,200+ member Discord.</li>
+            </ul>
+          </li>
+          <li class="role">
+            <div class="role__who">
+              <h3 class="role__name">Finifer, 2022 to now</h3>
+              <p class="role__meta">Sales and merchandising · Hoang Gia Pearl</p>
+            </div>
+            <ul class="role__points">
+              <li>Closed a $12K trade-show sale, translating for executives.</li>
+              <li>Processed about 170 online orders end to end and keep the website’s listings and prices current.</li>
+            </ul>
+          </li>
+          <li class="role">
+            <div class="role__who">
+              <h3 class="role__name">DECA, 2021 to 2023</h3>
+              <p class="role__meta">Chapter president · La Quinta High School</p>
+            </div>
+            <ul class="role__points">
+              <li>Led 30+ members to 11 top-10 state placements in 2023.</li>
+              <li>Rebuilt the chapter’s structure and board interviews so it kept growing after I left.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
     </section>
   </main>
 
-  <!-- A project card expands into this case study. -->
-  <dialog class="case" id="case" aria-labelledby="case-title">
-    <div class="case-panel" id="case-panel">
-      <button type="button" class="case-close" id="case-close" aria-label="Close">
-        <span aria-hidden="true"></span>
-      </button>
-      <p class="case-meta" id="case-meta"></p>
-      <h3 class="case-title" id="case-title"></h3>
-      <p class="case-result" id="case-result"></p>
-      <dl class="case-body" id="case-body"></dl>
-      <ul class="tags" id="case-tags"></ul>
+  <!-- Close (close-type) and footer (footer-visit) in one section. -->
+  <footer class="closing tone-light" id="contact" aria-labelledby="contact-h">
+    <div class="wrap closing__wrap">
+      <div class="closing__close">
+        <h2 class="closing__h" id="contact-h">Open to marketing, brand and community roles.</h2>
+        <p class="closing__lead">Email is the fastest way to reach me. My LinkedIn profile has the full résumé.</p>
+        <div class="hero__actions">
+          <a class="btn btn--solid btn--xl" href="mailto:robyho@email.example">Email Roby</a>
+          <a class="btn btn--text" href="https://www.linkedin.com/in/robyho" target="_blank" rel="noopener noreferrer">See LinkedIn profile</a>
+        </div>
+      </div>
+      <div class="closing__foot">
+        <div class="foot__cols">
+          <div class="foot__col">
+            <p class="foot__label">Portfolio</p>
+            <ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#experience">Roles</a></li></ul>
+          </div>
+          <div class="foot__col">
+            <p class="foot__label">Contact</p>
+            <ul><li><a href="mailto:robyho@email.example">Email</a></li><li><a href="https://www.linkedin.com/in/robyho" target="_blank" rel="noopener noreferrer">LinkedIn</a></li></ul>
+          </div>
+        </div>
+        <p class="foot__legal"><span>© <span id="year">2026</span> Roby Ho</span><a href="#top">Back to the top</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- A project card opens its case study in here. -->
+  <dialog class="case" id="case" aria-labelledby="case-h">
+    <div class="case__panel" id="case-panel">
+      <button type="button" class="case__close" id="case-close"><span class="sr-only">Close the case</span><span class="case__x" aria-hidden="true"></span></button>
+      <div class="case__content" id="case-content"></div>
     </div>
   </dialog>
-
-  <noscript><p class="noscript">This portfolio needs JavaScript to show its content.</p></noscript>
 </body>
 </html>

@@ -210,11 +210,12 @@ Keep in mind:
 
 `npm audit` reports a "high" issue in a file-matching library used only by the Tailwind build tool on your computer. It never reaches the published site and takes no outside input, so it needs no action. Do not run `npm audit fix --force`; it downgrades the build tool.
 
-## Robyho portfolio (`/portfolio`)
+## Roby Ho portfolio (`/portfolio`)
 
 A separate personal portfolio lives in `site/portfolio/` and is published at `/portfolio` (for example `hug-atelier.vercel.app/portfolio`). It shares the domain and the security headers with the lookbook, nothing else: no links between the two, its own styles, scripts and fonts, and the lookbook's offline copy (`sw.js`) never touches it.
 
-- **Edit the content:** everything shown comes from `site/portfolio/content.js`, with the same rules as `products.js`. The current text is sample copy; replace every school, company, date and number before sharing the link.
+- **Edit the content:** every word is in `site/portfolio/index.html`, so the page reads fine even with JavaScript off. The text comes from Roby's resumes and LinkedIn profile (fall 2026). Before sharing, replace the `robyho@email.example` address (three places plus the footer). Each project's case study is the `<template>` right under its card.
+- **Design rules:** built with the tasteskill design skill (`.claude/skills/design-taste-frontend`): one 1280px column with the same edges everywhere, every section one screen tall, headlines at weight 400, Schibsted Grotesk (self-hosted). The summary's word-by-word highlight is the skill's `word-highlight` moment, copied unchanged into `site/portfolio/assets/moments/`.
 - **Preview:** `npm run serve`, then open http://localhost:8080/portfolio. Opening the file straight from the folder does not work, because the page uses `/portfolio/…` addresses.
 - **Change the design:** `src/portfolio/styles.css`, then `npm run build:portfolio` (or `npm run build` for both sites).
 - **Search engines:** like the lookbook, it is marked `noindex` and blocked in `robots.txt`, so it is reachable only by its link.
