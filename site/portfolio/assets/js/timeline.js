@@ -539,8 +539,11 @@
       c.big += ((c.hot && c.vis > 0.5 ? 1 : 0) - c.big) * 0.18;
       const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis) * (c.gf || 1);
       const sway = Math.sin(t / 1900 + c.phase) * 3;
-      const ry = Math.max(-38, Math.min(38, -cur.yaw * 0.35 - ((c.at.x - V.W / 2) / V.W) * 22 + sway));
-      const rx = Math.max(-30, Math.min(30, (cur.pitch - 60) * 0.35 + Math.cos(t / 2300 + c.phase) * 2));
+      // The model's turn eases off toward a limit rather than stopping at it, and each poster
+      // keeps its own lean on top, so they never all freeze at one angle.
+      const own = Math.sin(c.phase * 2.3) * 5;
+      const ry = 28 * Math.tanh((-cur.yaw * 0.35) / 28) - ((c.at.x - V.W / 2) / V.W) * 22 + sway + own;
+      const rx = 22 * Math.tanh(((cur.pitch - 60) * 0.35) / 22) + Math.cos(t / 2300 + c.phase) * 2 + Math.cos(c.phase * 1.7) * 3;
       c.card.style.transform =
         `translate(${(c.at.x + c.off.x).toFixed(1)}px, ${(c.at.y + c.off.y).toFixed(1)}px) scale(${s.toFixed(3)}) ` +
         `perspective(900px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translate(-50%, -100%)`;
