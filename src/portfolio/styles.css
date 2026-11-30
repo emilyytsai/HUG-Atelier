@@ -2294,13 +2294,13 @@ html {
 
 /* Home descriptor keywords: bold, in the name's aurora gradient and glow; HUG Atelier in
    glowing gold. They dim and light up with the rest of the words. */
-.hero__lead .hl {
+:is(.hero__lead, #contact-h) .hl {
   font-weight: 700;
 }
-.hero__lead .hl:not(.hl--gold) {
+:is(.hero__lead, #contact-h) .hl:not(.hl--gold) {
   animation: aurora-glow 11s ease-in-out infinite alternate;
 }
-.hero__lead .hl .mo-w {
+:is(.hero__lead, #contact-h) .hl .mo-w {
   color: transparent !important;
   background-image: linear-gradient(100deg, #8fa2ff 0%, #b49bff 18%, #7fe0ff 34%, #c7a6ff 50%, #6d8bff 66%, #a8f0ff 82%, #8fa2ff 100%);
   background-size: 300% 100%;
@@ -2310,7 +2310,7 @@ html {
   animation: aurora 16s ease-in-out infinite alternate;
   transition: opacity 220ms ease, filter 300ms ease;
 }
-.hero__lead .hl .mo-w.is-on {
+:is(.hero__lead, #contact-h) .hl .mo-w.is-on {
   opacity: 1;
 }
 .hero__lead .hl--gold .mo-w {
@@ -2320,8 +2320,8 @@ html {
   filter: drop-shadow(0 0 14px rgb(255 200 100 / 0.55));
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__lead .hl,
-  .hero__lead .hl .mo-w {
+  :is(.hero__lead, #contact-h) .hl,
+  :is(.hero__lead, #contact-h) .hl .mo-w {
     animation: none;
   }
 }
@@ -2482,15 +2482,18 @@ html {
 }
 
 /* The ASI heading lights up word by word as it scrolls in. */
-#asi-h .mo-w {
+:is(#asi-h, #contact-h) .mo-w {
   color: rgb(242 241 251 / 0.3);
   transition: color 160ms ease;
 }
-#asi-h .mo-w.is-on {
+:is(#asi-h, #contact-h) .mo-w.is-on {
   color: #fff;
 }
+#contact-h .hl {
+  font-weight: inherit; /* the heading's own weight; the colour sets it apart */
+}
 @media (prefers-reduced-motion: reduce) {
-  #asi-h .mo-w {
+  :is(#asi-h, #contact-h) .mo-w {
     color: #fff;
   }
 }
