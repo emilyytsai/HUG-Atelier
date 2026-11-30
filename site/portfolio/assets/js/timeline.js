@@ -180,6 +180,7 @@
   const g = canvas.getContext("2d");
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
+  const GROW = 1.6; // how much a hovered poster grows
   const FZ = n * 0.82; // zoom that fills the screen with one semester
   const HOME = { yaw: -3, pitch: 60, zoom: 0.95, mz: 1, px: 0, py: 190, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.56, op: 1 };
   const tgt = { ...HOME };
@@ -262,6 +263,8 @@
         now: { ...home },
         phase: i * 1.7,
         vis: 0, // how much of the poster shows, eased
+        hot: false, // pointer or focus on it
+        big: 0, // how far it has grown, eased
         off: { x: 0, y: 0 },
         want: { x: 0, y: 0 },
         size: null,
@@ -270,6 +273,15 @@
       };
     });
     chain = [...cards].sort((a, b) => a.s - b.s);
+    // A hovered or focused poster grows.
+    cards.forEach((c) => {
+      const on = () => (c.hot = true);
+      const off = () => (c.hot = false);
+      c.card.onpointerenter = on; // assigned, not added, so a rebuild replaces them
+      c.card.onpointerleave = off;
+      c.card.onfocus = on;
+      c.card.onblur = off;
+    });
     setZoom(zoom);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
@@ -521,7 +533,8 @@
 
     // The posters, placed over the canvas: bottom centre on the stalk's end, leaning partway with the model.
     for (const c of cards) {
-      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis);
+      c.big += ((c.hot && c.vis > 0.5 ? 1 : 0) - c.big) * 0.2;
+      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis) * (1 + (GROW - 1) * c.big);
       const sway = Math.sin(t / 1900 + c.phase) * 3;
       const ry = Math.max(-38, Math.min(38, -cur.yaw * 0.35 - ((c.at.x - V.W / 2) / V.W) * 22 + sway));
       const rx = Math.max(-30, Math.min(30, (cur.pitch - 60) * 0.35 + Math.cos(t / 2300 + c.phase) * 2));
@@ -602,9 +615,12 @@
     for (const c of live) {
       const x = c.at.x + c.want.x;
       const y = c.at.y + c.want.y;
-      if (x - c.w / 2 < 16) c.want.x += 16 - (x - c.w / 2);
-      if (x + c.w / 2 > W - 16) c.want.x -= x + c.w / 2 - (W - 16);
-      if (y - c.h < top) c.want.y += top - (y - c.h);
+      const grow = 1 + (GROW - 1) * c.big; // a grown poster stays on screen too
+      const w = c.w * grow;
+      const h = c.h * grow;
+      if (x - w / 2 < 16) c.want.x += 16 - (x - w / 2);
+      if (x + w / 2 > W - 16) c.want.x -= x + w / 2 - (W - 16);
+      if (y - h < top) c.want.y += top - (y - h);
       if (y > H - 16) c.want.y -= y - (H - 16);
     }
     for (const c of cards) {
