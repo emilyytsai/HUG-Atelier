@@ -1,3 +1,10 @@
 node_modules/
 .DS_Store
 *.log
+
+# Local Playwright CLI settings and output (machine-specific)
+.playwright/
+.playwright-cli/
+
+# tasteskill working files (checker shots, history, gate state)
+.taste-skill/

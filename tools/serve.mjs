@@ -30,11 +30,15 @@ const TYPES = {
   ".avif": "image/avif",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
+  ".pdf": "application/pdf",
 };
 
 // Checked against the normalised path, after "..", "%2f" and the like are resolved.
 const PUBLIC =
   /^(?:index\.html|products\.js|sw\.js|manifest\.webmanifest|robots\.txt|assets\/(?:css\/[^/]+\.css|js\/[^/]+\.js|fonts\/[^/]+\.(?:woff2|txt)|icons\/[^/]+\.(?:svg|png)|products\/(?:[^/]+\/)*[^/]+\.(?:webp|avif|jpe?g|png)))$/i;
+// The portfolio (http://localhost:8080/portfolio) is a separate site in its own folder.
+const PORTFOLIO_PUBLIC =
+  /^portfolio\/(?:index\.html|share\.jpg|[^/]+\.pdf|assets\/(?:css\/[^/]+\.css|js\/[^/]+\.js|moments\/(?:[^/]+\/)?[^/]+\.(?:js|css)|fonts\/[^/]+\.(?:woff2|txt)|icons\/[^/]+\.(?:svg|png)|images\/[^/]+\.(?:webp|avif|jpe?g|png)))$/i;
 
 // Same headers as the hosted site, minus the https-only ones.
 const SITE = readHeaders().find((b) => b.path === "/*").headers;
@@ -66,10 +70,11 @@ function locate(rawUrl) {
   }
   if (path.includes("\0") || path.includes("\\")) return null;
   if (path === "/") path = "/index.html";
+  if (path === "/portfolio" || path === "/portfolio/") path = "/portfolio/index.html";
   const file = resolve(ROOT, `.${path}`);
   const rel = relative(ROOT, file).split(sep).join("/");
   if (!rel || rel.startsWith("..") || rel.split("/").some((part) => part.startsWith("."))) return null;
-  if (!PUBLIC.test(rel)) return null;
+  if (!PUBLIC.test(rel) && !PORTFOLIO_PUBLIC.test(rel)) return null;
   try {
     const real = realpathSync(file);
     if (!real.startsWith(ROOT + sep)) return null; // symlink pointing outside site/
@@ -102,6 +107,7 @@ createServer((req, res) => {
   .on("clientError", (_, socket) => socket.destroy())
   .listen(PORT, HOST, () => {
     console.log(`HUG Atelier on http://localhost:${PORT}`);
+    console.log(`Portfolio on http://localhost:${PORT}/portfolio`);
     if (LAN) {
       const ips = Object.values(networkInterfaces())
         .flat()

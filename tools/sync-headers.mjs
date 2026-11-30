@@ -1,5 +1,6 @@
 // Keeps every copy of the security headers in step with site/_headers.
-//   npm run headers   rewrite vercel.json and the policy tag in index.html
+//   npm run headers   rewrite vercel.json and the policy tags in index.html
+//                     and portfolio/index.html
 //   npm run check     fail if any copy has drifted (no files changed)
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -43,11 +44,16 @@ function expected() {
     })),
   };
   const csp = blocks.find((b) => b.path === "/*").headers["Content-Security-Policy"];
-  const html = readFileSync(at("site/index.html"), "utf8").replace(
-    /(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")/,
-    `$1${metaPolicy(csp)}$2`,
-  );
-  return { "vercel.json": `${JSON.stringify(vercel, null, 2)}\n`, "site/index.html": html };
+  const tag = (file) =>
+    readFileSync(at(file), "utf8").replace(
+      /(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")/,
+      `$1${metaPolicy(csp)}$2`,
+    );
+  return {
+    "vercel.json": `${JSON.stringify(vercel, null, 2)}\n`,
+    "site/index.html": tag("site/index.html"),
+    "site/portfolio/index.html": tag("site/portfolio/index.html"),
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

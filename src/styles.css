@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* The Robyho portfolio (site/portfolio/, src/portfolio/) has its own build;
+   keep its markup out of this one. */
+@source not "../site/portfolio";
+@source not "./portfolio";
+/* Claude Code skills (their demo pages hold classes of their own) are not part of the site. */
+@source not "../.claude/**/*";
+
 /* Split screen on landscape screens; stacked on portrait phones and tablets. */
 @custom-variant split (@media (orientation: landscape) and (min-width: 640px));
 
