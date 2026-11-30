@@ -2482,3 +2482,8 @@ html {
   opacity: 1;
   transform: none;
 }
+
+/* Home: the buttons are soft-cornered rectangles, not pills. */
+#top .hero__actions .btn.btn--space {
+  border-radius: 10px;
+}
