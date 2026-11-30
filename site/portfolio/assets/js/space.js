@@ -78,8 +78,8 @@
       const y = (i / 14) * h + rand(-0.1, 0.1) * h;
       const rad = rand(0.25, 0.6) * Math.max(w, h * 0.5);
       const gr = n.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, `rgba(${r},${gg},${b},${rand(0.16, 0.3).toFixed(2)})`);
-      gr.addColorStop(0.45, `rgba(${r},${gg},${b},${rand(0.05, 0.1).toFixed(2)})`);
+      gr.addColorStop(0, `rgba(${r},${gg},${b},${rand(0.045, 0.09).toFixed(3)})`);
+      gr.addColorStop(0.45, `rgba(${r},${gg},${b},${rand(0.012, 0.028).toFixed(3)})`);
       gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
       n.fillStyle = gr;
       // Repeat each blob one tile up and down so the wrap has no seam.
@@ -121,7 +121,7 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = 1;
-    g.fillStyle = "#05060f";
+    g.fillStyle = "#040208";
     g.fillRect(0, 0, W, H);
 
     // Clouds, barely moving.

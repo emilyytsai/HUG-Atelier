@@ -2269,3 +2269,42 @@ footer.closing::after {
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
+
+/* Constellation: an event's name and date show only while its poster is hovered. */
+.tl.is-model .tl__title,
+.tl.is-model .tl__meta {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 200ms var(--m-ease), transform 200ms var(--m-ease);
+}
+.tl.is-model .tl__card:hover .tl__title,
+.tl.is-model .tl__card:hover .tl__meta,
+.tl.is-model .tl__card:focus-visible .tl__title,
+.tl.is-model .tl__card:focus-visible .tl__meta {
+  opacity: 1;
+  transform: none;
+}
+
+/* Home: longer, so the descriptor lights up word by word as the page scrolls, like the
+   About statement. The content starts in the first screen. */
+#top {
+  --h: 1.75;
+  min-height: 175svh;
+}
+#top .hero__wrap {
+  justify-content: flex-start;
+  padding-top: clamp(40px, 12vh, 140px);
+}
+#top .hero__grid {
+  align-items: start;
+}
+#top .hero__lead.statement {
+  max-width: 23em;
+  font-family: var(--font-display);
+  font-size: var(--t-h2);
+  line-height: 1.16;
+  color: var(--ink);
+}
+html {
+  background: #040208;
+}

@@ -345,20 +345,40 @@
     g.save();
     g.textAlign = "center";
     g.textBaseline = "middle";
-    terms.forEach((term, i) => {
+    // Below the line, in the empty sky; each label no wider than its own semester's stretch.
+    const at = (i) => {
       const m = curve((i + 0.5) / n);
-      const p = project({ x: m.x, y: m.y - L * 0.09, z: m.z + L * 0.05 });
+      return project({ x: m.x, y: m.y + L * 0.05, z: m.z - L * 0.075 });
+    };
+    const pts = terms.map((_, i) => at(i));
+    const W = V.W;
+    terms.forEach((term, i) => {
+      const p = pts[i];
+      const gap = Math.min(
+        i > 0 ? Math.abs(p.x - pts[i - 1].x) : Infinity,
+        i < n - 1 ? Math.abs(pts[i + 1].x - p.x) : Infinity,
+      );
       const lit = i === hover || i === zoom;
       let a = lit ? 0.3 : 0.13;
       if (zoom >= 0) a = zoom === i ? 0.16 : 0.04;
-      const size = Math.min(64, Math.max(14, 30 * p.k));
+      const text = term.textContent.trim().toUpperCase();
+      let size = Math.min(56, Math.max(12, 26 * p.k));
+      const setFont = () => {
+        g.font = `700 ${size.toFixed(1)}px "Archivo", sans-serif`; // Epic Pro demo has no numbers
+        if ("letterSpacing" in g) g.letterSpacing = (size * 0.26).toFixed(1) + "px";
+      };
+      setFont();
+      const room = Math.min(gap * 0.9, 2 * Math.min(p.x, W - p.x) - 24); // clear of the neighbours and the screen edge
+      const w = g.measureText(text).width;
+      if (zoom < 0 && room > 0 && w > room) {
+        size = Math.max(10, (size * room) / w);
+        setFont();
+      }
       g.globalAlpha = cur.op * a;
       g.fillStyle = "#c9d0ff";
-      g.font = `700 ${size.toFixed(1)}px "Archivo", sans-serif`; // Epic Pro demo has no numbers
-      if ("letterSpacing" in g) g.letterSpacing = (size * 0.32).toFixed(1) + "px";
       g.shadowColor = "rgba(160, 170, 255, 0.8)";
       g.shadowBlur = lit ? 24 : 10;
-      g.fillText(term.textContent.trim().toUpperCase(), p.x, p.y);
+      g.fillText(text, p.x, p.y);
     });
     g.restore();
   }
