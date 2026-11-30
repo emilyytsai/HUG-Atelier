@@ -346,7 +346,7 @@
       cur.px = tgt.px; // follow the hand without lag while moving
       cur.py = tgt.py;
     } else {
-      tgt.yaw += dx * 0.3;
+      tgt.yaw -= dx * 0.3; // the near edge follows the hand
       tgt.pitch = clamp(tgt.pitch - dy * 0.25, 4, 88);
     }
   });
@@ -391,8 +391,8 @@
   stage.addEventListener("keydown", (e) => {
     if (!model || e.target !== stage) return;
     const keys = {
-      ArrowLeft: () => (tgt.yaw -= 10),
-      ArrowRight: () => (tgt.yaw += 10),
+      ArrowLeft: () => (tgt.yaw += 10),
+      ArrowRight: () => (tgt.yaw -= 10),
       ArrowUp: () => (tgt.pitch = clamp(tgt.pitch - 6, 4, 88)),
       ArrowDown: () => (tgt.pitch = clamp(tgt.pitch + 6, 4, 88)),
       "+": () => zoomBy(1.25),
