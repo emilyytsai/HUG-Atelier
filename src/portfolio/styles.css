@@ -1519,18 +1519,26 @@ html.is-3d .mo-wh strong .mo-w {
    its semester, with a line up or down to its card; timeline.js picks each card's lane so
    cards close in time never cover each other. */
 #asi {
+  display: flex;
+  flex-direction: column;
   height: auto !important;
   min-height: 100svh;
 }
-.tl-scroll {
-  margin-top: -8px;
+/* The heading lines up with the full-width timeline below it. */
+.asi__head {
+  padding-inline: var(--gut);
 }
-@media (max-width: 1023px) {
-  /* Narrower screens swipe along the timeline. */
+/* The timeline runs the full width of the page, centred in what is left of the screen. */
+.tl-scroll {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--gut);
+}
+@media (max-width: 1023px) and (orientation: landscape) {
+  /* A short landscape screen swipes along the timeline. */
   .tl-scroll {
     overflow-x: auto;
-    margin-inline: calc(var(--gut) * -1);
-    padding-inline: var(--gut);
   }
   .tl {
     min-width: 1100px;
@@ -1541,7 +1549,8 @@ html.is-3d .mo-wh strong .mo-w {
   --gap-lane: 160px;
   --reach-0: 30px;
   position: relative;
-  height: calc(2 * (var(--reach-0) + 2 * var(--gap-lane) + 140px) + 56px);
+  width: 100%;
+  height: calc(56px + var(--up-h, 470px) + var(--down-h, 470px));
 }
 .tl__terms {
   position: absolute;
@@ -1567,7 +1576,7 @@ html.is-3d .mo-wh strong .mo-w {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% + 28px);
+  top: calc(56px + var(--up-h, 470px) - 1px);
   height: 2px;
   background: var(--ink);
 }
@@ -1579,7 +1588,7 @@ html.is-3d .mo-wh strong .mo-w {
   --reach: calc(var(--reach-0) + var(--lane, 0) * var(--gap-lane));
   position: absolute;
   left: calc(var(--x) * 100%);
-  top: 50%;
+  top: var(--up-h, 470px);
 }
 .tl__dot {
   position: absolute;
@@ -1648,4 +1657,68 @@ html.is-3d .mo-wh strong .mo-w {
   margin-top: 4px;
   font-size: var(--t-label);
   color: var(--muted);
+}
+
+/* Portrait screens: the timeline turns vertical. The line runs down the left, each
+   semester takes a band, and each card sits to the right on its own row; timeline.js
+   nudges cards apart where events crowd and angles each line back to its date. */
+.tl.is-vertical {
+  height: var(--tl-h, 1800px);
+}
+.tl.is-vertical .tl__terms {
+  display: block;
+}
+.tl.is-vertical .tl__term {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top);
+  height: var(--h);
+  padding: 10px 0 0 28px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.tl.is-vertical .tl__term:last-child {
+  border-right: 0;
+}
+.tl.is-vertical .tl__axis {
+  left: 4px;
+  right: auto;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  height: auto;
+}
+.tl.is-vertical .tl__events {
+  inset: 0;
+}
+.tl.is-vertical .tl__event {
+  left: 5px;
+  top: var(--y);
+}
+.tl.is-vertical .tl__line {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  width: var(--len);
+  height: 1px;
+  transform-origin: 0 0;
+  transform: rotate(var(--ang));
+}
+.tl.is-vertical .tl__card {
+  left: var(--cx);
+  top: var(--cy);
+  right: auto;
+  bottom: auto;
+  width: var(--cw);
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  column-gap: 12px;
+  align-items: center;
+}
+.tl.is-vertical .tl__thumb {
+  grid-row: span 2;
+}
+.tl.is-vertical .tl__title {
+  margin-top: 0;
 }
