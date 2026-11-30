@@ -2487,3 +2487,12 @@ html {
 #top .hero__actions .btn.btn--space {
   border-radius: 10px;
 }
+
+/* The constellation toggle sits on its own, top left, under the heading. */
+#asi .stage__ctrl.stage__stars:not([hidden]) {
+  left: var(--gut);
+  right: auto;
+  top: calc(100% - 28px);
+  bottom: auto;
+  pointer-events: auto;
+}

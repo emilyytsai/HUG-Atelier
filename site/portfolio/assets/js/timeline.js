@@ -173,6 +173,7 @@
   let seen = false;
   const stage = section.querySelector(".tl-scroll");
   const ctrl = document.getElementById("stage-ctrl");
+  const starsBox = document.getElementById("stage-stars");
   const nudge = document.getElementById("stage-nudge");
   const canvas = document.createElement("canvas");
   canvas.className = "tl__canvas";
@@ -241,6 +242,7 @@
     tl.prepend(canvas);
     zooms.forEach((b) => (b.disabled = false));
     if (ctrl) ctrl.hidden = false;
+    if (starsBox) starsBox.hidden = false;
     across(); // which side of the line each poster sits on, and how far out
     cards = events.map((ev, i) => {
       const lane = parseInt(ev.style.getPropertyValue("--lane") || "0", 10) || 0;
@@ -304,6 +306,7 @@
     stage.removeAttribute("tabindex");
     zooms.forEach((b) => (b.disabled = true));
     if (ctrl) ctrl.hidden = true;
+    if (starsBox) starsBox.hidden = true;
   }
 
   // Zoomed in, the semester's posters fan out above its stars in two rows, oldest first.
@@ -811,7 +814,7 @@
     ctrl.querySelector("[data-act=in]").addEventListener("click", () => zoomBy(1.3));
     ctrl.querySelector("[data-act=out]").addEventListener("click", () => zoomBy(1 / 1.3));
     ctrl.querySelector("[data-act=reset]").addEventListener("click", () => setZoom(-1));
-    const starsBtn = ctrl.querySelector("[data-act=stars]");
+    const starsBtn = starsBox && starsBox.querySelector("[data-act=stars]");
     if (starsBtn)
       starsBtn.addEventListener("click", () => {
         starsOnly = !starsOnly;
