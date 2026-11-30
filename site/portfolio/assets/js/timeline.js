@@ -235,6 +235,9 @@
         goal: { ...home },
         now: { ...home },
         phase: i * 1.7,
+        off: { x: 0, y: 0 }, // nudge on screen, eased, so photos never sit on each other
+        want: { x: 0, y: 0 },
+        size: null,
         at: null,
         dot: null,
       };
@@ -367,13 +370,14 @@
       c.dot = project(base);
       c.at = project({ x: base.x + c.now.dx * zk, y: base.y + c.now.depth * zk, z: base.z + (c.now.rise + sway) * zk });
     }
+    separate();
     g.lineWidth = 1.2;
     for (const c of cards) {
       g.globalAlpha = cur.op * fade(c) * 0.55;
       g.strokeStyle = "#e8ebee";
       g.beginPath();
       g.moveTo(c.dot.x, c.dot.y);
-      g.lineTo(c.at.x, c.at.y);
+      g.lineTo(c.at.x + c.off.x, c.at.y + c.off.y);
       g.stroke();
     }
     for (const c of cards) {
@@ -389,7 +393,7 @@
     // The photos and text, placed over the canvas: bottom centre on the stalk's end.
     for (const c of cards) {
       const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
-      c.card.style.transform = `translate(${c.at.x.toFixed(1)}px, ${c.at.y.toFixed(1)}px) scale(${s.toFixed(3)}) translate(-50%, -100%)`;
+      c.card.style.transform = `translate(${(c.at.x + c.off.x).toFixed(1)}px, ${(c.at.y + c.off.y).toFixed(1)}px) scale(${s.toFixed(3)}) translate(-50%, -100%)`;
       c.card.style.zIndex = String(Math.round(2000 + c.at.d));
       c.card.style.opacity = (cur.op * fade(c)).toFixed(3);
     }
@@ -401,6 +405,63 @@
       h.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, 0) scale(${Math.min(1.6, Math.sqrt(p.k)).toFixed(3)})`;
       h.style.opacity = (cur.op * (zoom >= 0 && zoom !== i ? 0.15 : 1)).toFixed(3);
     });
+  }
+
+  // Photos that land on each other get pushed apart on screen, a little at a time, so the
+  // set spreads out at any angle and zoom. Each nudge eases in and drifts back when there
+  // is room again; the stalk follows the photo, so it still points at its date.
+  function separate() {
+    const GAP = 14;
+    const live = cards.filter((c) => zoom < 0 || c.term === zoom);
+    for (const c of live) {
+      if (!c.size) c.size = { w: c.card.offsetWidth, h: c.card.offsetHeight };
+      const k = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
+      c.w = c.size.w * k;
+      c.h = c.size.h * k;
+      c.want.x *= 0.97; // drift home when there is room
+      c.want.y *= 0.97;
+    }
+    for (let pass = 0; pass < 6; pass++) {
+      for (let i = 0; i < live.length; i++) {
+        for (let j = i + 1; j < live.length; j++) {
+          const a = live[i];
+          const b = live[j];
+          const ax = a.at.x + a.want.x;
+          const ay = a.at.y + a.want.y - a.h / 2;
+          const bx = b.at.x + b.want.x;
+          const by = b.at.y + b.want.y - b.h / 2;
+          const ox = (a.w + b.w) / 2 + GAP - Math.abs(ax - bx);
+          const oy = (a.h + b.h) / 2 + GAP - Math.abs(ay - by);
+          if (ox <= 0 || oy <= 0) continue;
+          // Push along the shorter way out, half each.
+          if (ox < oy) {
+            const d = (ox / 2) * (ax < bx ? -1 : 1);
+            a.want.x += d;
+            b.want.x -= d;
+          } else {
+            const d = (oy / 2) * (ay < by ? -1 : 1);
+            a.want.y += d;
+            b.want.y -= d;
+          }
+        }
+      }
+      // Keep every photo on screen, and below the heading when not zoomed in.
+      const W = stage.clientWidth;
+      const H = stage.clientHeight;
+      const top = zoom < 0 ? 215 : 90;
+      for (const c of live) {
+        const x = c.at.x + c.want.x;
+        const y = c.at.y + c.want.y;
+        if (x - c.w / 2 < 16) c.want.x += 16 - (x - c.w / 2);
+        if (x + c.w / 2 > W - 16) c.want.x -= x + c.w / 2 - (W - 16);
+        if (y - c.h < top) c.want.y += top - (y - c.h);
+        if (y > H - 16) c.want.y -= y - (H - 16);
+      }
+    }
+    for (const c of cards) {
+      c.off.x += (c.want.x - c.off.x) * 0.15;
+      c.off.y += (c.want.y - c.off.y) * 0.15;
+    }
   }
 
   // Which semester is under the pointer: the nearest drawn point of the tube, within reach.
