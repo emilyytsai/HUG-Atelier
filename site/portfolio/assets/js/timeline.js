@@ -4,8 +4,8 @@
  *
  * Landscape: the line runs across the page. Each card gets a lane, above or below the
  * line, so cards close in time never cover each other and no line runs through another
- * card. Lanes fill above-near, below-near, above-middle, below-middle, above-far,
- * below-far. A card that would run past the right end opens to the left of its line.
+ * card. Lanes fill nearest first, alternating above and below, up to five a side; in
+ * each lane a card tries opening right of its line, then left of it.
  * The timeline is only as tall as the lanes it uses.
  *
  * Portrait: the line runs down the left. Each semester gets a band tall enough for its
@@ -22,14 +22,9 @@
   const events = Array.from(tl.querySelectorAll(".tl__event"));
   const terms = Array.from(tl.querySelectorAll(".tl__term"));
   const portrait = window.matchMedia("(orientation: portrait)");
-  const lanes = [
-    ["is-up", 0],
-    ["is-down", 0],
-    ["is-up", 1],
-    ["is-down", 1],
-    ["is-up", 2],
-    ["is-down", 2],
-  ];
+  // Up to five lanes a side, nearest first, alternating above and below.
+  const lanes = [];
+  for (let k = 0; k < 5; k++) lanes.push(["is-up", k], ["is-down", k]);
   const GAP = 12;
   const n = terms.length;
 
@@ -66,12 +61,30 @@
       .map((ev) => ({ ev, x: parseFloat(ev.dataset.x) * width }))
       .sort((a, b) => a.x - b.x)
       .forEach(({ ev, x }) => {
-        const flip = x + card > width;
+        // Each lane, nearest first, tried with the card opening right of its line,
+        // then left of it; a card never runs past either end.
+        const ways = [false, true].filter((f) => (f ? x - card >= 0 : x + card <= width));
+        let pick = -1;
+        let flip = ways[0];
+        for (let i = 0; i < lanes.length && pick < 0; i++) {
+          for (const f of ways) {
+            const from = f ? x - card : x;
+            if (fits(lanes[i][0], lanes[i][1], from, from + card, x)) {
+              pick = i;
+              flip = f;
+              break;
+            }
+          }
+        }
+        if (pick < 0) {
+          for (let i = 0; i < lanes.length && pick < 0; i++) {
+            const from = flip ? x - card : x;
+            if (free(lanes[i][0], lanes[i][1], from, from + card)) pick = i;
+          }
+        }
+        if (pick < 0) pick = lanes.length - 1;
         const from = flip ? x - card : x;
         const to = from + card;
-        let pick = lanes.findIndex(([side, lane]) => fits(side, lane, from, to, x));
-        if (pick < 0) pick = lanes.findIndex(([side, lane]) => free(side, lane, from, to));
-        if (pick < 0) pick = lanes.length - 1;
         const [side, lane] = lanes[pick];
         placed.push({ side, lane, from, to, x });
         ev.classList.add(side);

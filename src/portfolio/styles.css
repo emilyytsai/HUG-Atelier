@@ -1545,8 +1545,8 @@ html.is-3d .mo-wh strong .mo-w {
   }
 }
 .tl {
-  --card: 132px;
-  --gap-lane: 160px;
+  --card: 150px;
+  --gap-lane: 178px;
   --reach-0: 30px;
   position: relative;
   width: 100%;
@@ -1556,7 +1556,7 @@ html.is-3d .mo-wh strong .mo-w {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 .tl__term {
   border-left: 1px solid var(--line);
@@ -1649,7 +1649,7 @@ html.is-3d .mo-wh strong .mo-w {
   line-height: 1.25;
   letter-spacing: -0.01em;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
