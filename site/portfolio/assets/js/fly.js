@@ -64,6 +64,7 @@
 
   function setLabel(is3d) {
     label.textContent = is3d ? "Flat view" : "3D view";
+    sw.title = label.textContent; // the button shows only its icon
   }
 
   function goTo(i) {
