@@ -26,6 +26,7 @@
   <!-- Standalone page: every path starts at /portfolio/, nothing is shared with the lookbook. -->
   <script src="/portfolio/assets/js/boot.js"></script>
   <script src="/portfolio/assets/js/portfolio.js" defer></script>
+  <script src="/portfolio/assets/js/timeline.js" defer></script>
   <script src="/portfolio/assets/js/fly.js" defer></script>
   <script type="module" src="/portfolio/assets/moments/moments.js"></script>
 </head>
@@ -41,7 +42,7 @@
     Copy source: Roby's resume (Oct 2026), LinkedIn profile and LYMC cover letter. Written in Roby's
     own voice (Roby-Writing-Style in his vault), not a house style: keep it that way when editing.
     #top        hero, 1 screen: name and category, lead, two actions, four facts
-    #asi        timeline of every ASI event, as tall as it needs
+    #asi        horizontal timeline of every ASI event, by semester
     #about      statement moment + education row, 1 screen
     #projects   four case-study cards, each opens its case, 1 screen
     #experience dark band, three roles, 1 screen
@@ -115,103 +116,139 @@
         <div class="head">
           <h2 class="h2" id="asi-h">My Journey with ASI at CSUF.</h2>
         </div>
-        <ol class="tl">
-          <li class="tl__term">
-            <h3 class="tl__term-h">Spring 2025</h3>
+        <div class="tl-scroll">
+          <div class="tl" id="asi-timeline">
+            <ol class="tl__terms">
+              <li class="tl__term"><h3 class="tl__term-h">Spring 2025</h3></li>
+              <li class="tl__term"><h3 class="tl__term-h">Fall 2025</h3></li>
+              <li class="tl__term"><h3 class="tl__term-h">Spring 2026</h3></li>
+              <li class="tl__term"><h3 class="tl__term-h">Fall 2026</h3></li>
+            </ol>
+            <div class="tl__axis" aria-hidden="true"></div>
             <ol class="tl__events">
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2025-02-21">Feb 21, 2025</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">League of Legends</h4>
-                <div class="tl__photos"></div>
+              <li class="tl__event" data-x="0.0757">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">League of Legends</h4>
+                  <p class="tl__meta"><time datetime="2025-02-21">Feb 21, 2025</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.3060">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Titan XP</h4>
+                  <p class="tl__meta"><time datetime="2025-09-11">Sep 11, 2025</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.3209">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Super Smash Bros. Ultimate</h4>
+                  <p class="tl__meta"><time datetime="2025-09-19">Sep 19, 2025</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.3862">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Marvel Rivals finals and Daniel Marin meet and greet</h4>
+                  <p class="tl__meta"><time datetime="2025-10-24">Oct 24, 2025</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.4253">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Valorant</h4>
+                  <p class="tl__meta"><time datetime="2025-11-14">Nov 14, 2025</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.4626">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Caps & Crafts</h4>
+                  <p class="tl__meta"><time datetime="2025-12-04">Dec 4, 2025</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.5871">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Teamfight Tactics</h4>
+                  <p class="tl__meta"><time datetime="2026-02-27">Feb 27, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.6250">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Pass the Controller</h4>
+                  <p class="tl__meta"><time datetime="2026-03-19">Mar 19, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.6269">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Overwatch</h4>
+                  <p class="tl__meta"><time datetime="2026-03-20">Mar 20, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.6743">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Inside the Game</h4>
+                  <p class="tl__meta"><time datetime="2026-04-14">Apr 14, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.8321">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Super Smash Bros. Ultimate</h4>
+                  <p class="tl__meta"><time datetime="2026-09-25">Sep 25, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.8564">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">GG Trivia Night</h4>
+                  <p class="tl__meta"><time datetime="2026-10-08">Oct 8, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.8843">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Marvel Rivals</h4>
+                  <p class="tl__meta"><time datetime="2026-10-23">Oct 23, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.9048">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Grand opening</h4>
+                  <p class="tl__meta"><time datetime="2026-11-03">Nov 3, 2026</time></p>
+                </div>
+              </li>
+              <li class="tl__event" data-x="0.9216">
+                <span class="tl__dot" aria-hidden="true"></span><span class="tl__line" aria-hidden="true"></span>
+                <div class="tl__card">
+                  <div class="tl__thumb"></div>
+                  <h4 class="tl__title">Breleezy</h4>
+                  <p class="tl__meta"><time datetime="2026-11-12">Nov 12, 2026</time></p>
+                </div>
               </li>
             </ol>
-          </li>
-          <li class="tl__term">
-            <h3 class="tl__term-h">Fall 2025</h3>
-            <ol class="tl__events">
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2025-09-11">Sep 11, 2025</time><span>Titan XP</span></p>
-                <h4 class="tl__title">Titan XP</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2025-09-19">Sep 19, 2025</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">Super Smash Bros. Ultimate</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2025-10-24">Oct 24, 2025</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">Marvel Rivals finals and Daniel Marin meet and greet</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2025-11-14">Nov 14, 2025</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">Valorant</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2025-12-04">Dec 4, 2025</time><span>Titan XP</span></p>
-                <h4 class="tl__title">Caps & Crafts</h4>
-                <div class="tl__photos"></div>
-              </li>
-            </ol>
-          </li>
-          <li class="tl__term">
-            <h3 class="tl__term-h">Spring 2026</h3>
-            <ol class="tl__events">
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-02-27">Feb 27, 2026</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">Teamfight Tactics</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-03-19">Mar 19, 2026</time><span>Titan XP</span></p>
-                <h4 class="tl__title">Pass the Controller</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-03-20">Mar 20, 2026</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">Overwatch</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-04-14">Apr 14, 2026</time><span>Titan XP</span></p>
-                <h4 class="tl__title">Inside the Game</h4>
-                <div class="tl__photos"></div>
-              </li>
-            </ol>
-          </li>
-          <li class="tl__term">
-            <h3 class="tl__term-h">Fall 2026</h3>
-            <ol class="tl__events">
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-09-25">Sep 25, 2026</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">Super Smash Bros. Ultimate</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-10-08">Oct 8, 2026</time><span>Titan XP</span></p>
-                <h4 class="tl__title">GG Trivia Night</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-10-23">Oct 23, 2026</time><span>Titan Cup</span></p>
-                <h4 class="tl__title">Marvel Rivals</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-11-03">Nov 3, 2026</time><span>Pop-Up Shop</span></p>
-                <h4 class="tl__title">Grand opening</h4>
-                <div class="tl__photos"></div>
-              </li>
-              <li class="tl__event">
-                <p class="tl__meta"><time datetime="2026-11-12">Nov 12, 2026</time><span>Titan Talks</span></p>
-                <h4 class="tl__title">Breleezy</h4>
-                <div class="tl__photos"></div>
-              </li>
-            </ol>
-          </li>
-        </ol>
+          </div>
+        </div>
       </div>
     </section>
 
