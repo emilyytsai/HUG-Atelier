@@ -573,6 +573,31 @@
           }
         }
       }
+    } else {
+      // Any two showing posters that overlap ease apart, the short way, by half the overlap each.
+      const shown = live.filter((c) => c.w && c.vis > 0.3);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let a = 0; a < shown.length; a++) {
+          for (let b = a + 1; b < shown.length; b++) {
+            const A = shown[a];
+            const B = shown[b];
+            const dx = B.at.x + B.want.x - (A.at.x + A.want.x);
+            const dy = B.at.y + B.want.y - B.h / 2 - (A.at.y + A.want.y - A.h / 2);
+            const ox = (A.w + B.w) / 2 + 12 - Math.abs(dx);
+            const oy = (A.h + B.h) / 2 + 12 - Math.abs(dy);
+            if (ox <= 0 || oy <= 0) continue;
+            if (ox < oy * 1.4) {
+              const side = dx > 0 || (dx === 0 && B.s > A.s) ? 1 : -1;
+              A.want.x -= ox * 0.25 * side;
+              B.want.x += ox * 0.25 * side;
+            } else {
+              const side = dy > 0 ? 1 : -1;
+              A.want.y -= oy * 0.25 * side;
+              B.want.y += oy * 0.25 * side;
+            }
+          }
+        }
+      }
     }
     for (const c of live) {
       const x = c.at.x + c.want.x;
