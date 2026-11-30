@@ -57,7 +57,6 @@
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
-        <button type="button" class="nav__view" id="view-toggle"><span class="nav__cube" aria-hidden="true"></span><span class="nav__view-label">View in 3D</span></button>
         <a class="btn btn--solid nav__cta" href="mailto:robyhobusiness@gmail.com">Email Roby</a>
       </nav>
       <button type="button" class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">
@@ -65,6 +64,13 @@
       </button>
     </div>
   </header>
+
+  <!-- 3D | Flat switch, fixed bottom left (fly.js). Shown on wide screens with motion allowed. -->
+  <div class="view-switch" id="view-switch" role="group" aria-label="Page view">
+    <span class="nav__cube" aria-hidden="true"></span>
+    <button type="button" data-view="3d" aria-pressed="true">3D</button>
+    <button type="button" data-view="flat" aria-pressed="false">Flat</button>
+  </div>
 
   <main>
     <!-- Hero (word): the headline names the person and the category. -->

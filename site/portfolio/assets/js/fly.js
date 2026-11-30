@@ -1,17 +1,18 @@
 /*
- * 3D view: the "View in 3D" button in the nav turns the page into a fly-through.
- * Each section becomes a panel standing in depth; scrolling moves the camera from
- * one panel to the next. The flat page stays the default and comes back with
- * "Exit 3D". Offered on wide screens with motion allowed; the choice is kept.
- * DOM only (the site's policy allows no innerHTML), every node goes back where it was.
+ * 3D view, the default on wide screens with motion allowed: each section becomes a
+ * panel standing in depth and the scroll flies the camera from one to the next.
+ * The 3D | Flat switch, fixed bottom left, changes between the two; the choice is kept.
+ * Narrow screens and reduced motion get the flat page and no switch.
+ * DOM only (the site's policy allows no innerHTML); every node goes back where it was.
  */
 (() => {
   "use strict";
 
   const root = document.documentElement;
-  const button = document.getElementById("view-toggle");
-  if (!button) return;
-  const label = button.querySelector(".nav__view-label") || button;
+  const sw = document.getElementById("view-switch");
+  if (!sw) return;
+  const btn3d = sw.querySelector('[data-view="3d"]');
+  const btnFlat = sw.querySelector('[data-view="flat"]');
 
   const allowed = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
   const KEY = "roby-portfolio-view";
@@ -37,11 +38,16 @@
     if (cls) n.className = cls;
     return n;
   };
+  const sections = () => Array.from(document.querySelectorAll("main > section, footer.closing"));
+
+  function mark3d(is3d) {
+    btn3d.setAttribute("aria-pressed", String(is3d));
+    btnFlat.setAttribute("aria-pressed", String(!is3d));
+  }
 
   function sectionInView() {
     const mid = window.innerHeight / 2;
-    const list = Array.from(document.querySelectorAll("main > section, footer.closing"));
-    const i = list.findIndex((s) => {
+    const i = sections().findIndex((s) => {
       const r = s.getBoundingClientRect();
       return r.top <= mid && r.bottom > mid;
     });
@@ -52,10 +58,10 @@
     window.scrollTo({ top: i * step(), behavior: smooth ? "smooth" : "auto" });
   }
 
-  function enter(save = true) {
+  function enter(start) {
     if (on || !allowed.matches) return;
-    const start = sectionInView();
-    panels = Array.from(document.querySelectorAll("main > section, footer.closing"));
+    if (start === undefined) start = sectionInView();
+    panels = sections();
     marks = panels.map((p) => {
       const m = document.createComment("fly");
       p.before(m);
@@ -63,7 +69,6 @@
     });
 
     fly = el("div", "fly");
-    fly.setAttribute("aria-hidden", "false");
     fly.append(el("div", "fly__glow"), el("div", "fly__floor"));
     world = el("div", "fly__world");
     panels.forEach((p) => {
@@ -96,17 +101,17 @@
 
     document.body.append(fly, track);
     root.classList.add("is-3d");
+    root.classList.remove("pre-3d");
     root.dataset.tone = "dark";
     on = true;
-    label.textContent = "Exit 3D";
-    if (save) localStorage.setItem(KEY, "3d");
+    mark3d(true);
 
     cam = start;
     goTo(start, false);
     loop();
   }
 
-  function leave(save = true) {
+  function leave() {
     if (!on) return;
     const at = current < 0 ? 0 : current;
     cancelAnimationFrame(raf);
@@ -121,8 +126,7 @@
     root.classList.remove("is-3d");
     on = false;
     current = -1;
-    label.textContent = "View in 3D";
-    if (save) localStorage.removeItem(KEY);
+    mark3d(false);
     if (panels[at]) panels[at].scrollIntoView({ block: "start" });
     window.dispatchEvent(new Event("scroll"));
   }
@@ -137,8 +141,7 @@
     panels.forEach((p, i) => {
       const d = i - cam; // > 0: ahead of the camera, < 0: flown past
       const side = i % 2 ? 1 : -1;
-      const ahead = Math.max(d, 0);
-      const weave = Math.min(ahead, 1);
+      const weave = Math.min(Math.max(d, 0), 1);
       const z = d > 0 ? -d * GAP : -d * GAP * 0.5;
       const x = side * weave * vw * 0.22;
       const ry = -side * weave * 14;
@@ -183,9 +186,17 @@
     true,
   );
 
-  button.addEventListener("click", () => (on ? leave() : enter()));
+  btn3d.addEventListener("click", () => {
+    localStorage.removeItem(KEY);
+    enter();
+  });
+  btnFlat.addEventListener("click", () => {
+    localStorage.setItem(KEY, "flat");
+    leave();
+  });
   allowed.addEventListener("change", () => {
-    if (!allowed.matches) leave(false);
+    if (!allowed.matches) leave();
+    else if (localStorage.getItem(KEY) !== "flat") enter();
   });
   window.addEventListener("keydown", (e) => {
     if (!on || e.target.closest("input, textarea, dialog")) return;
@@ -198,8 +209,12 @@
     }
   });
 
-  if (localStorage.getItem(KEY) === "3d" && allowed.matches) {
-    // After the hero's entrance, so the first paint is the flat page as built.
-    setTimeout(() => enter(false), 750);
+  // Default: 3D, unless the visitor picked Flat before. A link to a section opens on it.
+  mark3d(false);
+  if (allowed.matches && localStorage.getItem(KEY) !== "flat") {
+    const hashed = location.hash ? sections().findIndex((s) => "#" + s.id === location.hash) : -1;
+    enter(Math.max(0, hashed));
+  } else {
+    root.classList.remove("pre-3d");
   }
 })();
