@@ -180,7 +180,7 @@
   const R = 7; // tube radius
   const CUT = 0.006; // gap between semesters, along the line
   const FZ = n * 0.82; // zoom that fills the screen with one semester
-  const HOME = { yaw: -3, pitch: 64, zoom: 1, mz: 1, px: 0, py: 60, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.66, op: 1 };
+  const HOME = { yaw: -3, pitch: 66, zoom: 0.92, mz: 1, px: 0, py: 210, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.66, op: 1 };
   const tgt = { ...HOME };
   const cur = { ...HOME, pitch: 80, py: 200, op: 0 };
   let L = 1000; // length of the line, set from the stage width
@@ -275,8 +275,8 @@
         const x = a + (b - a) * ((k + 0.5) / row.length);
         c.goal = {
           dx: (x - curve(c.s).x) / zk,
-          depth: r === 0 ? -30 : -140,
-          rise: r === 0 ? 100 : 250,
+          depth: r === 0 ? -20 : -150,
+          rise: r === 0 ? 70 : 270,
         };
       }),
     );
@@ -292,7 +292,7 @@
     if (back) back.hidden = i < 0;
     if (i >= 0) {
       const m = curve((i + 0.5) / n);
-      Object.assign(tgt, { yaw: 0, pitch: 54, zoom: FZ, mz: FZ, px: 0, py: 170, fx: m.x, fy: m.y, fz: m.z, zk: 1.25 / FZ, cs: 1.25 });
+      Object.assign(tgt, { yaw: 0, pitch: 62, zoom: FZ, mz: FZ, px: 0, py: 270, fx: m.x, fy: m.y, fz: m.z, zk: 1.25 / FZ, cs: 1 });
     } else {
       Object.assign(tgt, HOME);
     }

@@ -1395,7 +1395,7 @@
   right: 0;
 }
 .tl__thumb {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 5;
   border-radius: 6px;
   background: color-mix(in srgb, var(--ink) 10%, var(--bg));
   overflow: hidden;
@@ -1536,7 +1536,9 @@ footer.closing {
   z-index: 5;
 }
 #asi.has-model .tl-scroll {
-  position: relative;
+  /* The whole screen is the stage; the heading sits on top and fades when zoomed. */
+  position: absolute;
+  inset: 0;
   isolation: isolate;
   overflow: hidden;
   padding: 0;
@@ -1681,7 +1683,7 @@ footer.closing {
   left: 0 !important;
   right: auto !important;
   bottom: auto !important;
-  width: 140px;
+  width: 112px;
   padding: 0;
   background: none;
   color: var(--color-paper);
