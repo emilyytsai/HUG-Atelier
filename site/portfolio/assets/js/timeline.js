@@ -180,6 +180,9 @@
   const g = canvas.getContext("2d");
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
+  // Posters grow and shrink with the stage, as the constellation does, so their size
+  // against it holds at any window width or browser zoom. 1440 wide is the reference.
+  const fitOf = (w) => Math.min(1.8, Math.max(0.6, w / 1440));
   const GROW = 2.4; // a hovered poster grows this many times over
   const FILL = 0.84; // but never past this share of the screen's height
   const FZ = n * 0.82; // zoom that fills the screen with one semester
@@ -507,7 +510,7 @@
     const goal = seen ? tgt : { ...tgt, pitch: 80, py: 200, op: 0 };
     for (const key in goal) cur[key] += (goal[key] - cur[key]) * (key === "op" ? 0.06 : 0.12);
     bob = Math.sin(t / 1700) * 5; // a slow float
-    V = { W, H, cy: Math.cos(rad(cur.yaw)), sy: Math.sin(rad(cur.yaw)), cp: Math.cos(rad(cur.pitch)), sp: Math.sin(rad(cur.pitch)) };
+    V = { W, H, fit: fitOf(W), cy: Math.cos(rad(cur.yaw)), sy: Math.sin(rad(cur.yaw)), cp: Math.cos(rad(cur.pitch)), sp: Math.sin(rad(cur.pitch)) };
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
@@ -545,7 +548,7 @@
     // The posters, placed over the canvas: bottom centre on the stalk's end, leaning partway with the model.
     for (const c of cards) {
       c.big += ((c.hot && c.vis > 0.5 ? 1 : 0) - c.big) * 0.18;
-      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis) * (c.gf || 1);
+      const s = cur.cs * V.fit * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz) * (0.85 + 0.15 * c.vis) * (c.gf || 1);
       const sway = Math.sin(t / 1900 + c.phase) * 3;
       // The model's turn eases off toward a limit rather than stopping at it, and each poster
       // keeps its own lean on top, so they never all freeze at one angle.
@@ -582,14 +585,14 @@
     const keepBob = bob;
     Object.assign(cur, HOME);
     bob = 0;
-    V = { W, H, cy: Math.cos(rad(HOME.yaw)), sy: Math.sin(rad(HOME.yaw)), cp: Math.cos(rad(HOME.pitch)), sp: Math.sin(rad(HOME.pitch)) };
+    V = { W, H, fit: fitOf(W), cy: Math.cos(rad(HOME.yaw)), sy: Math.sin(rad(HOME.yaw)), cp: Math.cos(rad(HOME.pitch)), sp: Math.sin(rad(HOME.pitch)) };
     const zk = HOME.zk;
     const list = cards.map((c) => {
       c.home = { ...c.base };
       if (!c.size) c.size = { w: c.card.offsetWidth, h: c.card.offsetHeight };
       const b = starAt(c);
       const p = project({ x: b.x + c.home.dx * zk, y: b.y + c.home.depth * zk, z: b.z + c.home.rise * zk });
-      const k = HOME.cs * (p.k / HOME.zoom) * Math.sqrt(HOME.zoom / HOME.mz);
+      const k = HOME.cs * V.fit * (p.k / HOME.zoom) * Math.sqrt(HOME.zoom / HOME.mz);
       return { c, x: p.x, y: p.y, w: c.size.w * k, h: c.size.h * k, k: p.k, ox: 0, oy: 0 };
     });
     for (let pass = 0; pass < 120; pass++) {
@@ -644,7 +647,7 @@
     const top = zoom < 0 ? 200 : 90;
     for (const c of live) {
       if (!c.size) c.size = { w: c.card.offsetWidth, h: c.card.offsetHeight };
-      const k = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
+      const k = cur.cs * V.fit * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
       c.w = c.size.w * k;
       c.h = c.size.h * k;
       c.want.x *= 0.97;
