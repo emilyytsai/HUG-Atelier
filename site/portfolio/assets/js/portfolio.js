@@ -176,13 +176,6 @@
 
   function frame() {
     ticking = false;
-    // The 3D view (fly.js) runs its own camera; the flat page effects rest meanwhile.
-    if (root.classList.contains("is-3d")) {
-      hero.style.setProperty("--p", "0");
-      root.dataset.tone = "dark";
-      themeMeta.content = "#0E0F11";
-      return;
-    }
     // Read everything first, then write, so the browser lays the page out once a frame.
     const y = window.scrollY;
     const vh = window.innerHeight;

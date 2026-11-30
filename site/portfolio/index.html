@@ -27,7 +27,6 @@
   <script src="/portfolio/assets/js/boot.js"></script>
   <script src="/portfolio/assets/js/portfolio.js" defer></script>
   <script src="/portfolio/assets/js/timeline.js" defer></script>
-  <script src="/portfolio/assets/js/fly.js" defer></script>
   <script type="module" src="/portfolio/assets/moments/moments.js"></script>
 </head>
 <body>
@@ -42,7 +41,7 @@
     Copy source: Roby's resume (Oct 2026), LinkedIn profile and LYMC cover letter. Written in Roby's
     own voice (Roby-Writing-Style in his vault), not a house style: keep it that way when editing.
     #top        hero, 1 screen: name and category, lead, two actions, four facts
-    #asi        horizontal timeline of every ASI event, by semester
+    #asi        every ASI event on one timeline; a floating 3D model on wide screens
     #about      statement moment + education row, 1 screen
     #projects   four case-study cards, each opens its case, 1 screen
     #experience dark band, three roles, 1 screen
@@ -68,8 +67,6 @@
     </div>
   </header>
 
-  <!-- 3D / flat switch, fixed bottom left (fly.js). Shown on wide screens with motion allowed. -->
-  <button type="button" class="view-switch" id="view-switch"><span class="nav__cube" aria-hidden="true"></span><span class="view-switch__label sr-only">Flat view</span></button>
 
   <main>
     <!-- Hero (word): the headline names the person and the category. -->
@@ -109,22 +106,25 @@
       </div>
     </section>
 
-    <!-- ASI: Roby's journey with ASI Esports, every event as a timeline, oldest first. Photos per event
-         come from the ASI event photo folders (ASI CSUF's own photographs). -->
-    <section class="section tone-surface" id="asi" data-chapter="ASI" aria-labelledby="asi-h">
+    <!-- ASI: Roby's journey with ASI Esports, every event on one timeline, oldest first. On wide screens
+         timeline.js floats it as a 3D model that turns with the scroll; a semester opens close up.
+         Photos per event come from the ASI event photo folders (ASI CSUF's own photographs). -->
+    <section class="section stage tone-dark" id="asi" data-chapter="ASI" aria-labelledby="asi-h">
+      <div class="stage__pin">
       <div class="asi__head">
         <div class="head">
           <h2 class="h2" id="asi-h">My Journey with ASI at CSUF.</h2>
+          <p class="head__lead stage__hint">Select a semester to look closer.</p>
         </div>
       </div>
       <div class="tl-scroll">
           <div class="tl" id="asi-timeline">
             <ol class="tl__terms">
-              <li class="tl__term"><h3 class="tl__term-h">Fall 2024</h3></li>
-              <li class="tl__term"><h3 class="tl__term-h">Spring 2025</h3></li>
-              <li class="tl__term"><h3 class="tl__term-h">Fall 2025</h3></li>
-              <li class="tl__term"><h3 class="tl__term-h">Spring 2026</h3></li>
-              <li class="tl__term"><h3 class="tl__term-h">Fall 2026</h3></li>
+              <li class="tl__term"><h3 class="tl__term-h"><button type="button" class="tl__zoom">Fall 2024</button></h3></li>
+              <li class="tl__term"><h3 class="tl__term-h"><button type="button" class="tl__zoom">Spring 2025</button></h3></li>
+              <li class="tl__term"><h3 class="tl__term-h"><button type="button" class="tl__zoom">Fall 2025</button></h3></li>
+              <li class="tl__term"><h3 class="tl__term-h"><button type="button" class="tl__zoom">Spring 2026</button></h3></li>
+              <li class="tl__term"><h3 class="tl__term-h"><button type="button" class="tl__zoom">Fall 2026</button></h3></li>
             </ol>
             <div class="tl__axis" aria-hidden="true"></div>
             <ol class="tl__events">
@@ -323,6 +323,8 @@
             </ol>
           </div>
         </div>
+      <button type="button" class="btn btn--text stage__back" id="stage-back" hidden>All semesters</button>
+      </div>
     </section>
 
     <!-- About: the dealt moment (word-highlight) on the statement, then the education row. -->
