@@ -2501,3 +2501,48 @@ footer.closing::before {
   -webkit-mask: linear-gradient(90deg, #000 calc(50% - 124px), transparent calc(50% - 112px), transparent calc(50% + 112px), #000 calc(50% + 124px));
   mask: linear-gradient(90deg, #000 calc(50% - 124px), transparent calc(50% - 112px), transparent calc(50% + 112px), #000 calc(50% + 124px));
 }
+
+/* Contact: one row per way to reach Roby, the kind on the left. */
+.foot__col.foot__contact {
+  grid-column: 1 / -1;
+}
+.contact > div {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  padding-block: 4px;
+  border-top: 1px solid rgb(185 178 255 / 0.14);
+}
+.contact > div:last-child {
+  border-bottom: 1px solid rgb(185 178 255 / 0.14);
+}
+@media (min-width: 640px) {
+  .contact > div {
+    grid-template-columns: 180px 1fr;
+    gap: 24px;
+  }
+}
+.contact dt {
+  padding-top: 8px;
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--muted);
+}
+@media (min-width: 640px) {
+  .contact dt {
+    padding-top: 0;
+  }
+}
+.contact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  color: #f2f1fb;
+}
+.contact__note {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
