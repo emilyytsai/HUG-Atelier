@@ -1734,6 +1734,8 @@
   position: static;
 }
 .tl.is-model .tl__card {
+  display: flex;
+  flex-direction: column;
   position: absolute;
   top: 0 !important;
   left: 0 !important;
@@ -2216,4 +2218,54 @@ html[data-tone="light"] .nav {
 /* ================================================================ constellation */
 .tl.is-model .tl__card {
   transition: none;
+}
+
+/* Constellation posters: the event name and date sit above the poster. */
+.tl.is-model .tl__title {
+  order: 0;
+  margin: 0;
+}
+.tl.is-model .tl__meta {
+  order: 1;
+  margin: 2px 0 6px;
+}
+.tl.is-model .tl__thumb {
+  order: 2;
+}
+
+/* ================================================================ section dividers */
+/* Between parts of the page: a thin line of light fading out at both ends, a small star
+   in the middle, and the part's name on it. */
+main > section:not(#top)::before,
+footer.closing::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: max(var(--gut), calc((100% - 1280px) / 2));
+  right: max(var(--gut), calc((100% - 1280px) / 2));
+  z-index: 6;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(185 178 255 / 0.55) 30%, rgb(214 230 255 / 0.85) 50%, rgb(185 178 255 / 0.55) 70%, transparent);
+  box-shadow: 0 0 12px rgb(160 150 255 / 0.45);
+  pointer-events: none;
+}
+main > section:not(#top)::after,
+footer.closing::after {
+  content: "✦  " attr(data-chapter) "  ✦";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 6;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: #070816;
+  box-shadow: 0 0 0 1px rgb(185 178 255 / 0.35), 0 0 18px rgb(140 130 255 / 0.3);
+  color: #c9d0ff;
+  font-family: "Epic Pro", "Cinzel", var(--font-display);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: pre;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }

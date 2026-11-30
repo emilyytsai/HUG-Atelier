@@ -180,7 +180,7 @@
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
   const FZ = n * 0.82; // zoom that fills the screen with one semester
-  const HOME = { yaw: -3, pitch: 58, zoom: 0.95, mz: 1, px: 0, py: 130, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.7, op: 1 };
+  const HOME = { yaw: -3, pitch: 60, zoom: 0.95, mz: 1, px: 0, py: 190, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.56, op: 1 };
   const tgt = { ...HOME };
   const cur = { ...HOME, pitch: 80, py: 200, op: 0 };
   let L = 1000; // length of the path, set from the stage width
@@ -203,7 +203,7 @@
   // A star: on the path, pushed off it a little so the shape reads as a constellation.
   function starAt(c) {
     const b = curve(c.s);
-    return { x: b.x, y: b.y + L * 0.05 * c.jy, z: b.z + L * 0.035 * c.jz };
+    return { x: b.x, y: b.y + L * 0.06 * c.jy, z: b.z + L * 0.04 * c.jz };
   }
 
   function project(p) {
@@ -222,7 +222,7 @@
   function gather(x) {
     const i = Math.min(n - 1, Math.floor(x * n));
     const within = x * n - i;
-    return (i + 0.5 + (within - 0.5) * 0.7) / n;
+    return (i + 0.5 + (within - 0.5) * 0.84) / n;
   }
 
   // Star colour by kind: Titan Cups gold, Titan XP blue, everything else violet.
@@ -239,8 +239,15 @@
     tl.prepend(canvas);
     zooms.forEach((b) => (b.disabled = false));
     if (ctrl) ctrl.hidden = false;
+    across(); // which side of the line each poster sits on, and how far out
     cards = events.map((ev, i) => {
-      const home = { dx: 0, depth: 0, rise: 22 }; // a poster shows just above its star
+      const lane = parseInt(ev.style.getPropertyValue("--lane") || "0", 10) || 0;
+      const behind = ev.classList.contains("is-up");
+      const home = {
+        dx: (((i * 37) % 11) - 5) * 3, // a little scatter so nothing lines up
+        depth: behind ? -(60 + lane * 85) : 50 + lane * 70,
+        rise: 70 + lane * 55 + ((i * 53) % 4) * 18,
+      };
       return {
         ev,
         card: ev.querySelector(".tl__card"),
@@ -333,6 +340,41 @@
 
   // The constellation: one line through every star in date order (brighter inside a lit
   // semester), then the stars, each a soft glow with a four-point flare.
+  // Big faint semester names floating behind each cluster's stretch of the line.
+  function drawLabels() {
+    g.save();
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    terms.forEach((term, i) => {
+      const m = curve((i + 0.5) / n);
+      const p = project({ x: m.x, y: m.y - L * 0.09, z: m.z + L * 0.05 });
+      const lit = i === hover || i === zoom;
+      let a = lit ? 0.3 : 0.13;
+      if (zoom >= 0) a = zoom === i ? 0.16 : 0.04;
+      const size = Math.min(64, Math.max(14, 30 * p.k));
+      g.globalAlpha = cur.op * a;
+      g.fillStyle = "#c9d0ff";
+      g.font = `700 ${size.toFixed(1)}px "Archivo", sans-serif`; // Epic Pro demo has no numbers
+      if ("letterSpacing" in g) g.letterSpacing = (size * 0.32).toFixed(1) + "px";
+      g.shadowColor = "rgba(160, 170, 255, 0.8)";
+      g.shadowBlur = lit ? 24 : 10;
+      g.fillText(term.textContent.trim().toUpperCase(), p.x, p.y);
+    });
+    g.restore();
+  }
+
+  // Each semester's area on screen: the box round its stars, padded, for an easy click.
+  let areas = [];
+  function measureAreas() {
+    areas = terms.map((_, i) => {
+      const pts = cards.filter((c) => c.term === i && c.dot).map((c) => c.dot);
+      if (!pts.length) return null;
+      const xs = pts.map((p) => p.x);
+      const ys = pts.map((p) => p.y);
+      return { i, x0: Math.min(...xs) - 46, x1: Math.max(...xs) + 46, y0: Math.min(...ys) - 70, y1: Math.max(...ys) + 46 };
+    });
+  }
+
   function drawSky(t) {
     hits = [];
     const zs = Math.min(2.4, Math.sqrt(cur.zoom));
@@ -410,7 +452,7 @@
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
     }
-    L = W * 0.8;
+    L = W * 0.86;
 
     const goal = seen ? tgt : { ...tgt, pitch: 80, py: 200, op: 0 };
     for (const key in goal) cur[key] += (goal[key] - cur[key]) * (key === "op" ? 0.06 : 0.12);
@@ -428,10 +470,12 @@
       const sway = Math.sin(t / 1300 + c.phase) * 4;
       c.dot = project(base);
       c.at = project({ x: base.x + c.now.dx * zk, y: base.y + c.now.depth * zk, z: base.z + (c.now.rise + sway) * zk });
-      const show = zoom >= 0 ? c.term === zoom : c === star;
+      const show = zoom < 0 || c.term === zoom;
       c.vis += ((show ? 1 : 0) - c.vis) * 0.18;
     }
     separate();
+    measureAreas();
+    drawLabels();
     drawSky(t);
 
     // Thin stalks from a star to its poster, while the poster shows.
@@ -518,6 +562,12 @@
     const b = stage.getBoundingClientRect();
     const x = e.clientX - b.left;
     const y = e.clientY - b.top;
+    const inside = areas.filter((a) => a && x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1);
+    if (inside.length) {
+      // Overlapping areas: the one whose centre is nearest.
+      inside.sort((p, q) => Math.hypot((p.x0 + p.x1) / 2 - x, (p.y0 + p.y1) / 2 - y) - Math.hypot((q.x0 + q.x1) / 2 - x, (q.y0 + q.y1) / 2 - y));
+      return inside[0].i;
+    }
     let best = -1;
     let dist = Infinity;
     for (const h of hits) {
@@ -527,7 +577,7 @@
         best = h.i;
       }
     }
-    return dist < 22 ? best : -1;
+    return dist < 34 ? best : -1;
   }
 
   // ------------------------------------------------------------- the mouse
