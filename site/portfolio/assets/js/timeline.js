@@ -523,8 +523,9 @@
       const sway = Math.sin(t / 1300 + c.phase) * 4;
       c.dot = project(base);
       c.at = project({ x: base.x + c.now.dx * zk, y: base.y + c.now.depth * zk, z: base.z + (c.now.rise + sway) * zk });
-      const show = zoom >= 0 ? c.term === zoom : starsOnly ? c.term === hover : true;
-      c.card.classList.toggle("is-told", starsOnly && zoom < 0 && c.term === hover); // its text shows with it
+      // Constellation-only: just the hovered star's own poster shows; a hovered semester shows none.
+      const show = zoom >= 0 ? c.term === zoom : starsOnly ? c === star : true;
+      c.card.classList.toggle("is-told", starsOnly && zoom < 0 && c === star); // its text shows with it
       c.vis += ((show ? 1 : 0) - c.vis) * 0.18;
     }
     separate();
@@ -653,9 +654,9 @@
       c.want.x *= 0.97;
       c.want.y *= 0.97;
     }
-    // Constellation-only: the hovered semester's posters push apart sideways so their titles read.
+    // Constellation-only: only the hovered star's own poster shows, so there is nothing to fan apart.
     if (starsOnly && zoom < 0) {
-      const told = live.filter((c) => c.term === hover && c.w).sort((p, q) => p.s - q.s);
+      const told = live.filter((c) => c === star && c.w).sort((p, q) => p.s - q.s);
       for (let pass = 0; pass < 3; pass++) {
         for (let a = 0; a < told.length; a++) {
           for (let b = a + 1; b < told.length; b++) {
