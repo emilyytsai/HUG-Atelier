@@ -167,6 +167,7 @@
   let zoom = -1; // focused semester, -1 for none
   let hover = -1;
   let star = null; // the star under the pointer
+  let starsOnly = false; // posters hidden until their semester is hovered
   let starTimer = 0;
   let raf = 0;
   let seen = false;
@@ -391,6 +392,12 @@
       if (!pts.length) return null;
       const xs = pts.map((p) => p.x);
       const ys = pts.map((p) => p.y);
+      cards
+        .filter((c) => c.term === i && c.vis > 0.3 && c.w)
+        .forEach((c) => {
+          xs.push(c.at.x + c.off.x - c.w / 2, c.at.x + c.off.x + c.w / 2);
+          ys.push(c.at.y + c.off.y - c.h * 1.4, c.at.y + c.off.y);
+        });
       return { i, x0: Math.min(...xs) - 46, x1: Math.max(...xs) + 46, y0: Math.min(...ys) - 70, y1: Math.max(...ys) + 46 };
     });
   }
@@ -490,7 +497,8 @@
       const sway = Math.sin(t / 1300 + c.phase) * 4;
       c.dot = project(base);
       c.at = project({ x: base.x + c.now.dx * zk, y: base.y + c.now.depth * zk, z: base.z + (c.now.rise + sway) * zk });
-      const show = zoom < 0 || c.term === zoom;
+      const show = zoom >= 0 ? c.term === zoom : starsOnly ? c.term === hover : true;
+      c.card.classList.toggle("is-told", starsOnly && zoom < 0 && c.term === hover); // its text shows with it
       c.vis += ((show ? 1 : 0) - c.vis) * 0.18;
     }
     separate();
@@ -546,6 +554,27 @@
       c.h = c.size.h * k;
       c.want.x *= 0.97;
       c.want.y *= 0.97;
+    }
+    // Constellation-only: the hovered semester's posters push apart sideways so their titles read.
+    if (starsOnly && zoom < 0) {
+      const told = live.filter((c) => c.term === hover && c.w).sort((p, q) => p.s - q.s);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let a = 0; a < told.length; a++) {
+          for (let b = a + 1; b < told.length; b++) {
+            const A = told[a];
+            const B = told[b];
+            const dx = B.at.x + B.want.x - (A.at.x + A.want.x);
+            const need = (A.w + B.w) / 2 + 18;
+            if (Math.abs(dx) >= need) continue;
+            const side = dx > 0 || (dx === 0 && b > a) ? 1 : -1;
+            const push = ((need - Math.abs(dx)) / 2) * 0.5;
+            A.want.x -= push * side;
+            B.want.x += push * side;
+          }
+        }
+      }
+    }
+    for (const c of live) {
       const x = c.at.x + c.want.x;
       const y = c.at.y + c.want.y;
       if (x - c.w / 2 < 16) c.want.x += 16 - (x - c.w / 2);
@@ -741,6 +770,13 @@
     ctrl.querySelector("[data-act=in]").addEventListener("click", () => zoomBy(1.3));
     ctrl.querySelector("[data-act=out]").addEventListener("click", () => zoomBy(1 / 1.3));
     ctrl.querySelector("[data-act=reset]").addEventListener("click", () => setZoom(-1));
+    const starsBtn = ctrl.querySelector("[data-act=stars]");
+    if (starsBtn)
+      starsBtn.addEventListener("click", () => {
+        starsOnly = !starsOnly;
+        starsBtn.setAttribute("aria-pressed", String(starsOnly));
+        section.classList.toggle("is-stars", starsOnly);
+      });
   }
 
   zooms.forEach((b, i) =>
