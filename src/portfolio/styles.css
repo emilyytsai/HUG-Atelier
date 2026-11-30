@@ -2062,7 +2062,7 @@ html[data-tone="light"] .nav {
 }
 .hero__name .ln > span {
   color: transparent !important;
-  background-image: linear-gradient(100deg, #d6338a 0%, #9b3dff 18%, #ff5cb4 34%, #7a2ee6 50%, #e0479e 66%, #b45cff 82%, #d6338a 100%);
+  background-image: linear-gradient(100deg, #a8236b 0%, #9b3dff 18%, #c23c8a 34%, #7a2ee6 50%, #b0307c 66%, #b45cff 82%, #a8236b 100%);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -2082,13 +2082,13 @@ html[data-tone="light"] .nav {
 }
 @keyframes aurora-glow {
   0% {
-    filter: drop-shadow(0 0 22px rgb(214 60 160 / 0.32)) hue-rotate(0deg);
+    filter: drop-shadow(0 0 22px rgb(170 40 120 / 0.3)) hue-rotate(0deg);
   }
   50% {
     filter: drop-shadow(0 0 34px rgb(150 70 240 / 0.45)) hue-rotate(-12deg);
   }
   100% {
-    filter: drop-shadow(0 0 26px rgb(230 80 170 / 0.38)) hue-rotate(10deg);
+    filter: drop-shadow(0 0 26px rgb(180 50 130 / 0.34)) hue-rotate(10deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2302,7 +2302,7 @@ html {
 }
 :is(.hero__lead, #contact-h, #asi-h) .hl .mo-w {
   color: transparent !important;
-  background-image: linear-gradient(100deg, #d6338a 0%, #9b3dff 18%, #ff5cb4 34%, #7a2ee6 50%, #e0479e 66%, #b45cff 82%, #d6338a 100%);
+  background-image: linear-gradient(100deg, #a8236b 0%, #9b3dff 18%, #c23c8a 34%, #7a2ee6 50%, #b0307c 66%, #b45cff 82%, #a8236b 100%);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -2313,10 +2313,10 @@ html {
 :is(.hero__lead, #contact-h, #asi-h) .hl .mo-w.is-on {
   opacity: 1;
 }
-.hero__lead .hl--gold .mo-w {
+:is(.hero__lead, #contact-h, #asi-h) .hl--gold .mo-w {
   background-image: linear-gradient(100deg, #b07d22 0%, #ffe39a 22%, #f2bd46 42%, #fff4cc 58%, #d79c2f 78%, #b07d22 100%);
 }
-.hero__lead .hl--gold .mo-w.is-on {
+:is(.hero__lead, #contact-h, #asi-h) .hl--gold .mo-w.is-on {
   filter: drop-shadow(0 0 14px rgb(255 200 100 / 0.55));
 }
 @media (prefers-reduced-motion: reduce) {
