@@ -2,7 +2,7 @@
  * Roby Ho portfolio. Every word is in index.html; this file only adds behaviour:
  * the phone menu, the nav's tone, the hero's entrance and zoom, and the case
  * study a project card opens into.
- * The statement moment in #about is run by assets/moments/ (tasteskill kit).
+ * The statement moment in #academics is run by assets/moments/ (tasteskill kit).
  */
 (() => {
   "use strict";

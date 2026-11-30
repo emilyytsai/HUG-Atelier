@@ -860,8 +860,8 @@
     transform: translateY(12px);
   }
 
-  /* -------------------------------------------------------------- about */
-  #about .h2 {
+  /* ---------------------------------------------------------- academics */
+  #academics .h2 {
     margin-bottom: 40px;
     @media (max-width: 639px) {
       margin-bottom: 24px;
@@ -2582,4 +2582,155 @@ footer.closing::before {
 }
 #asi .stage__stars button:focus-visible {
   outline-offset: -2px;
+}
+
+/* Academics: two education cells, then tabs for coursework, awards, certificates and languages. */
+@media (min-width: 640px) {
+  #academics .edu {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.acad {
+  margin-top: clamp(40px, 8vh, 80px);
+}
+.acad__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  border-bottom: 1px solid rgb(185 178 255 / 0.18);
+}
+.acad__tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0 0 6px;
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 200ms var(--m-ease);
+}
+.acad__tab:hover {
+  color: #f2f1fb;
+}
+.acad__tab[aria-selected="true"] {
+  color: #fff;
+}
+.acad__tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #a8236b, #9b3dff);
+  box-shadow: 0 0 10px rgb(160 70 230 / 0.6);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms var(--m-ease);
+}
+.acad__tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+.acad__tab:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 4px;
+}
+.acad__panel {
+  padding-top: 28px;
+}
+.acad__cols {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 900px) {
+  .acad__cols {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .acad__cols--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.acad__h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c9d0ff;
+}
+.acad__sub {
+  margin-bottom: 8px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--muted);
+}
+.acad__at {
+  font-size: var(--t-small);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.acad__list li {
+  padding: 7px 0;
+  border-top: 1px solid rgb(185 178 255 / 0.1);
+  color: #f2f1fb;
+  line-height: 1.4;
+}
+.acad__list li .acad__at {
+  display: block;
+  margin-top: 2px;
+}
+.acad__rows li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-top: 1px solid rgb(185 178 255 / 0.14);
+}
+.acad__rows li:last-child {
+  border-bottom: 1px solid rgb(185 178 255 / 0.14);
+}
+.acad__main {
+  font-size: var(--t-lead);
+  color: #f2f1fb;
+}
+.acad__rows .acad__at {
+  font-size: var(--t-body);
+}
+.acad__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 32px 0 20px;
+}
+.acad__group .acad__h {
+  margin-bottom: 0;
+}
+/* Two screens for Academics: the statement, then the tabs. Taller if a panel needs it. */
+#academics {
+  --h: 2;
+}
+@media (min-width: 1024px) {
+  #academics {
+    height: auto;
+    min-height: calc(2 * 100svh);
+  }
+}
+@media (min-width: 1024px) {
+  /* The intro fills the first screen, so the tabs open the second one. */
+  #academics .acad__intro {
+    min-height: calc(100svh - var(--padt));
+  }
+  #academics .acad {
+    margin-top: 0;
+    padding-top: var(--padt);
+  }
 }

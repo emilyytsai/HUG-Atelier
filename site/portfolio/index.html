@@ -33,6 +33,7 @@
   <script src="/portfolio/assets/js/hero.js" defer></script>
   <script src="/portfolio/assets/js/timeline.js" defer></script>
   <script src="/portfolio/assets/js/carousel.js" defer></script>
+  <script defer src="/portfolio/assets/js/tabs.js"></script>
   <script type="module" src="/portfolio/assets/moments/moments.js"></script>
 </head>
 <body>
@@ -48,7 +49,7 @@
     own voice (Roby-Writing-Style in his vault), not a house style: keep it that way when editing.
     #top        hero, 1 screen: name and category, lead, two actions, four facts
     #asi        every ASI event on one timeline; a floating 3D model on wide screens
-    #about      statement moment + education row, 1 screen
+    #academics  statement moment, education row, tabs (coursework, awards, certificates, languages)
     #projects   four case-study cards, each opens its case, 1 screen
     #experience dark band, three roles, 1 screen
     footer      close-type + links and legal row, 1 screen
@@ -62,7 +63,7 @@
       </a>
       <nav class="nav__links" id="nav-links" aria-label="Sections">
         <a href="#asi">ASI</a>
-        <a href="#about">About</a>
+        <a href="#academics">Academics</a>
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
         <a class="btn btn--solid btn--space btn--space-main nav__cta" href="mailto:robyhobusiness@gmail.com">Email Roby</a>
@@ -343,9 +344,10 @@
     </section>
 
     <!-- About: the dealt moment (word-highlight) on the statement, then the education row. -->
-    <section class="section tone-dark" id="about" data-chapter="About" data-moment="word-highlight" aria-labelledby="about-h">
+    <section class="section tone-dark" id="academics" data-chapter="Academics" data-moment="word-highlight" aria-labelledby="academics-h">
       <div class="wrap">
-        <h2 class="h2" id="about-h">About Roby</h2>
+        <div class="acad__intro">
+        <h2 class="h2" id="academics-h">Academics</h2>
         <p class="mo-wh__text statement">I grew up in my parents’ pearl showroom in Sài Gòn, Vietnam, and I’ve worked across Hoang Gia Pearl as it’s grown into the biggest pearl brand in Vietnam. Now I’m bringing that to the <strong>player communities</strong> I help run at Cal State Fullerton.</p>
         <dl class="edu">
           <div>
@@ -356,11 +358,114 @@
             <dt>Exchange</dt>
             <dd><span class="edu__main">Sophia University, Tokyo, Japan</span> Exchange Program, Spring 2027</dd>
           </div>
-          <div>
-            <dt>Awards and certificates</dt>
-            <dd><span class="edu__main">CSUF Sales Games, 1st Place (Fall 2025)</span> DECA Orange County Regional Top 3 Medalist in Marketing Communications (2022, 2023) · Adobe Certified Professional in Premiere Pro (2023) · English and Vietnamese, fluent</dd>
-          </div>
         </dl>
+        </div>
+
+        <!-- Tabs: coursework, awards, certificates, languages (tabs.js). -->
+        <div class="acad" data-tabs>
+          <div class="acad__tabs" role="tablist" aria-label="Academics">
+          <button type="button" role="tab" class="acad__tab" id="tab-course" aria-controls="panel-course" aria-selected="true">Relevant Coursework</button>
+          <button type="button" role="tab" class="acad__tab" id="tab-awards" aria-controls="panel-awards" aria-selected="false" tabindex="-1">Awards</button>
+          <button type="button" role="tab" class="acad__tab" id="tab-certs" aria-controls="panel-certs" aria-selected="false" tabindex="-1">Certificates</button>
+          <button type="button" role="tab" class="acad__tab" id="tab-lang" aria-controls="panel-lang" aria-selected="false" tabindex="-1">Languages</button>
+          </div>
+
+          <div class="acad__panel" role="tabpanel" id="panel-course" aria-labelledby="tab-course">
+            <div class="acad__cols">
+              <div>
+                <h3 class="acad__h">Completed</h3>
+                <ul class="acad__list">
+                  <li>Professional and Career Development</li>
+                  <li>Advanced Business Communication</li>
+                  <li>Principles of Marketing</li>
+                  <li>Buyer Behavior</li>
+                  <li>Principles of Information Systems</li>
+                  <li>Business Analytics I</li>
+                  <li>Managing Operations</li>
+                  <li>Financial Management I</li>
+                  <li>International Business and Management</li>
+                  <li>The International Economy</li>
+                  <li>Intermediate Business Microeconomics</li>
+                  <li>Introduction to Asian American Studies</li>
+                  <li>History of Jazz</li>
+                  <li>Energy and Sustainability</li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="acad__h">In progress <span class="acad__at">Fall 2026</span></h3>
+                <ul class="acad__list">
+                  <li>Organizational Behavior</li>
+                  <li>Quality Management</li>
+                  <li>Management of Service Organizations</li>
+                  <li>Marketing Information Technology</li>
+                  <li>Marketing Research Methods</li>
+                  <li>Developing Marketing Strategies</li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="acad__h">Planned <span class="acad__at">2027</span></h3>
+                <ul class="acad__list">
+                  <li>Business Analytics II</li>
+                  <li>Market Research and Analytics <span class="acad__at">Sophia University</span></li>
+                  <li>Entrepreneurship <span class="acad__at">Sophia University</span></li>
+                  <li>Human Resource Management in Japan <span class="acad__at">Sophia University</span></li>
+                  <li>Management in Japan <span class="acad__at">Sophia University</span></li>
+                  <li>Operations Management <span class="acad__at">Sophia University</span></li>
+                  <li>Business and Society</li>
+                  <li>Seminar in Strategic Management</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="acad__panel" role="tabpanel" id="panel-awards" aria-labelledby="tab-awards" hidden>
+            <ul class="acad__rows">
+              <li><span class="acad__main">1st Place, CSUF Sales Games</span><span class="acad__at">Fall 2025</span></li>
+              <li><span class="acad__main">Top 3 Medalist in Marketing Communications, DECA Orange County Regional</span><span class="acad__at">2022, 2023</span></li>
+            </ul>
+          </div>
+
+          <div class="acad__panel" role="tabpanel" id="panel-certs" aria-labelledby="tab-certs" hidden>
+            <ul class="acad__rows">
+              <li><span class="acad__main">Adobe Certified Professional in Premiere Pro</span><span class="acad__at">2023</span></li>
+            </ul>
+            <div class="acad__group">
+              <h3 class="acad__h">LinkedIn Learning <span class="acad__at">2026</span></h3>
+              <button type="button" class="btn btn--glass btn--space acad__see" data-reel-base="/portfolio/assets/images/certs/" data-count="12" data-reel-title="LinkedIn Learning certificates" data-reel-sub="12 certificates, 2026">See the certificates</button>
+            </div>
+            <div class="acad__cols acad__cols--2">
+              <div>
+                <h4 class="acad__sub">Professional Certificates</h4>
+                <ul class="acad__list">
+                  <li>Digital Marketing Professional Certificate <span class="acad__at">Content Marketing Institute</span></li>
+                  <li>Email Marketing Professional Certificate <span class="acad__at">Intuit Mailchimp</span></li>
+                  <li>Generative AI for Marketing Professional Certificate <span class="acad__at">American Marketing Association</span></li>
+                  <li>Human Skills for Managers Professional Certificate <span class="acad__at">LinkedIn Learning</span></li>
+                  <li>Sales Foundations Professional Certificate <span class="acad__at">National Association of Sales Professionals</span></li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="acad__sub">Courses</h4>
+                <ul class="acad__list">
+                  <li>Market Research: Qualitative</li>
+                  <li>Power BI Essential Training</li>
+                  <li>Developing Your Emotional Intelligence</li>
+                  <li>Generative AI for Digital Marketers</li>
+                  <li>Prompt Engineering: How to Talk to the AIs</li>
+                  <li>Quick Scripts for Difficult Conversations</li>
+                  <li>Leading with Stability during Times of Change and Disruption</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="acad__panel" role="tabpanel" id="panel-lang" aria-labelledby="tab-lang" hidden>
+            <ul class="acad__rows">
+              <li><span class="acad__main">Vietnamese</span><span class="acad__at">Native</span></li>
+              <li><span class="acad__main">English</span><span class="acad__at">Fluent</span></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 

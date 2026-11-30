@@ -1,5 +1,5 @@
 /*
- * Event photos. A click on any event in the ASI timeline opens its photos on the inside
+ * Event photos (and any other set, such as the certificates). A click on any event in the ASI timeline opens its photos on the inside
  * of a cylinder (after the Outpace Studios homepage): the viewer stands in the middle,
  * the photos curve round them and drift slowly past. Drag, the wheel or the arrow keys
  * move it; Esc, the close button or a click outside closes it. The timeline behind is
@@ -121,13 +121,27 @@
     });
   }
 
-  function open(ev, from) {
-    const slug = ev.dataset.slug;
-    const count = Number(ev.dataset.count || 0);
+  // An ASI event: its photos, name and date.
+  function openEvent(ev, from) {
     const time = ev.querySelector("time");
     const [y, m, d] = time.getAttribute("datetime").split("-").map(Number);
-    title.textContent = ev.querySelector(".tl__title").textContent;
-    date.textContent = `${MONTHS[m - 1]} ${d}, ${y}`;
+    open(
+      {
+        base: BASE + ev.dataset.slug + "/",
+        count: Number(ev.dataset.count || 0),
+        title: ev.querySelector(".tl__title").textContent,
+        sub: `${MONTHS[m - 1]} ${d}, ${y}`,
+        poster: ev.querySelector(".tl__thumb img").getAttribute("src"),
+      },
+      from,
+    );
+  }
+
+  // Any set of images: base folder, how many, a title and a line under it.
+  function open(set, from) {
+    const count = set.count;
+    title.textContent = set.title;
+    date.textContent = set.sub;
     if (closing) {
       clearTimeout(closing);
       closing = 0;
@@ -135,14 +149,14 @@
     }
     opener = from;
     urls = [];
-    for (let k = 1; k <= count; k++) urls.push(`${BASE}${slug}/${String(k).padStart(2, "0")}.jpg`);
+    for (let k = 1; k <= count; k++) urls.push(`${set.base}${String(k).padStart(2, "0")}.jpg`);
     // A short set repeats round the cylinder so it never runs out.
     while (urls.length && urls.length < 14) urls = urls.concat(urls.slice(0, count));
     const none = !count;
     stage.hidden = none;
     poster.hidden = !none;
     if (none) {
-      poster.src = ev.querySelector(".tl__thumb img").getAttribute("src");
+      poster.src = set.poster;
       poster.alt = "Event poster for " + title.textContent;
     }
     dialog.setAttribute("aria-label", `${title.textContent}, ${date.textContent}`);
@@ -190,14 +204,21 @@
     card.setAttribute("role", "button");
     card.tabIndex = 0;
     card.setAttribute("aria-label", "See the photos from " + name);
-    card.addEventListener("click", () => open(ev, card));
+    card.addEventListener("click", () => openEvent(ev, card));
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        open(ev, card);
+        openEvent(ev, card);
       }
     });
   });
+
+  // Any other button can open a set: data-reel-base, data-count, data-reel-title, data-reel-sub.
+  document.querySelectorAll("[data-reel-base]").forEach((b) =>
+    b.addEventListener("click", () =>
+      open({ base: b.dataset.reelBase, count: Number(b.dataset.count || 0), title: b.dataset.reelTitle || "", sub: b.dataset.reelSub || "", poster: "" }, b),
+    ),
+  );
 
   close.addEventListener("click", shut);
   dialog.addEventListener("cancel", (e) => {
