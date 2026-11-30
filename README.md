@@ -216,7 +216,7 @@ A separate personal portfolio lives in `site/portfolio/` and is published at `/p
 
 - **Edit the content:** every word is in `site/portfolio/index.html`, so the page reads fine even with JavaScript off. The text comes from Roby's resume, LinkedIn profile and cover letter (fall 2026), written in his own voice; keep that voice when editing. Each project's case study is the `<template>` right under its card.
 - **Resume:** `site/portfolio/Roby_Ho_Resume.pdf`, linked as a download. Save the new version over it under the same name.
-- **Design rules:** built with the tasteskill design skill (`.claude/skills/design-taste-frontend`): one 1280px column with the same edges everywhere, every section one screen tall, headlines at weight 400, Schibsted Grotesk (self-hosted). The summary's word-by-word highlight is the skill's `word-highlight` moment, copied unchanged into `site/portfolio/assets/moments/`.
+- **Design rules:** built with the tasteskill design skill (`.claude/skills/design-taste-frontend`): one 1280px column with the same edges everywhere, every section one screen tall, titles in STIX Two Text and everything else in Archivo (both self-hosted). The summary's word-by-word highlight is the skill's `word-highlight` moment, copied unchanged into `site/portfolio/assets/moments/`.
 - **Preview:** `npm run serve`, then open http://localhost:8080/portfolio. Opening the file straight from the folder does not work, because the page uses `/portfolio/…` addresses.
 - **Change the design:** `src/portfolio/styles.css`, then `npm run build:portfolio` (or `npm run build` for both sites).
 - **Search engines:** like the lookbook, it is marked `noindex` and blocked in `robots.txt`, so it is reachable only by its link.
