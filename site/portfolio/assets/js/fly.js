@@ -34,7 +34,6 @@
   const LIFT = 70; // px the reading point sits below the middle of the screen
   const MORPH_MS = 800;
   const STEP = 6; // px, the curve's table step
-  const names = ["Roby Ho", "About", "Projects", "Experience", "Contact"];
 
   let on = false;
   let busy = false;
@@ -92,8 +91,9 @@
     world.replaceChildren();
     sections.forEach((s, i) => {
       const h = s.offsetHeight;
-      const slice = h / SLICES;
-      for (let k = 0; k < SLICES; k++) {
+      const count = Math.max(SLICES, Math.round(h / 64)); // a tall section gets more strips
+      const slice = h / count;
+      for (let k = 0; k < count; k++) {
         const strip = el("div", "fly__strip");
         strip.dataset.section = String(i);
         strip.style.height = (slice + 2).toFixed(2) + "px";
@@ -130,7 +130,7 @@
       const dot = el("i");
       dot.setAttribute("aria-hidden", "true");
       const name = el("span");
-      name.textContent = names[i] || "Section " + (i + 1);
+      name.textContent = s.dataset.chapter || "Section " + (i + 1);
       b.append(name, dot);
       b.addEventListener("click", () => goTo(i));
       rail.append(b);

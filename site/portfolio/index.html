@@ -41,6 +41,7 @@
     Copy source: Roby's resume (Oct 2026), LinkedIn profile and LYMC cover letter. Written in Roby's
     own voice (Roby-Writing-Style in his vault), not a house style: keep it that way when editing.
     #top        hero, 1 screen: name and category, lead, two actions, four facts
+    #asi        timeline of every ASI event, as tall as it needs
     #about      statement moment + education row, 1 screen
     #projects   four case-study cards, each opens its case, 1 screen
     #experience dark band, three roles, 1 screen
@@ -48,12 +49,13 @@
   -->
   <header class="nav" id="nav">
     <div class="wrap nav__row">
-      <a class="skip" href="#about">Skip to content</a>
+      <a class="skip" href="#asi">Skip to content</a>
       <a class="mark" href="#top" aria-label="Roby Ho, back to top">
         <span class="mark__stack" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="mark__word" translate="no">Roby Ho</span>
       </a>
       <nav class="nav__links" id="nav-links" aria-label="Sections">
+        <a href="#asi">ASI</a>
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
@@ -70,7 +72,7 @@
 
   <main>
     <!-- Hero (word): the headline names the person and the category. -->
-    <section class="hero tone-dark" id="top" data-enter aria-labelledby="hero-h">
+    <section class="hero tone-dark" id="top" data-chapter="Roby Ho" data-enter aria-labelledby="hero-h">
       <!-- Hero reel: the project photos, greyed and blurred, behind the headline. A click on the ground opens the case on show.
            Swap the photos by file name in /portfolio/assets/images/ (1600 x 1000). -->
       <img class="reel__img is-on" src="/portfolio/assets/images/project-showroom.jpg" alt="" width="1600" height="1000" decoding="async" fetchpriority="high">
@@ -106,8 +108,115 @@
       </div>
     </section>
 
+    <!-- ASI: Roby's journey with ASI Esports, every event as a timeline, oldest first. Photos per event
+         come from the ASI event photo folders (ASI CSUF's own photographs). -->
+    <section class="section tone-surface" id="asi" data-chapter="ASI" aria-labelledby="asi-h">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="h2" id="asi-h">My Journey with ASI at CSUF.</h2>
+        </div>
+        <ol class="tl">
+          <li class="tl__term">
+            <h3 class="tl__term-h">Spring 2025</h3>
+            <ol class="tl__events">
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2025-02-21">Feb 21, 2025</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">League of Legends</h4>
+                <div class="tl__photos"></div>
+              </li>
+            </ol>
+          </li>
+          <li class="tl__term">
+            <h3 class="tl__term-h">Fall 2025</h3>
+            <ol class="tl__events">
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2025-09-11">Sep 11, 2025</time><span>Titan XP</span></p>
+                <h4 class="tl__title">Titan XP</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2025-09-19">Sep 19, 2025</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">Super Smash Bros. Ultimate</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2025-10-24">Oct 24, 2025</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">Marvel Rivals finals and Daniel Marin meet and greet</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2025-11-14">Nov 14, 2025</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">Valorant</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2025-12-04">Dec 4, 2025</time><span>Titan XP</span></p>
+                <h4 class="tl__title">Caps & Crafts</h4>
+                <div class="tl__photos"></div>
+              </li>
+            </ol>
+          </li>
+          <li class="tl__term">
+            <h3 class="tl__term-h">Spring 2026</h3>
+            <ol class="tl__events">
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-02-27">Feb 27, 2026</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">Teamfight Tactics</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-03-19">Mar 19, 2026</time><span>Titan XP</span></p>
+                <h4 class="tl__title">Pass the Controller</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-03-20">Mar 20, 2026</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">Overwatch</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-04-14">Apr 14, 2026</time><span>Titan XP</span></p>
+                <h4 class="tl__title">Inside the Game</h4>
+                <div class="tl__photos"></div>
+              </li>
+            </ol>
+          </li>
+          <li class="tl__term">
+            <h3 class="tl__term-h">Fall 2026</h3>
+            <ol class="tl__events">
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-09-25">Sep 25, 2026</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">Super Smash Bros. Ultimate</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-10-08">Oct 8, 2026</time><span>Titan XP</span></p>
+                <h4 class="tl__title">GG Trivia Night</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-10-23">Oct 23, 2026</time><span>Titan Cup</span></p>
+                <h4 class="tl__title">Marvel Rivals</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-11-03">Nov 3, 2026</time><span>Pop-Up Shop</span></p>
+                <h4 class="tl__title">Grand opening</h4>
+                <div class="tl__photos"></div>
+              </li>
+              <li class="tl__event">
+                <p class="tl__meta"><time datetime="2026-11-12">Nov 12, 2026</time><span>Titan Talks</span></p>
+                <h4 class="tl__title">Breleezy</h4>
+                <div class="tl__photos"></div>
+              </li>
+            </ol>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <!-- About: the dealt moment (word-highlight) on the statement, then the education row. -->
-    <section class="section tone-light" id="about" data-moment="word-highlight" aria-labelledby="about-h">
+    <section class="section tone-light" id="about" data-chapter="About" data-moment="word-highlight" aria-labelledby="about-h">
       <div class="wrap">
         <h2 class="h2" id="about-h">About Roby</h2>
         <p class="mo-wh__text statement">I grew up in my parents’ pearl showroom in Sài Gòn, Vietnam, and I’ve worked across Hoang Gia Pearl as it’s grown into the biggest pearl brand in Vietnam. Now I’m bringing that to the <strong>player communities</strong> I help run at Cal State Fullerton.</p>
@@ -129,7 +238,7 @@
     </section>
 
     <!-- Projects: four cards; each opens its case study (the <template> beside it). -->
-    <section class="section tone-surface" id="projects" aria-labelledby="projects-h">
+    <section class="section tone-surface" id="projects" data-chapter="Projects" aria-labelledby="projects-h">
       <div class="wrap">
         <div class="head">
           <h2 class="h2" id="projects-h">Marketing projects</h2>
@@ -221,7 +330,7 @@
     </section>
 
     <!-- Experience: the dark band, three roles. -->
-    <section class="section tone-dark" id="experience" aria-labelledby="experience-h">
+    <section class="section tone-dark" id="experience" data-chapter="Experience" aria-labelledby="experience-h">
       <div class="wrap">
         <div class="head">
           <h2 class="h2" id="experience-h">Marketing experience</h2>
@@ -264,7 +373,7 @@
   </main>
 
   <!-- Close (close-type) and footer (footer-visit) in one section. -->
-  <footer class="closing tone-light" id="contact" aria-labelledby="contact-h">
+  <footer class="closing tone-light" id="contact" data-chapter="Contact" aria-labelledby="contact-h">
     <div class="wrap closing__wrap">
       <div class="closing__close">
         <h2 class="closing__h" id="contact-h">Thank you for your time.</h2>
@@ -279,7 +388,7 @@
         <div class="foot__cols">
           <div class="foot__col">
             <p class="foot__label">Portfolio</p>
-            <ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#experience">Experience</a></li></ul>
+            <ul><li><a href="#asi">ASI</a></li><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#experience">Experience</a></li></ul>
           </div>
           <div class="foot__col">
             <p class="foot__label">Contact</p>

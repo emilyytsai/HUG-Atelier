@@ -1513,3 +1513,90 @@ html.is-3d .mo-wh strong .mo-w {
 .fly__hint.is-gone {
   opacity: 0;
 }
+
+/* ------------------------------------------------------------- ASI timeline */
+/* #asi runs as tall as its events need, on every screen size. */
+#asi {
+  height: auto !important;
+  min-height: 100svh;
+}
+.tl {
+  display: grid;
+  gap: 72px;
+}
+.tl__term {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .tl__term {
+    grid-template-columns: 3fr 9fr;
+  }
+  .tl__term-h {
+    position: sticky;
+    top: calc(var(--nav) + 24px);
+    align-self: start;
+  }
+}
+.tl__term-h {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-h3);
+  letter-spacing: -0.02em;
+}
+.tl__events {
+  display: grid;
+  gap: 48px;
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+.tl__event {
+  position: relative;
+}
+.tl__event::before {
+  content: "";
+  position: absolute;
+  left: -37px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 5px var(--bg);
+}
+.tl__meta {
+  display: flex;
+  gap: 12px;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+.tl__meta span::before {
+  content: "·";
+  margin-right: 12px;
+}
+.tl__title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-h3);
+  letter-spacing: -0.02em;
+}
+.tl__photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.tl__photos:empty {
+  display: none;
+}
+.tl__photos img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 8px;
+}
+/* On the 3D sheet each strip is its own little scroll box, so the term labels stay put. */
+.fly__copy .tl__term-h {
+  position: static;
+}
