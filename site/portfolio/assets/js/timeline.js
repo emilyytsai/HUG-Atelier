@@ -2,11 +2,12 @@
  * ASI timeline layout. Each event carries its place on the line (0 to 1) in data-x;
  * the semesters share the line equally.
  *
- * Model (wide landscape screens, motion allowed): the timeline floats as a 3D model the
- * visitor drives with the mouse. Each semester is a solid slab; the line runs across their
- * tops and each event's card stands on a stalk at its date. Drag turns it, right-drag or
+ * Model (wide landscape screens, motion allowed): the timeline floats as one tube that
+ * winds gently in 3D, a piece per semester, with each event's photo and text floating
+ * on a stalk above its date. The visitor drives it: drag turns it, right-drag or
  * Shift-drag moves it, Ctrl + scroll or a pinch zooms; the page scroll never moves it.
- * A semester zooms in on itself; "All semesters", the reset button or Esc goes back.
+ * A semester glows under the pointer and a click zooms in on it; "All semesters", the
+ * reset button or Esc goes back.
  *
  * Landscape without the model: the line runs across the page and each card gets a lane,
  * above or below, so cards never cover each other and no line runs through a card.
@@ -157,140 +158,293 @@
   }
 
   // ------------------------------------------------------------------- model
-  // The camera: yaw turns the model, pitch tips it toward the viewer, zoom scales it,
-  // px/py move it on screen, fx is the point along the line it turns around (a
-  // focused semester). Every value eases toward its target, so it glides.
+  // The timeline is one tube that winds gently in 3D, cut into a piece per semester.
+  // The tube, the stalks and the dots are drawn on a canvas from a small hand-rolled
+  // camera; each event's photo and text float as ordinary page elements placed over it,
+  // so the text stays sharp. A semester glows when the pointer is on it, and a click
+  // flies the camera in. Every camera value eases toward its target, so it glides.
   let model = false;
-  let zoom = -1;
+  let zoom = -1; // focused semester, -1 for none
+  let hover = -1;
   let raf = 0;
   let seen = false;
-  const FZ = n * 0.86; // zoom for one semester
-  const HOME = { yaw: -10, pitch: 58, zoom: 0.86, px: 0, py: 80, fx: 0, zk: 1, cs: 0.74, op: 1 };
-  const tgt = { ...HOME };
-  const cur = { ...HOME, pitch: 80, py: 200, op: 0 };
-  let faces = [];
   const stage = section.querySelector(".tl-scroll");
   const ctrl = document.getElementById("stage-ctrl");
   const nudge = document.getElementById("stage-nudge");
+  const canvas = document.createElement("canvas");
+  canvas.className = "tl__canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  const g = canvas.getContext("2d");
+  const rad = (d) => (d * Math.PI) / 180;
+  const P = 1500; // camera distance, for perspective
+  const R = 7; // tube radius
+  const CUT = 0.006; // gap between semesters, along the line
+  const FZ = n * 0.82; // zoom that fills the screen with one semester
+  const HOME = { yaw: -3, pitch: 64, zoom: 1, mz: 1, px: 0, py: 60, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.66, op: 1 };
+  const tgt = { ...HOME };
+  const cur = { ...HOME, pitch: 80, py: 200, op: 0 };
+  let L = 1000; // length of the line, set from the stage width
+  let cards = [];
+  let V = null; // this frame's camera
+  let bob = 0;
+  let hits = []; // projected tube points, for the pointer
+
+  // The line: two slow waves across the floor and two up and down, so it never runs straight.
+  function curve(s) {
+    const t = s * Math.PI * 2;
+    return {
+      x: (s - 0.5) * L,
+      y: L * (0.075 * Math.sin(t * 1.1 + 0.6) + 0.03 * Math.sin(t * 2.6 + 2.1)),
+      z: L * (0.028 * Math.sin(t * 1.8 + 1.3) + 0.012 * Math.sin(t * 4.1 + 0.4)),
+    };
+  }
+
+  function project(p) {
+    const x = p.x - cur.fx;
+    const y = p.y - cur.fy;
+    const z = p.z - cur.fz;
+    const x1 = x * V.cy - y * V.sy;
+    const y1 = x * V.sy + y * V.cy;
+    const d = (y1 * V.cp + z * V.sp) * cur.zoom; // toward the viewer
+    const k = (cur.zoom * P) / Math.max(120, P - d);
+    return { x: V.W / 2 + cur.px + x1 * k, y: V.H / 2 + cur.py + bob + (y1 * V.sp - z * V.cp) * k, k, d };
+  }
 
   function buildModel() {
     section.classList.add("has-model");
     tl.classList.add("is-model");
     stage.tabIndex = 0;
+    tl.prepend(canvas);
     zooms.forEach((b) => (b.disabled = false));
     if (ctrl) ctrl.hidden = false;
-    // Each semester becomes a slab: the panel is its top, four sides and a base hang under it.
-    faces.forEach((f) => f.remove());
-    faces = [];
-    terms.forEach((t) => {
-      ["front", "back", "left", "right", "base"].forEach((f) => {
-        const s = document.createElement("span");
-        s.className = "tl__face tl__face--" + f;
-        s.setAttribute("aria-hidden", "true");
-        t.append(s);
-        faces.push(s);
-      });
-    });
-    across(); // lanes and sides, then lifted off the slabs
-    events.forEach((ev, i) => {
+    across(); // which side of the line each event sits on, and how far out
+    cards = events.map((ev, i) => {
       const lane = parseInt(ev.style.getPropertyValue("--lane") || "0", 10) || 0;
       const behind = ev.classList.contains("is-up");
-      const depth = behind ? -(50 + lane * 95) : 40 + lane * 80;
-      const rise = 50 + lane * 45 + (i % 3) * 16;
-      stand(ev, depth, rise);
-      ev.dataset.depth = String(depth);
-      ev.dataset.rise = String(rise);
-      ev.dataset.flip = ev.classList.contains("is-flip") ? "1" : "";
+      const home = {
+        dx: ((i * 37) % 9) - 4, // a little scatter so nothing lines up
+        depth: behind ? -(50 + lane * 70) : 40 + lane * 55,
+        rise: 60 + lane * 42 + ((i * 53) % 4) * 14,
+      };
+      return {
+        ev,
+        card: ev.querySelector(".tl__card"),
+        s: parseFloat(ev.dataset.x),
+        term: Number(ev.dataset.term),
+        home,
+        goal: { ...home },
+        now: { ...home },
+        phase: i * 1.7,
+        at: null,
+        dot: null,
+      };
     });
-    if (zoom >= 0) setZoom(zoom);
+    setZoom(zoom);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
-  }
-
-  // A card on its stalk: depth across the slab (negative: behind the line), rise off it.
-  // dx moves the card along the line, away from its dot; the stalk leans to follow.
-  function stand(ev, depth, rise, dx = 0) {
-    const deg = (r) => ((r * 180) / Math.PI).toFixed(2) + "deg";
-    ev.style.setProperty("--dx", dx.toFixed(1) + "px");
-    ev.style.setProperty("--depth", depth.toFixed(1) + "px");
-    ev.style.setProperty("--rise", rise.toFixed(1) + "px");
-    ev.style.setProperty("--slen", Math.hypot(dx, depth, rise).toFixed(1) + "px");
-    ev.style.setProperty("--sang", deg(Math.atan2(rise, Math.hypot(dx, depth))));
-    ev.style.setProperty("--sphi", deg(Math.atan2(-dx, depth)));
-  }
-
-  // Zoomed in, the semester's cards fan out evenly across it in two rows, alternating
-  // in front of the line and behind it, oldest first; each stalk leans back to its dot.
-  function spread(i) {
-    const W = tl.offsetWidth;
-    const span = (W * FZ) / n; // the semester's width on screen, zoomed
-    const left = (i / n) * W * FZ;
-    const list = events
-      .filter((ev) => Number(ev.dataset.term) === i)
-      .map((ev) => ({ ev, x: parseFloat(ev.dataset.x) * W * FZ }))
-      .sort((a, b) => a.x - b.x);
-    const rows = [list.filter((_, k) => k % 2 === 0), list.filter((_, k) => k % 2 === 1)];
-    rows.forEach((row, r) =>
-      row.forEach(({ ev, x }, k) => {
-        ev.classList.remove("is-flip"); // placed from its left edge here
-        const at = left + span * ((k + 0.5) / row.length) - 90; // card centred on its spot
-        const lift = r === 0 ? [60, 80] : [-110, 280]; // front row low, back row high
-        // Stored in slab units; the zoom shows them 1.25 times larger.
-        stand(ev, lift[0] / 1.25, lift[1] / 1.25, (at - x) / 1.25);
-      }),
-    );
   }
 
   function dropModel() {
     cancelAnimationFrame(raf);
     setZoom(-1);
-    faces.forEach((f) => f.remove());
-    faces = [];
+    canvas.remove();
+    cards.forEach((c) => ["transform", "z-index", "opacity"].forEach((p) => c.card.style.removeProperty(p)));
+    terms.forEach((t) => {
+      const h = t.querySelector(".tl__term-h");
+      h.style.removeProperty("transform");
+      t.classList.remove("is-hover", "is-open");
+    });
+    cards = [];
     section.classList.remove("has-model");
     tl.classList.remove("is-model");
     stage.removeAttribute("tabindex");
-    ["transform", "opacity", "--tilt", "--spin", "--zk", "--cs"].forEach((p) => tl.style.removeProperty(p));
     zooms.forEach((b) => (b.disabled = true));
     if (ctrl) ctrl.hidden = true;
   }
 
+  // Zoomed in, the semester's events fan out evenly along it in two rows, alternating
+  // in front of the line and behind it, oldest first; each stalk leans back to its dot.
+  function spread(i) {
+    const zk = 1.25 / FZ;
+    const a = curve(i / n).x;
+    const b = curve((i + 1) / n).x;
+    const list = cards.filter((c) => c.term === i).sort((p, q) => p.s - q.s);
+    const rows = [list.filter((_, k) => k % 2 === 0), list.filter((_, k) => k % 2 === 1)];
+    rows.forEach((row, r) =>
+      row.forEach((c, k) => {
+        const x = a + (b - a) * ((k + 0.5) / row.length);
+        c.goal = {
+          dx: (x - curve(c.s).x) / zk,
+          depth: r === 0 ? -30 : -140,
+          rise: r === 0 ? 100 : 250,
+        };
+      }),
+    );
+  }
+
   function setZoom(i) {
     zoom = i;
-    events.forEach((ev) => {
-      if (ev.dataset.depth) stand(ev, Number(ev.dataset.depth), Number(ev.dataset.rise));
-      ev.classList.toggle("is-flip", ev.dataset.flip === "1");
-    });
+    cards.forEach((c) => (c.goal = { ...c.home }));
     if (i >= 0) spread(i);
-    tl.classList.toggle("is-zoomed", i >= 0);
     section.classList.toggle("is-zoomed", i >= 0);
     terms.forEach((t, k) => t.classList.toggle("is-open", k === i));
     zooms.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-    events.forEach((ev) => ev.classList.toggle("in-term", Number(ev.dataset.term) === i));
     if (back) back.hidden = i < 0;
     if (i >= 0) {
-      Object.assign(tgt, { yaw: 0, pitch: 46, zoom: FZ, px: 0, py: 110, zk: 1.25 / FZ, cs: 1.35 / FZ });
-      tgt.fx = ((i + 0.5) / n - 0.5) * tl.offsetWidth;
+      const m = curve((i + 0.5) / n);
+      Object.assign(tgt, { yaw: 0, pitch: 54, zoom: FZ, mz: FZ, px: 0, py: 170, fx: m.x, fy: m.y, fz: m.z, zk: 1.25 / FZ, cs: 1.25 });
     } else {
       Object.assign(tgt, HOME);
     }
   }
 
+  function setHover(i) {
+    if (i === hover) return;
+    hover = i;
+    terms.forEach((t, k) => t.classList.toggle("is-hover", k === i));
+    stage.classList.toggle("is-pointing", i >= 0);
+  }
+
+  // The tube, a semester at a time, back to front. Each piece is drawn as smooth
+  // strokes laid on top of each other: a dark body, a lighter band and a thin highlight
+  // along its top, so it reads round. A lit semester glows and turns pale.
+  function drawTube() {
+    hits = [];
+    const segs = [];
+    for (let i = 0; i < n; i++) {
+      const a = i / n + CUT;
+      const b = (i + 1) / n - CUT;
+      const N = 48;
+      const pts = [];
+      for (let j = 0; j <= N; j++) pts.push(project(curve(a + ((b - a) * j) / N)));
+      pts.forEach((p) => hits.push({ x: p.x, y: p.y, w: R * p.k, i }));
+      segs.push({ i, pts, d: pts.reduce((t, p) => t + p.d, 0) / pts.length });
+    }
+    segs.sort((u, v) => u.d - v.d);
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (const seg of segs) {
+      const lit = seg.i === hover || seg.i === zoom;
+      // Four stretches per semester, each with its own width, so the near end is thicker.
+      const parts = [];
+      for (let c = 0; c < 4; c++) parts.push(seg.pts.slice(c * 12, c * 12 + 13));
+      const width = (part) => R * 2 * part.reduce((t, p) => t + p.k, 0) / part.length;
+      const stroke = (color, f, lift, blur) => {
+        g.strokeStyle = color;
+        g.shadowBlur = blur;
+        for (const part of parts) {
+          const w = width(part);
+          g.lineWidth = Math.max(1, w * f);
+          g.beginPath();
+          part.forEach((p, k) => (k ? g.lineTo(p.x, p.y + w * lift) : g.moveTo(p.x, p.y + w * lift)));
+          g.stroke();
+        }
+      };
+      if (lit) {
+        // One unbroken stroke for the glow, so it has no seams.
+        g.shadowColor = "rgba(214, 226, 240, 0.9)";
+        g.shadowBlur = 30;
+        g.strokeStyle = "rgba(214, 226, 240, 0.22)";
+        g.lineWidth = width(seg.pts) * 2.2;
+        g.beginPath();
+        seg.pts.forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+        g.stroke();
+        g.shadowBlur = 0;
+      }
+      const layers = lit
+        ? [["#8a939e", 1, 0], ["#c9cfd6", 0.66, -0.04], ["#f7f9fb", 0.24, -0.2]]
+        : [["#23272c", 1, 0], ["#444b54", 0.66, -0.04], ["#8f969f", 0.2, -0.2]];
+      for (const [color, f, lift] of layers) stroke(color, f, lift, 0);
+    }
+  }
+
   function frame(t) {
     raf = requestAnimationFrame(frame);
-    const r = section.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > window.innerHeight) return;
-    if (!seen && r.top < window.innerHeight * 0.6) seen = true; // rises in the first time it shows
+    const box = section.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > window.innerHeight) return;
+    if (!seen && box.top < window.innerHeight * 0.6) seen = true; // rises in the first time it shows
+
+    // Canvas size, in device pixels.
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    L = W * 0.78;
+
     const goal = seen ? tgt : { ...tgt, pitch: 80, py: 200, op: 0 };
-    for (const key in goal) cur[key] += (goal[key] - cur[key]) * (key === "op" ? 0.06 : 0.14);
-    const bob = Math.sin(t / 1700) * 5; // a slow float, like something hanging in the air
-    tl.style.transform =
-      `translate3d(${cur.px.toFixed(1)}px, ${(cur.py + bob).toFixed(1)}px, 0) scale(${cur.zoom.toFixed(4)}) ` +
-      `rotateX(${cur.pitch.toFixed(2)}deg) rotateZ(${cur.yaw.toFixed(2)}deg) translateX(${(-cur.fx).toFixed(1)}px)`;
-    tl.style.setProperty("--tilt", cur.pitch.toFixed(2) + "deg");
-    tl.style.setProperty("--spin", cur.yaw.toFixed(2) + "deg");
-    tl.style.setProperty("--zk", cur.zk.toFixed(4));
-    tl.style.setProperty("--cs", cur.cs.toFixed(4));
-    tl.style.opacity = cur.op.toFixed(3);
+    for (const key in goal) cur[key] += (goal[key] - cur[key]) * (key === "op" ? 0.06 : 0.12);
+    bob = Math.sin(t / 1700) * 5; // a slow float, like something hanging in the air
+    V = { W, H, cy: Math.cos(rad(cur.yaw)), sy: Math.sin(rad(cur.yaw)), cp: Math.cos(rad(cur.pitch)), sp: Math.sin(rad(cur.pitch)) };
+
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.globalAlpha = cur.op;
+    drawTube();
+
+    // Events: ease each toward its spot, then a stalk from the dot to the photo.
+    const zk = cur.zk;
+    const fade = (c) => (zoom >= 0 && c.term !== zoom ? 0.08 : 1);
+    for (const c of cards) {
+      for (const key of ["dx", "depth", "rise"]) c.now[key] += (c.goal[key] - c.now[key]) * 0.12;
+      const base = curve(c.s);
+      const sway = Math.sin(t / 1300 + c.phase) * 4; // each one drifts on its own
+      c.dot = project(base);
+      c.at = project({ x: base.x + c.now.dx * zk, y: base.y + c.now.depth * zk, z: base.z + (c.now.rise + sway) * zk });
+    }
+    g.lineWidth = 1.2;
+    for (const c of cards) {
+      g.globalAlpha = cur.op * fade(c) * 0.55;
+      g.strokeStyle = "#e8ebee";
+      g.beginPath();
+      g.moveTo(c.dot.x, c.dot.y);
+      g.lineTo(c.at.x, c.at.y);
+      g.stroke();
+    }
+    for (const c of cards) {
+      const r = Math.max(2.5, 4.5 * Math.sqrt(c.dot.k));
+      g.globalAlpha = cur.op * fade(c);
+      g.fillStyle = "#f4f4f2";
+      g.beginPath();
+      g.arc(c.dot.x, c.dot.y - R * 0.6 * c.dot.k, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+
+    // The photos and text, placed over the canvas: bottom centre on the stalk's end.
+    for (const c of cards) {
+      const s = cur.cs * (c.at.k / cur.zoom) * Math.sqrt(cur.zoom / cur.mz);
+      c.card.style.transform = `translate(${c.at.x.toFixed(1)}px, ${c.at.y.toFixed(1)}px) scale(${s.toFixed(3)}) translate(-50%, -100%)`;
+      c.card.style.zIndex = String(Math.round(2000 + c.at.d));
+      c.card.style.opacity = (cur.op * fade(c)).toFixed(3);
+    }
+    // Semester names float in front of their piece of the line.
+    terms.forEach((term, i) => {
+      const m = curve((i + 0.5) / n);
+      const p = project({ x: m.x, y: m.y + L * 0.06, z: m.z - 6 });
+      const h = term.querySelector(".tl__term-h");
+      h.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, 0) scale(${Math.min(1.6, Math.sqrt(p.k)).toFixed(3)})`;
+      h.style.opacity = (cur.op * (zoom >= 0 && zoom !== i ? 0.15 : 1)).toFixed(3);
+    });
+  }
+
+  // Which semester is under the pointer: the nearest drawn point of the tube, within reach.
+  function hitTest(e) {
+    const b = stage.getBoundingClientRect();
+    const x = e.clientX - b.left;
+    const y = e.clientY - b.top;
+    let best = -1;
+    let dist = Infinity;
+    for (const h of hits) {
+      const d = Math.hypot(h.x - x, h.y - y) - h.w;
+      if (d < dist) {
+        dist = d;
+        best = h.i;
+      }
+    }
+    return dist < 16 ? best : -1;
   }
 
   // ------------------------------------------------------------- the mouse
@@ -303,7 +457,7 @@
   let nudgeTimer = 0;
 
   const zoomBy = (k) => {
-    tgt.zoom = clamp(tgt.zoom * k, 0.45, 7);
+    tgt.zoom = clamp(tgt.zoom * k, 0.45, 8);
   };
 
   stage.addEventListener("pointerdown", (e) => {
@@ -316,10 +470,14 @@
       drag = null;
       return;
     }
-    drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey, id: e.pointerId };
+    drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey };
   });
   stage.addEventListener("pointermove", (e) => {
-    if (!model || !pointers.has(e.pointerId)) return;
+    if (!model) return;
+    if (!pointers.has(e.pointerId)) {
+      setHover(e.target.closest(".tl__zoom") ? zooms.indexOf(e.target.closest(".tl__zoom")) : hitTest(e));
+      return;
+    }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
@@ -336,6 +494,7 @@
       moved = true;
       stage.setPointerCapture(e.pointerId);
       section.classList.add("is-dragging");
+      setHover(-1);
     }
     if (!moved) return;
     drag.x = e.clientX;
@@ -346,7 +505,7 @@
       cur.px = tgt.px; // follow the hand without lag while moving
       cur.py = tgt.py;
     } else {
-      tgt.yaw -= dx * 0.3; // the near edge follows the hand
+      tgt.yaw -= dx * 0.3; // the near side follows the hand
       tgt.pitch = clamp(tgt.pitch - dy * 0.25, 4, 88);
     }
   });
@@ -360,8 +519,9 @@
   };
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
+  stage.addEventListener("pointerleave", () => !drag && setHover(-1));
   stage.addEventListener("contextmenu", (e) => model && e.preventDefault());
-  // A drag that ends over a semester is not a click on it.
+  // A drag that ends somewhere is not a click there; a plain click on a semester opens it.
   stage.addEventListener(
     "click",
     (e) => {
@@ -369,7 +529,11 @@
         e.preventDefault();
         e.stopPropagation();
         moved = false;
+        return;
       }
+      if (!model || e.target.closest(".tl__zoom")) return;
+      const i = hitTest(e);
+      if (i >= 0) setZoom(zoom === i ? -1 : i);
     },
     true,
   );

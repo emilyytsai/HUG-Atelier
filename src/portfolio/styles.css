@@ -1503,9 +1503,8 @@ footer.closing {
 
 /* ------------------------------------------------ ASI timeline, 3D model */
 /* Wide screens with motion allowed (timeline.js adds .has-model). One screen tall. The
-   timeline floats as a model the visitor drives: drag turns it, right-drag moves it,
-   Ctrl + scroll zooms. Each semester is a solid slab (top, four sides, base); the line
-   runs across the tops and each event's card stands on a stalk at its date. */
+   timeline is one winding tube drawn on a canvas, a piece per semester; each event's
+   photo and text float over it on a stalk. The visitor drives it with the mouse. */
 #asi.has-model {
   height: 100svh !important;
   min-height: 560px;
@@ -1537,21 +1536,24 @@ footer.closing {
   z-index: 5;
 }
 #asi.has-model .tl-scroll {
-  justify-content: center;
-  overflow: visible;
-  perspective: 1600px;
-  perspective-origin: 50% 40%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 #asi.has-model .tl-scroll:focus-visible {
-  outline: 2px solid var(--color-steel);
+  outline: 2px solid rgb(244 244 242 / 0.2);
   outline-offset: -8px;
 }
 #asi.is-dragging .tl-scroll {
   cursor: grabbing;
+}
+#asi.has-model .tl-scroll.is-pointing {
+  cursor: pointer;
 }
 .stage__ctrl:not([hidden]) {
   position: absolute;
@@ -1606,155 +1608,99 @@ footer.closing {
   transform: translate(-50%, 0);
 }
 .tl.is-model {
-  --card: 120px;
-  --slab: 26px;
-  width: min(1320px, 86vw);
-  min-width: 0;
-  height: 420px;
-  transform-style: preserve-3d;
-}
-.tl.is-model .tl__terms {
-  transform-style: preserve-3d;
-  gap: 10px;
-}
-/* A slab: the term itself is the top face. */
-.tl.is-model .tl__term {
-  position: relative;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: #24272c;
-  box-shadow: inset 0 0 0 1px rgb(244 244 242 / 0.12);
-  transform-style: preserve-3d;
-  transition: background-color var(--m-out);
-}
-.tl.is-model .tl__term:hover,
-.tl.is-model .tl__term.is-open {
-  background: #2f333a;
-}
-.tl__face {
   position: absolute;
+  inset: 0;
+  width: auto;
+  min-width: 0;
+  height: auto;
+}
+.tl__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tl.is-model .tl__axis,
+.tl.is-model .tl__dot,
+.tl.is-model .tl__line {
+  display: none;
+}
+/* Semester names float by their piece of the line; they are the keyboard way in. */
+.tl.is-model .tl__terms {
+  position: absolute;
+  inset: 0;
+  display: block;
   pointer-events: none;
 }
-.tl__face--front {
-  left: 0;
-  top: 100%;
-  width: 100%;
-  height: var(--slab);
-  transform-origin: 50% 0;
-  transform: rotateX(-90deg);
-  background: linear-gradient(#1a1c20, #121417);
-}
-.tl__face--back {
-  left: 0;
-  bottom: 100%;
-  width: 100%;
-  height: var(--slab);
-  transform-origin: 50% 100%;
-  transform: rotateX(90deg);
-  background: #16181b;
-}
-.tl__face--left {
-  right: 100%;
-  top: 0;
-  width: var(--slab);
-  height: 100%;
-  transform-origin: 100% 50%;
-  transform: rotateY(-90deg);
-  background: linear-gradient(90deg, #111316, #1b1e22);
-}
-.tl__face--right {
-  left: 100%;
-  top: 0;
-  width: var(--slab);
-  height: 100%;
-  transform-origin: 0 50%;
-  transform: rotateY(90deg);
-  background: linear-gradient(90deg, #1d2024, #121417);
-}
-.tl__face--base {
-  inset: 0;
-  transform: translateZ(calc(var(--slab) * -1));
-  background: #0b0c0e;
-  box-shadow: 0 0 60px 20px rgb(0 0 0 / 0.5);
+.tl.is-model .tl__term {
+  position: static;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 .tl.is-model .tl__term-h {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  transform-origin: 0 0;
+  pointer-events: auto;
 }
 .tl.is-model .tl__zoom {
-  display: flex;
-  align-items: flex-start;
-  width: 100%;
-  height: 100%;
-  padding: 14px 16px;
-  font-size: 1rem;
-  color: var(--color-paper);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: rgb(244 244 242 / 0.55);
+  white-space: nowrap;
   cursor: pointer;
+  transition: color var(--m-out), text-shadow var(--m-out);
+}
+.tl.is-model .tl__term.is-hover .tl__zoom,
+.tl.is-model .tl__term.is-open .tl__zoom,
+.tl.is-model .tl__zoom:focus-visible {
+  color: var(--color-paper);
+  text-shadow: 0 0 14px rgb(214 226 240 / 0.8);
 }
 .tl.is-model .tl__zoom:focus-visible {
   outline: 2px solid var(--color-paper);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
-.tl.is-model .tl__axis {
-  top: 50%;
-  height: 4px;
-  margin-top: -2px;
-  background: var(--color-paper);
-  transform: translateZ(2px);
-  box-shadow: 0 0 12px rgb(244 244 242 / 0.35);
-}
+/* Events: no box, just the photo and the words floating. */
 .tl.is-model .tl__events {
+  position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
   pointer-events: none;
 }
 .tl.is-model .tl__event {
-  top: 50%;
-  transform-style: preserve-3d;
-  transition: opacity 400ms var(--m-ease);
-}
-.tl.is-model .tl__dot {
-  background: var(--color-paper);
-  box-shadow: none;
-  transform: translateZ(3px);
-}
-.tl.is-model .tl__line {
-  top: 0;
-  bottom: auto;
-  left: 0;
-  width: 1.5px;
-  height: calc(var(--slen) * var(--zk, 1));
-  background: rgb(244 244 242 / 0.6);
-  opacity: 1;
-  transform-origin: 50% 0;
-  transform: rotateZ(var(--sphi, 0deg)) rotateX(var(--sang));
+  position: static;
 }
 .tl.is-model .tl__card {
-  top: 0;
-  bottom: auto;
-  left: 0;
-  right: auto;
-  padding: 6px 6px 8px;
-  border-radius: 8px;
-  background: var(--color-paper);
-  color: var(--color-charcoal);
-  box-shadow: 0 14px 30px rgb(0 0 0 / 0.35);
+  position: absolute;
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 140px;
+  padding: 0;
+  background: none;
+  color: var(--color-paper);
+  text-align: center;
   transform-origin: 0 0;
-  transform: translate3d(calc(var(--dx, 0px) * var(--zk, 1)), calc(var(--depth) * var(--zk, 1)), calc(var(--rise) * var(--zk, 1))) rotateZ(calc(var(--spin, 0deg) * -1))
-    rotateX(calc(var(--tilt, 60deg) * -1)) scale(var(--cs, 1)) translateY(-100%);
+  will-change: transform;
 }
-.tl.is-model .tl__event.is-flip .tl__card {
-  transform: translate3d(calc(var(--dx, 0px) * var(--zk, 1)), calc(var(--depth) * var(--zk, 1)), calc(var(--rise) * var(--zk, 1))) rotateZ(calc(var(--spin, 0deg) * -1))
-    rotateX(calc(var(--tilt, 60deg) * -1)) scale(var(--cs, 1)) translate(-100%, -100%);
-}
-.tl.is-model .tl__meta {
-  color: #5a6068;
+.tl.is-model .tl__thumb {
+  border-radius: 10px;
+  background: rgb(244 244 242 / 0.1);
+  box-shadow: 0 16px 34px rgb(0 0 0 / 0.5);
 }
 .tl.is-model .tl__title {
+  margin-top: 8px;
   font-size: 0.875rem;
+  color: var(--color-paper);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.9);
 }
-/* Zoomed in on one semester: the others' events fade back. */
-.tl.is-model.is-zoomed .tl__event:not(.in-term) {
-  opacity: 0.08;
+.tl.is-model .tl__meta {
+  color: var(--color-steel);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.9);
 }
