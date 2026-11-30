@@ -1256,3 +1256,215 @@
     transition-delay: 0ms !important;
   }
 }
+
+/* ------------------------------------------------------------- 3D view */
+/* fly.js: "View in 3D" in the nav turns the sections into panels standing in depth,
+   and the scroll flies the camera through them. Wide screens with motion only. */
+.nav__view {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  transition:
+    opacity var(--m-out),
+    transform var(--m-press);
+}
+.nav__view:hover,
+html.is-3d .nav__view {
+  opacity: 1;
+}
+.nav__view:active {
+  transform: translateY(1px) scale(0.985);
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  html.js .nav__view {
+    display: inline-flex;
+  }
+}
+/* A small wireframe cube that turns while the 3D view is on. */
+.nav__cube {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg) skew(-8deg, -8deg);
+  transition: transform 600ms var(--m-ease-enter);
+}
+.nav__cube::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  opacity: 0.6;
+}
+.nav__view:hover .nav__cube {
+  transform: rotate(135deg) skew(-8deg, -8deg);
+}
+html.is-3d .nav__cube {
+  transform: rotate(225deg) skew(-8deg, -8deg);
+}
+
+html.is-3d {
+  scroll-snap-type: y proximity;
+  background: var(--color-charcoal);
+}
+html.is-3d .nav {
+  --nav-ink: var(--color-paper);
+  --nav-bg: var(--color-charcoal);
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.fly {
+  --fly-rest: 0.8;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  perspective: 1100px;
+  perspective-origin: 50% 46%;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 42%, rgb(62 76 89 / 0.55), transparent 70%),
+    var(--color-charcoal);
+}
+.fly__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, rgb(201 206 212 / 0.12), transparent 38%);
+  pointer-events: none;
+}
+/* The floor: a slate grid running away under the panels, moving with the camera. */
+.fly__floor {
+  position: absolute;
+  left: -60%;
+  right: -60%;
+  top: 58%;
+  height: 160vh;
+  transform-origin: 50% 0;
+  transform: rotateX(78deg);
+  background-image:
+    linear-gradient(rgb(201 206 212 / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(201 206 212 / 0.16) 1px, transparent 1px);
+  background-size: 120px 120px;
+  background-position: 0 calc(var(--cam, 0) * 480px);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 50%, transparent);
+  pointer-events: none;
+}
+.fly__world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.fly__panel {
+  position: absolute !important;
+  inset: 0;
+  width: 100vw;
+  height: 100vh !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 1px rgb(244 244 242 / 0.1),
+    0 60px 160px rgb(0 0 0 / 0.55);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.fly__panel:not(.is-current) {
+  pointer-events: none;
+}
+/* The flat page's scroll effects rest inside the panels. */
+html.is-3d .hero__h1,
+html.is-3d .hero__foot {
+  scale: none !important;
+  opacity: 1 !important;
+  translate: none !important;
+}
+html.is-3d .mo-wh .mo-w {
+  color: var(--ink);
+}
+html.is-3d .mo-wh strong .mo-w {
+  color: var(--accent);
+}
+.fly__track {
+  position: relative;
+  z-index: 0;
+}
+.fly__stop {
+  height: 110vh;
+  scroll-snap-align: start;
+}
+.fly__stop:last-child {
+  height: 100vh;
+}
+/* Chapters down the right edge; the current one is marked. */
+.fly__rail {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  z-index: 200;
+  display: grid;
+  gap: 4px;
+  transform: translateY(-50%);
+}
+.fly__chapter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 44px;
+  font: inherit;
+  font-size: var(--t-small);
+  color: var(--color-paper);
+  cursor: pointer;
+}
+.fly__chapter span {
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity var(--m-out),
+    transform 200ms var(--m-ease);
+}
+.fly__chapter i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--color-steel);
+  transition:
+    background-color 200ms,
+    transform 200ms var(--m-ease);
+}
+.fly__rail:hover .fly__chapter span,
+.fly__chapter:focus-visible span,
+.fly__chapter[aria-current="true"] span {
+  opacity: 1;
+  transform: none;
+}
+.fly__chapter[aria-current="true"] i {
+  background: var(--color-paper);
+  transform: scale(1.25);
+}
+.fly__chapter:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 2px;
+}
+.fly__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  z-index: 200;
+  transform: translateX(-50%);
+  font-size: var(--t-small);
+  color: var(--color-steel);
+  transition: opacity 400ms;
+}
+.fly__hint.is-gone {
+  opacity: 0;
+}

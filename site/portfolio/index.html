@@ -26,6 +26,7 @@
   <!-- Standalone page: every path starts at /portfolio/, nothing is shared with the lookbook. -->
   <script src="/portfolio/assets/js/boot.js"></script>
   <script src="/portfolio/assets/js/portfolio.js" defer></script>
+  <script src="/portfolio/assets/js/fly.js" defer></script>
   <script type="module" src="/portfolio/assets/moments/moments.js"></script>
 </head>
 <body>
@@ -56,6 +57,7 @@
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
+        <button type="button" class="nav__view" id="view-toggle"><span class="nav__cube" aria-hidden="true"></span><span class="nav__view-label">View in 3D</span></button>
         <a class="btn btn--solid nav__cta" href="mailto:robyhobusiness@gmail.com">Email Roby</a>
       </nav>
       <button type="button" class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">
@@ -77,25 +79,25 @@
         <h1 class="hero__h1" id="hero-h"><span class="ln"><span><span translate="no">Roby Ho</span>,</span></span> <span class="ln"><span>Marketing Specialist</span></span></h1>
         <div class="hero__foot">
           <div class="hero__lead-col">
-            <p class="hero__lead">I’m a Business Administration major at California State University, Fullerton, concentrating in Marketing and General Management, and I run community communications and events for ASI Esports. This past summer I launched Hoang Gia Pearl’s resort showroom in Nha Trang, Vietnam.</p>
+            <p class="hero__lead">I study Marketing and General Management at Cal State Fullerton, and this past summer I launched Hoang Gia Pearl’s resort showroom in Nha Trang.</p>
             <div class="hero__actions">
               <a class="btn btn--solid btn--xl" href="mailto:robyhobusiness@gmail.com">Email Roby</a>
               <a class="btn btn--text" href="#projects">See the projects</a>
             </div>
           </div>
           <dl class="facts">
-            <div><dt>Degree</dt><dd>BBA, Marketing and General Management</dd></div>
+            <div><dt>Degree</dt><dd>BBA, Marketing and Management</dd></div>
             <div><dt>Graduating</dt><dd>Fall 2027</dd></div>
-            <div><dt>Showroom launch</dt><dd>$18,000 in sales in the first two weeks</dd></div>
-            <div><dt>Open to</dt><dd>Marketing, brand management and community roles</dd></div>
+            <div><dt>Showroom launch</dt><dd>$18,000 in sales in two weeks</dd></div>
+            <div><dt>Open to</dt><dd>Marketing, brand and community roles</dd></div>
           </dl>
         </div>
       </div>
         <div class="reel__bar" role="group" aria-label="Project photos">
           <button type="button" class="reel__dot" aria-label="Show photo 1 of 4: The Vega Resort showroom launch" aria-current="true"></button>
-          <button type="button" class="reel__dot" aria-label="Show photo 2 of 4: One omnichannel CRM for 33,000+ records"></button>
+          <button type="button" class="reel__dot" aria-label="Show photo 2 of 4: One CRM for 33,000+ records"></button>
           <button type="button" class="reel__dot" aria-label="Show photo 3 of 4: Blizzard Entertainment speaker panel"></button>
-          <button type="button" class="reel__dot" aria-label="Show photo 4 of 4: Growing Oddinary Farm’s Steam wishlists"></button>
+          <button type="button" class="reel__dot" aria-label="Show photo 4 of 4: Oddinary Farm’s Steam wishlists"></button>
           <button type="button" class="reel__pause" id="reel-pause" aria-pressed="false"><span class="sr-only">Pause the photos</span><span class="reel__pause-icon" aria-hidden="true"></span></button>
           <span class="reel__now" id="reel-now">The Vega Resort showroom launch</span>
         </div>
@@ -106,7 +108,7 @@
     <section class="section tone-light" id="about" data-moment="word-highlight" aria-labelledby="about-h">
       <div class="wrap">
         <h2 class="h2" id="about-h">About Roby</h2>
-        <p class="mo-wh__text statement">I grew up in my parents’ pearl showroom in Sài Gòn, Vietnam, and I’ve worked across our family business as Hoang Gia Pearl has grown into the biggest pearl brand in Vietnam. Now I’m bringing that experience to brand marketing and the <strong>player communities</strong> I help run at Cal State Fullerton.</p>
+        <p class="mo-wh__text statement">I grew up in my parents’ pearl showroom in Sài Gòn, Vietnam, and I’ve worked across Hoang Gia Pearl as it’s grown into the biggest pearl brand in Vietnam. Now I’m bringing that to the <strong>player communities</strong> I help run at Cal State Fullerton.</p>
         <dl class="edu">
           <div>
             <dt>Degree</dt>
@@ -118,7 +120,7 @@
           </div>
           <div>
             <dt>Awards and certificates</dt>
-            <dd><span class="edu__main">CSUF Sales Games Competition, 1st Place (Fall 2025)</span> DECA Orange County Regional Top 3 Medalist in Marketing Communications (2022, 2023) · Adobe Certified Professional in Digital Video using Premiere Pro (2023) · English and Vietnamese, fluent</dd>
+            <dd><span class="edu__main">CSUF Sales Games, 1st Place (Fall 2025)</span> DECA Orange County Regional Top 3 Medalist in Marketing Communications (2022, 2023) · Adobe Certified Professional in Premiere Pro (2023) · English and Vietnamese, fluent</dd>
           </div>
         </dl>
       </div>
@@ -128,8 +130,8 @@
     <section class="section tone-surface" id="projects" aria-labelledby="projects-h">
       <div class="wrap">
         <div class="head">
-          <h2 class="h2" id="projects-h">Projects</h2>
-          <p class="head__lead">Four projects from Hoang Gia Pearl, ASI Esports and Spring Roll Studio. Each one opens up to the situation, what I did and the results.</p>
+          <h2 class="h2" id="projects-h">Marketing projects</h2>
+          <p class="head__lead">Four projects from Hoang Gia Pearl, ASI Esports and Spring Roll Studio.</p>
         </div>
         <ul class="cards">
           <li class="card">
@@ -137,7 +139,7 @@
               <span class="card__media"><img class="card__img" src="/portfolio/assets/images/project-showroom.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy"></span>
               <span class="card__kind">Market launch</span>
               <span class="card__title">The Vega Resort showroom launch</span>
-              <span class="card__body">$18,000 in sales within the first two weeks, double the location’s prior-year sales.</span>
+              <span class="card__body">$18,000 in two weeks, double the location’s prior-year sales.</span>
               <span class="card__cta">Read the case <i aria-hidden="true">→</i></span>
             </button>
             <template>
@@ -156,14 +158,14 @@
             <button type="button" class="card__btn" aria-haspopup="dialog">
               <span class="card__media"><img class="card__img" src="/portfolio/assets/images/project-crm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy"></span>
               <span class="card__kind">Customer data</span>
-              <span class="card__title">One omnichannel CRM for 33,000+ records</span>
-              <span class="card__body">Five sales channels and their customer records, consolidated into one prototype.</span>
+              <span class="card__title">One CRM for 33,000+ records</span>
+              <span class="card__body">Five sales channels consolidated into one prototype.</span>
               <span class="card__cta">Read the case <i aria-hidden="true">→</i></span>
             </button>
             <template>
               <img class="case__img" src="/portfolio/assets/images/project-crm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
               <p class="case__meta">Ngoc Trai Hoang Gia, Hoang Gia Pearl · Summer 2026</p>
-              <h3 class="case__title">One omnichannel CRM for 33,000+ records</h3>
+              <h3 class="case__title">One CRM for 33,000+ records</h3>
               <dl class="case__body">
                 <dt>Situation</dt><dd>Our customer records were split across five separate sales channels, so a client’s full history with us was never in one place.</dd>
                 <dt>What I did</dt><dd>I designed and prototyped a customer data platform that consolidates every channel’s records into one omnichannel CRM, keeping our customer data streamlined and simple for the team to use.</dd>
@@ -196,14 +198,14 @@
             <button type="button" class="card__btn" aria-haspopup="dialog">
               <span class="card__media"><img class="card__img" src="/portfolio/assets/images/project-oddinary-farm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy"></span>
               <span class="card__kind">Community growth</span>
-              <span class="card__title">Growing Oddinary Farm’s Steam wishlists</span>
+              <span class="card__title">Oddinary Farm’s Steam wishlists</span>
               <span class="card__body">Our views and Steam wishlists grew by 66.6% over three months.</span>
               <span class="card__cta">Read the case <i aria-hidden="true">→</i></span>
             </button>
             <template>
               <img class="case__img" src="/portfolio/assets/images/project-oddinary-farm.jpg" alt="" width="1600" height="1000" decoding="async" loading="lazy">
               <p class="case__meta">Spring Roll Studio, Video Game Development Club, CSUF · May 2025 - Present</p>
-              <h3 class="case__title">Growing Oddinary Farm’s Steam wishlists</h3>
+              <h3 class="case__title">Oddinary Farm’s Steam wishlists</h3>
               <dl class="case__body">
                 <dt>Situation</dt><dd>Oddinary Farm is an indie game from Spring Roll Studio, our student team in the Video Game Development Club, and it needed an audience before launch as well as a way to compensate the staff once it releases.</dd>
                 <dt>What I did</dt><dd>As Marketing Officer and Community Manager I manage our social media strategy, content and public development updates. I built a target player profile from audience research to guide both game design and marketing decisions, and I developed the revenue-share system that compensates our staff at launch.</dd>
@@ -220,7 +222,7 @@
     <section class="section tone-dark" id="experience" aria-labelledby="experience-h">
       <div class="wrap">
         <div class="head">
-          <h2 class="h2" id="experience-h">Experience</h2>
+          <h2 class="h2" id="experience-h">Marketing experience</h2>
           <p class="head__lead">My three most relevant roles, newest first.</p>
         </div>
         <ol class="roles">
