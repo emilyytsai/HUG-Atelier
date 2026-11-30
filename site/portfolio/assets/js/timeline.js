@@ -260,6 +260,7 @@
         color: tint(ev.querySelector(".tl__title").textContent),
         jy: Math.sin(i * 2.39 + 0.7),
         jz: Math.cos(i * 1.93 + 0.2),
+        base: { ...home }, // the spot before overlaps are worked out
         home,
         goal: { ...home },
         now: { ...home },
@@ -495,6 +496,7 @@
       canvas.height = Math.round(H * dpr);
     }
     L = W * 0.86;
+    if (settledW !== W) settle(W, H);
 
     const goal = seen ? tgt : { ...tgt, pitch: 80, py: 200, op: 0 };
     for (const key in goal) cur[key] += (goal[key] - cur[key]) * (key === "op" ? 0.06 : 0.12);
@@ -563,6 +565,72 @@
   }
 
   // Keeps every showing poster on screen and below the heading, eased; the stalk follows.
+  // Overlaps are worked out once, for the opening view, and kept as part of each poster's
+  // place in the model. After that the posters move with the camera and never push each other.
+  let settledW = 0;
+  function settle(W, H) {
+    if (cards.some((c) => !c.card.offsetWidth)) return; // not laid out yet; try next frame
+    settledW = W;
+    const keep = { ...cur };
+    const keepV = V;
+    const keepBob = bob;
+    Object.assign(cur, HOME);
+    bob = 0;
+    V = { W, H, cy: Math.cos(rad(HOME.yaw)), sy: Math.sin(rad(HOME.yaw)), cp: Math.cos(rad(HOME.pitch)), sp: Math.sin(rad(HOME.pitch)) };
+    const zk = HOME.zk;
+    const list = cards.map((c) => {
+      c.home = { ...c.base };
+      if (!c.size) c.size = { w: c.card.offsetWidth, h: c.card.offsetHeight };
+      const b = starAt(c);
+      const p = project({ x: b.x + c.home.dx * zk, y: b.y + c.home.depth * zk, z: b.z + c.home.rise * zk });
+      const k = HOME.cs * (p.k / HOME.zoom) * Math.sqrt(HOME.zoom / HOME.mz);
+      return { c, x: p.x, y: p.y, w: c.size.w * k, h: c.size.h * k, k: p.k, ox: 0, oy: 0 };
+    });
+    for (let pass = 0; pass < 120; pass++) {
+      let moved = false;
+      for (let a = 0; a < list.length; a++) {
+        for (let b = a + 1; b < list.length; b++) {
+          const A = list[a];
+          const B = list[b];
+          const dx = B.x + B.ox - (A.x + A.ox);
+          const dy = B.y + B.oy - B.h / 2 - (A.y + A.oy - A.h / 2);
+          const ox = (A.w + B.w) / 2 + 12 - Math.abs(dx);
+          const oy = (A.h + B.h) / 2 + 12 - Math.abs(dy);
+          if (ox <= 0 || oy <= 0) continue;
+          moved = true;
+          if (ox < oy * 1.4) {
+            const side = dx > 0 || (dx === 0 && B.c.s > A.c.s) ? 1 : -1;
+            A.ox -= (ox / 2) * side;
+            B.ox += (ox / 2) * side;
+          } else {
+            const side = dy > 0 ? 1 : -1;
+            A.oy -= (oy / 2) * side;
+            B.oy += (oy / 2) * side;
+          }
+        }
+      }
+      // Inside the screen too, so the edge never pushes one back onto another.
+      for (const o of list) {
+        const x = o.x + o.ox;
+        const y = o.y + o.oy;
+        if (x - o.w / 2 < 16) o.ox += 16 - (x - o.w / 2);
+        if (x + o.w / 2 > W - 16) o.ox -= x + o.w / 2 - (W - 16);
+        if (y - o.h < 200) o.oy += 200 - (y - o.h);
+        if (y > H - 16) o.oy -= y - (H - 16);
+      }
+      if (!moved) break;
+    }
+    // Screen shifts back into the model: sideways is x, up and down is the poster's rise.
+    list.forEach((o) => {
+      o.c.home.dx += o.ox / (o.k * zk * V.cy);
+      o.c.home.rise -= o.oy / (o.k * zk * V.cp);
+      if (zoom < 0) o.c.goal = { ...o.c.home };
+    });
+    Object.assign(cur, keep);
+    V = keepV;
+    bob = keepBob;
+  }
+
   function separate() {
     const live = cards.filter((c) => c.vis > 0.05);
     const W = stage.clientWidth;
@@ -591,31 +659,6 @@
             const push = ((need - Math.abs(dx)) / 2) * 0.5;
             A.want.x -= push * side;
             B.want.x += push * side;
-          }
-        }
-      }
-    } else {
-      // Any two showing posters that overlap ease apart, the short way, by half the overlap each.
-      const shown = live.filter((c) => c.w && c.vis > 0.3);
-      for (let pass = 0; pass < 3; pass++) {
-        for (let a = 0; a < shown.length; a++) {
-          for (let b = a + 1; b < shown.length; b++) {
-            const A = shown[a];
-            const B = shown[b];
-            const dx = B.at.x + B.want.x - (A.at.x + A.want.x);
-            const dy = B.at.y + B.want.y - B.h / 2 - (A.at.y + A.want.y - A.h / 2);
-            const ox = (A.w + B.w) / 2 + 12 - Math.abs(dx);
-            const oy = (A.h + B.h) / 2 + 12 - Math.abs(dy);
-            if (ox <= 0 || oy <= 0) continue;
-            if (ox < oy * 1.4) {
-              const side = dx > 0 || (dx === 0 && B.s > A.s) ? 1 : -1;
-              A.want.x -= ox * 0.25 * side;
-              B.want.x += ox * 0.25 * side;
-            } else {
-              const side = dy > 0 ? 1 : -1;
-              A.want.y -= oy * 0.25 * side;
-              B.want.y += oy * 0.25 * side;
-            }
           }
         }
       }
