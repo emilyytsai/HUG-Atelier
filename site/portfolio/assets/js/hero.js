@@ -1,5 +1,5 @@
 /*
- * Word highlight on the home descriptor, the ASI heading and the closing thank-you. Each word starts dim and
+ * Word highlight on the home descriptor, the ASI and Academics headings and the closing thank-you. Each word starts dim and
  * lights up as the page scrolls (the same scrub as the About statement). On landing, the
  * home descriptor's light first sweeps across every word, then settles back to where the
  * scroll has it. Under reduced motion every word is lit.
@@ -104,6 +104,8 @@
   if (lead) scrub(lead, true);
   const asi = document.getElementById("asi-h");
   if (asi) scrub(asi, false);
+  const acad = document.getElementById("academics-h");
+  if (acad) scrub(acad, false);
   const thanks = document.getElementById("contact-h");
   if (thanks) scrub(thanks, false);
 })();
