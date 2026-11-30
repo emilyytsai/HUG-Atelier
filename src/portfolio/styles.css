@@ -1346,19 +1346,17 @@ html.is-3d {
 html.is-3d .nav {
   --nav-ink: var(--color-paper);
   --nav-bg: var(--color-charcoal);
-  background-color: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
+  background-color: color-mix(in srgb, var(--color-charcoal) 92%, transparent);
+  box-shadow: 0 1px 0 rgb(244 244 242 / 0.08);
 }
 .fly {
   position: fixed;
   inset: 0;
   z-index: 10;
   overflow: hidden;
-  /* The camera stands inside the ring: the near ends loom, so page tops curve up. */
-  perspective: 2000px;
-  perspective-origin: 50% 52%;
+  /* The camera stands inside the drum, over the floor, looking at the wall ahead. */
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
 }
 .fly__ground {
   position: absolute;
@@ -1375,21 +1373,16 @@ html.is-3d .nav {
   opacity: var(--morph, 1);
   pointer-events: none;
 }
-/* The floor: a slate grid under the ring, sliding sideways as the ring turns. */
+/* A faint slate grid on the ground behind the sheet, drifting up as the sheet turns. */
 .fly__floor {
   position: absolute;
-  left: -60%;
-  right: -60%;
-  top: 60%;
-  height: 160vh;
-  transform-origin: 50% 0;
-  transform: rotateX(80deg);
+  inset: 0;
   background-image:
-    linear-gradient(rgb(201 206 212 / 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(201 206 212 / 0.16) 1px, transparent 1px);
-  background-size: 120px 120px;
-  background-position: calc(var(--cam, 0) * -420px) 0;
-  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 50%, transparent);
+    linear-gradient(rgb(201 206 212 / 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(201 206 212 / 0.1) 1px, transparent 1px);
+  background-size: 80px 80px;
+  background-position: 0 calc(var(--cam, 0) * -160px);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 30%, #000 85%);
   opacity: var(--morph, 1);
   pointer-events: none;
 }
@@ -1405,10 +1398,8 @@ html.is-3d .nav {
   height: 100vh !important;
   min-height: 0 !important;
   overflow: hidden;
-  border-radius: 28px;
-  box-shadow:
-    0 0 0 1px rgb(244 244 242 / 0.1),
-    0 60px 160px rgb(0 0 0 / 0.55);
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgb(244 244 242 / 0.08);
   transform-origin: 50% 50%;
   will-change: transform, opacity;
   backface-visibility: hidden;

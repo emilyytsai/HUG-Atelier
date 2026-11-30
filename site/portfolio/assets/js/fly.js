@@ -1,10 +1,10 @@
 /*
- * 3D view, the default on wide screens with motion allowed. The sections stand edge to
- * edge around the inside of a ring; the scroll turns the ring, so the next page swings
- * in from the right. Seen from inside, the near ends of the ring loom larger, so the
- * tops of the pages curve up toward the sides.
- * One button, fixed bottom left, switches between the ring and the flat page; the page
- * on show shrinks into the ring or grows back out to fill the screen. The choice is kept.
+ * 3D view (after the Expo Mode of Shopify Editions), the default on wide screens with
+ * motion allowed. The sections join top to bottom into one sheet that runs round the
+ * inside of a drum lying on its side: it lies on the floor near the viewer and curves up
+ * into a wall ahead. The scroll turns the drum, so the sheet slides away and up the curve.
+ * One button, fixed bottom left, switches views; the flat page bends into the sheet or
+ * straightens back out. The choice is kept.
  * Narrow screens and reduced motion get the flat page and no switch.
  * DOM only (the site's policy allows no innerHTML); every node goes back where it was.
  */
@@ -18,8 +18,10 @@
 
   const allowed = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
   const KEY = "roby-portfolio-view";
-  const REST = 0.74; // a page's size in the ring, against the full screen
-  const ANGLE = 24; // degrees of ring per page
+  const REST = 0.68; // a page's size on the sheet, against the full screen
+  const RADIUS = 1150; // px, the drum the sheet runs round
+  const TILT = 30; // degrees the page on show leans back
+  const LIFT = 60; // px the page on show sits below the middle of the screen
   const MORPH_MS = 750;
   const names = ["Roby Ho", "About", "Projects", "Experience", "Contact"];
 
@@ -179,21 +181,31 @@
       if (Math.abs(target - cam) < 0.0005) cam = target;
     }
 
-    // Ring geometry: pages REST wide, touching edge to edge, ANGLE degrees apart.
-    const vw = window.innerWidth;
-    const scale = 1 + (REST - 1) * morph;
-    const width = vw * scale;
-    const radius = width / (2 * Math.sin((ANGLE * Math.PI) / 360));
+    // The sheet: the pages joined top to bottom around the inside of a drum lying on
+    // its side. The page on show leans back TILT degrees; the pages already read run on
+    // up the curve into a wall ahead, the next one lies nearer, on the floor.
+    // morph 0 to 1 bends the flat stack into the drum: the radius runs in from far away.
+    const vh = window.innerHeight;
+    const m = morph;
+    const scale = 1 + (REST - 1) * m;
+    const height = vh * scale;
+    const flat = m < 0.02;
+    const R = RADIUS / Math.max(m, 0.02);
+    const phi0 = 90 - TILT * m;
+    const A = (2 * Math.atan(height / (2 * R)) * 180) / Math.PI; // pages meet edge to edge
+    const rad = (deg) => (deg * Math.PI) / 180;
+    const ay = -R * Math.cos(rad(phi0)) + LIFT * m;
+    const az = R * Math.sin(rad(phi0));
     panels.forEach((p, i) => {
-      const d = i - cam;
-      const far = clamp(1 - (Math.abs(d) - 1.5) / 0.6, 0, 1);
-      const opacity = Math.abs(d) < 0.5 ? 1 : far * morph;
-      p.style.transform =
-        `translateZ(${radius.toFixed(1)}px) rotateY(${(-d * ANGLE).toFixed(3)}deg) ` +
-        `translateZ(${(-radius).toFixed(1)}px) scale(${scale.toFixed(4)})`;
+      const d = i - cam; // < 0: read, up the curve; > 0: still to come, nearer
+      const fade = d < 0 ? clamp(1 - (-d - 1.8) / 0.5, 0, 1) : clamp(1 - (d - 1) / 0.5, 0, 1);
+      const opacity = 1 - m * (1 - fade);
+      p.style.transform = flat
+        ? `translate3d(0, ${(d * vh).toFixed(1)}px, 0)`
+        : `translate3d(0, ${ay.toFixed(1)}px, ${az.toFixed(1)}px) rotateX(${(-(phi0 - d * A)).toFixed(3)}deg) ` +
+          `translateY(${R.toFixed(1)}px) rotateX(90deg) scale(${scale.toFixed(4)})`;
       p.style.opacity = opacity.toFixed(3);
       p.style.visibility = opacity < 0.01 ? "hidden" : "visible";
-      p.style.borderRadius = (28 * morph).toFixed(1) + "px";
     });
     fly.style.setProperty("--cam", cam.toFixed(4));
     fly.style.setProperty("--morph", morph.toFixed(4));
