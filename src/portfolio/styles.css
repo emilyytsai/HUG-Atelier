@@ -1841,3 +1841,12 @@ html.reel-open footer.closing {
   outline: 2px solid var(--color-paper);
   outline-offset: 3px;
 }
+
+/* The 3D line has no semester labels: a semester glows under the pointer and a click opens
+   it. The buttons stay for the keyboard and show only when one has focus. */
+.tl.is-model .tl__term-h {
+  opacity: 0 !important;
+}
+.tl.is-model .tl__term-h:focus-within {
+  opacity: 1 !important;
+}

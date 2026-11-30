@@ -177,8 +177,8 @@
   const g = canvas.getContext("2d");
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
-  const R = 7; // tube radius
-  const CUT = 0.006; // gap between semesters, along the line
+  const R = 0; // the dots sit on the line itself
+  const CUT = 0.012; // gap between semesters, along the line
   const FZ = n * 0.82; // zoom that fills the screen with one semester
   const HOME = { yaw: -3, pitch: 66, zoom: 0.92, mz: 1, px: 0, py: 210, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.66, op: 1 };
   const tgt = { ...HOME };
@@ -305,57 +305,29 @@
     stage.classList.toggle("is-pointing", i >= 0);
   }
 
-  // The tube, a semester at a time, back to front. Each piece is drawn as smooth
-  // strokes laid on top of each other: a dark body, a lighter band and a thin highlight
-  // along its top, so it reads round. A lit semester glows and turns pale.
+  // The line: one thin stroke per semester, with a gap between semesters. A semester
+  // under the pointer (or zoomed into) glows and turns white.
   function drawTube() {
     hits = [];
-    const segs = [];
+    g.lineCap = "round";
+    g.lineJoin = "round";
     for (let i = 0; i < n; i++) {
       const a = i / n + CUT;
       const b = (i + 1) / n - CUT;
       const N = 48;
       const pts = [];
       for (let j = 0; j <= N; j++) pts.push(project(curve(a + ((b - a) * j) / N)));
-      pts.forEach((p) => hits.push({ x: p.x, y: p.y, w: R * p.k, i }));
-      segs.push({ i, pts, d: pts.reduce((t, p) => t + p.d, 0) / pts.length });
+      pts.forEach((p) => hits.push({ x: p.x, y: p.y, w: 6, i }));
+      const lit = i === hover || i === zoom;
+      g.strokeStyle = lit ? "#ffffff" : "rgba(244, 244, 242, 0.55)";
+      g.lineWidth = (lit ? 2.6 : 1.8) * Math.min(2.5, Math.sqrt(cur.zoom));
+      g.shadowColor = "rgba(214, 226, 240, 0.95)";
+      g.shadowBlur = lit ? 18 : 0;
+      g.beginPath();
+      pts.forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+      g.stroke();
     }
-    segs.sort((u, v) => u.d - v.d);
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    for (const seg of segs) {
-      const lit = seg.i === hover || seg.i === zoom;
-      // Four stretches per semester, each with its own width, so the near end is thicker.
-      const parts = [];
-      for (let c = 0; c < 4; c++) parts.push(seg.pts.slice(c * 12, c * 12 + 13));
-      const width = (part) => R * 2 * part.reduce((t, p) => t + p.k, 0) / part.length;
-      const stroke = (color, f, lift, blur) => {
-        g.strokeStyle = color;
-        g.shadowBlur = blur;
-        for (const part of parts) {
-          const w = width(part);
-          g.lineWidth = Math.max(1, w * f);
-          g.beginPath();
-          part.forEach((p, k) => (k ? g.lineTo(p.x, p.y + w * lift) : g.moveTo(p.x, p.y + w * lift)));
-          g.stroke();
-        }
-      };
-      if (lit) {
-        // One unbroken stroke for the glow, so it has no seams.
-        g.shadowColor = "rgba(214, 226, 240, 0.9)";
-        g.shadowBlur = 30;
-        g.strokeStyle = "rgba(214, 226, 240, 0.22)";
-        g.lineWidth = width(seg.pts) * 2.2;
-        g.beginPath();
-        seg.pts.forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
-        g.stroke();
-        g.shadowBlur = 0;
-      }
-      const layers = lit
-        ? [["#8a939e", 1, 0], ["#c9cfd6", 0.66, -0.04], ["#f7f9fb", 0.24, -0.2]]
-        : [["#23272c", 1, 0], ["#444b54", 0.66, -0.04], ["#8f969f", 0.2, -0.2]];
-      for (const [color, f, lift] of layers) stroke(color, f, lift, 0);
-    }
+    g.shadowBlur = 0;
   }
 
   function frame(t) {
@@ -421,7 +393,7 @@
       c.card.style.zIndex = String(Math.round(2000 + c.at.d));
       c.card.style.opacity = (cur.op * fade(c)).toFixed(3);
     }
-    // Semester names float in front of their piece of the line.
+    // Semester buttons stay out of sight (they only show for the keyboard), kept by their piece of the line.
     terms.forEach((term, i) => {
       const m = curve((i + 0.5) / n);
       const p = project({ x: m.x, y: m.y + L * 0.06, z: m.z - 6 });
