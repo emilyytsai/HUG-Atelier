@@ -28,8 +28,10 @@
 
   let urls = [];
   let pool = [];
-  let s = 0; // position along the strip of photos, in photos
-  let push = 0; // eased extra movement from the keys
+  let s = 0; // drawn position along the strip of photos, in photos
+  let goal = 0; // where it is heading; s eases toward it every frame
+  let fling = 0; // speed left over from a drag, in photos per second
+  let geo = null; // sizes, worked out once per screen size
   let raf = 0;
   let last = 0;
   let opener = null;
@@ -48,53 +50,74 @@
         world.append(el);
         strips.push(el);
       }
-      pool.push({ strips, url: "" });
+      pool.push({ strips, url: "", shown: undefined });
     }
   }
 
-  function frame(t) {
-    raf = requestAnimationFrame(frame);
-    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
-    last = t;
-    if (!drag && !still.matches) s += SPEED * dt;
-    const k = push * 0.12;
-    s += k;
-    push -= k;
-
+  // Sizes and strip layout: only when the screen size changes, not every frame.
+  function layout() {
     const vw = window.innerWidth;
     const w = vw < 700 ? vw * 0.72 : Math.min(600, vw * 0.4);
     const h = (w * 2) / 3;
     const R = (w * 1.08) / rad(STEP);
     const P = R * 0.9;
-    stage.style.perspective = P.toFixed(0) + "px";
     const sw = w / STRIPS;
-    const span = (w / R) * (180 / Math.PI); // degrees one photo covers
-    const n = urls.length;
-    const base = Math.floor(s);
-    pool.forEach((card, c) => {
-      const i = base - 6 + c;
-      const centre = (i - s) * STEP;
-      const show = Math.abs(centre) < 78;
-      const url = urls[((i % n) + n) % n];
-      if (show && card.url !== url) {
-        card.url = url;
-        card.strips.forEach((el) => (el.style.backgroundImage = `url("${url}")`));
-      }
-      card.strips.forEach((el, j) => {
-        if (!show) {
-          el.style.visibility = "hidden";
-          return;
-        }
-        const a = rad(centre + ((j + 0.5) / STRIPS - 0.5) * span);
-        el.style.visibility = "visible";
+    stage.style.perspective = P.toFixed(0) + "px";
+    pool.forEach((card) =>
+      card.strips.forEach((el, k) => {
         el.style.width = (sw + 1).toFixed(1) + "px";
         el.style.height = h.toFixed(1) + "px";
         el.style.marginLeft = (-(sw + 1) / 2).toFixed(1) + "px";
         el.style.marginTop = (-h / 2).toFixed(1) + "px";
         el.style.backgroundSize = `${w.toFixed(1)}px ${h.toFixed(1)}px`;
-        el.style.backgroundPosition = `${(-j * sw).toFixed(1)}px 0`;
-        el.style.transform = `translate3d(${(R * Math.sin(a)).toFixed(1)}px, 0, ${(P - R * Math.cos(a)).toFixed(1)}px) rotateY(${(-a * 180 / Math.PI).toFixed(2)}deg)`;
+        el.style.backgroundPosition = `${(-k * sw).toFixed(1)}px 0`;
+      }),
+    );
+    geo = { vw, w, R, P, span: (w / R) * (180 / Math.PI) };
+  }
+
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    const dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
+    last = t;
+    if (!geo || geo.vw !== window.innerWidth) layout();
+    // The drift, plus whatever a drag left behind, slowing down; s glides after goal.
+    if (!drag) {
+      goal += (still.matches ? 0 : SPEED) * dt + fling * dt;
+      fling *= Math.pow(0.04, dt); // a flick dies away in about a second
+    }
+    s += (goal - s) * (1 - Math.pow(0.0004, dt)); // frame-rate independent easing
+
+    const { R, P, span } = geo;
+    const n = urls.length;
+    const base = Math.floor(s);
+    const seen = new Set();
+    for (let i = base - 6; i <= base + 6; i++) {
+      // Each photo keeps the same card the whole time it is on screen, so nothing swaps mid-view.
+      const card = pool[((i % pool.length) + pool.length) % pool.length];
+      seen.add(card);
+      const centre = (i - s) * STEP;
+      const show = Math.abs(centre) < 80;
+      if (card.shown !== show) {
+        card.shown = show;
+        card.strips.forEach((el) => (el.style.visibility = show ? "visible" : "hidden"));
+      }
+      if (!show) continue;
+      const url = urls[((i % n) + n) % n];
+      if (card.url !== url) {
+        card.url = url;
+        card.strips.forEach((el) => (el.style.backgroundImage = `url("${url}")`));
+      }
+      card.strips.forEach((el, k) => {
+        const a = rad(centre + ((k + 0.5) / STRIPS - 0.5) * span);
+        el.style.transform = `translate3d(${(R * Math.sin(a)).toFixed(2)}px, 0, ${(P - R * Math.cos(a)).toFixed(2)}px) rotateY(${((-a * 180) / Math.PI).toFixed(3)}deg)`;
       });
+    }
+    pool.forEach((card) => {
+      if (!seen.has(card) && card.shown) {
+        card.shown = false;
+        card.strips.forEach((el) => (el.style.visibility = "hidden"));
+      }
     });
   }
 
@@ -119,9 +142,19 @@
     }
     dialog.setAttribute("aria-label", `${title.textContent}, ${date.textContent}`);
     s = 0;
-    push = 0;
+    goal = 0;
+    fling = 0;
     last = 0;
-    pool.forEach((c) => (c.url = ""));
+    geo = null;
+    pool.forEach((c) => {
+      c.url = "";
+      c.shown = undefined;
+    });
+    [...new Set(urls)].forEach((u) => {
+      const im = new Image();
+      im.src = u;
+      if (im.decode) im.decode().catch(() => {});
+    });
     dialog.showModal();
     root.classList.add("case-lock", "reel-open");
     requestAnimationFrame(() => dialog.classList.add("is-open"));
@@ -167,26 +200,37 @@
     if (!e.target.closest(".reel__head, .reel__poster, .reel__close")) shut();
   });
   dialog.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") push += 1;
-    if (e.key === "ArrowLeft") push -= 1;
+    if (e.key === "ArrowRight") goal = Math.round(goal) + 1;
+    if (e.key === "ArrowLeft") goal = Math.round(goal) - 1;
   });
+  // Drag: the strip follows the hand, and a flick carries on and slows down.
   stage.addEventListener("pointerdown", (e) => {
-    drag = { x: e.clientX };
+    drag = { x: e.clientX, t: performance.now(), v: 0 };
+    fling = 0;
     moved = false;
   });
   window.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    const now = performance.now();
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 4) moved = true;
+    const step = -dx / (geo ? geo.w : 500);
+    goal += step;
+    const dt = Math.max(1, now - drag.t) / 1000;
+    drag.v = drag.v * 0.6 + (step / dt) * 0.4;
     drag.x = e.clientX;
-    s -= dx / Math.min(600, window.innerWidth * 0.4);
+    drag.t = now;
   });
-  window.addEventListener("pointerup", () => (drag = null));
+  window.addEventListener("pointerup", () => {
+    if (!drag) return;
+    fling = performance.now() - drag.t < 80 ? Math.max(-6, Math.min(6, drag.v)) : 0;
+    drag = null;
+  });
   stage.addEventListener(
     "wheel",
     (e) => {
       e.preventDefault();
-      s += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0025;
+      goal += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0025;
     },
     { passive: false },
   );

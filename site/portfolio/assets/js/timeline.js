@@ -178,7 +178,7 @@
   const rad = (d) => (d * Math.PI) / 180;
   const P = 1500; // camera distance, for perspective
   const R = 0; // the dots sit on the line itself
-  const CUT = 0.012; // gap between semesters, along the line
+  const CUT = 0.032; // gap between semesters, along the line
   const FZ = n * 0.82; // zoom that fills the screen with one semester
   const HOME = { yaw: -3, pitch: 66, zoom: 0.92, mz: 1, px: 0, py: 210, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.66, op: 1 };
   const tgt = { ...HOME };
@@ -210,6 +210,14 @@
     return { x: V.W / 2 + cur.px + x1 * k, y: V.H / 2 + cur.py + bob + (y1 * V.sp - z * V.cp) * k, k, d };
   }
 
+  // An event's place on the line, drawn in toward the middle of its own semester, so the
+  // semesters stand further apart from each other. Matches the shorter line pieces.
+  function gather(x) {
+    const i = Math.min(n - 1, Math.floor(x * n));
+    const within = x * n - i;
+    return (i + 0.5 + (within - 0.5) * 0.7) / n;
+  }
+
   function buildModel() {
     section.classList.add("has-model");
     tl.classList.add("is-model");
@@ -229,7 +237,7 @@
       return {
         ev,
         card: ev.querySelector(".tl__card"),
-        s: parseFloat(ev.dataset.x),
+        s: gather(parseFloat(ev.dataset.x)),
         term: Number(ev.dataset.term),
         home,
         goal: { ...home },
@@ -407,11 +415,8 @@
     });
   }
 
-  // Photos that land on each other get pushed apart on screen, a little at a time, so the
-  // set spreads out at any angle and zoom. Each nudge eases in and drifts back when there
-  // is room again; the stalk follows the photo, so it still points at its date.
+  // Keeps every photo on screen and below the heading, eased; the stalk follows the photo.
   function separate() {
-    const GAP = 14;
     const live = cards.filter((c) => zoom < 0 || c.term === zoom);
     for (const c of live) {
       if (!c.size) c.size = { w: c.card.offsetWidth, h: c.card.offsetHeight };
@@ -421,31 +426,8 @@
       c.want.x *= 0.97; // drift home when there is room
       c.want.y *= 0.97;
     }
-    for (let pass = 0; pass < 6; pass++) {
-      for (let i = 0; i < live.length; i++) {
-        for (let j = i + 1; j < live.length; j++) {
-          const a = live[i];
-          const b = live[j];
-          const ax = a.at.x + a.want.x;
-          const ay = a.at.y + a.want.y - a.h / 2;
-          const bx = b.at.x + b.want.x;
-          const by = b.at.y + b.want.y - b.h / 2;
-          const ox = (a.w + b.w) / 2 + GAP - Math.abs(ax - bx);
-          const oy = (a.h + b.h) / 2 + GAP - Math.abs(ay - by);
-          if (ox <= 0 || oy <= 0) continue;
-          // Push along the shorter way out, half each.
-          if (ox < oy) {
-            const d = (ox / 2) * (ax < bx ? -1 : 1);
-            a.want.x += d;
-            b.want.x -= d;
-          } else {
-            const d = (oy / 2) * (ay < by ? -1 : 1);
-            a.want.y += d;
-            b.want.y -= d;
-          }
-        }
-      }
-      // Keep every photo on screen, and below the heading when not zoomed in.
+    {
+      // Photos may overlap (they read as stacked, physical); only keep them on screen, and below the heading when not zoomed in.
       const W = stage.clientWidth;
       const H = stage.clientHeight;
       const top = zoom < 0 ? 215 : 90;
