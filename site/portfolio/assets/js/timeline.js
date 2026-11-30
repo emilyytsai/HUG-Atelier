@@ -360,6 +360,7 @@
 
   function frame(t) {
     raf = requestAnimationFrame(frame);
+    if (document.documentElement.classList.contains("reel-open")) return; // held still under the photos
     const box = section.getBoundingClientRect();
     if (box.bottom < 0 || box.top > window.innerHeight) return;
     if (!seen && box.top < window.innerHeight * 0.6) seen = true; // rises in the first time it shows
@@ -531,7 +532,7 @@
         moved = false;
         return;
       }
-      if (!model || e.target.closest(".tl__zoom")) return;
+      if (!model || e.target.closest(".tl__zoom, .tl__card")) return; // a card opens its photos
       const i = hitTest(e);
       if (i >= 0) setZoom(zoom === i ? -1 : i);
     },

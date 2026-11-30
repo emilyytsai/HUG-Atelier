@@ -1706,3 +1706,138 @@ footer.closing {
   color: var(--color-steel);
   text-shadow: 0 1px 10px rgb(0 0 0 / 0.9);
 }
+
+/* --------------------------------------------------------- event photos */
+/* carousel.js: a click on an event opens its photos round the inside of a cylinder. */
+.tl__card {
+  cursor: pointer;
+}
+.tl.is-model .tl__card {
+  pointer-events: auto;
+}
+.tl__card:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+.tl__card:hover .tl__thumb img {
+  transform: scale(1.03);
+}
+.tl__thumb img {
+  transition: transform 300ms var(--m-ease);
+}
+.reel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-paper);
+  opacity: 0;
+  transition: opacity 400ms var(--m-ease);
+}
+.reel.is-open {
+  opacity: 1;
+}
+.reel::backdrop {
+  background: transparent;
+}
+/* Only the timeline behind, blurred: the page itself blurs while the photos are open. */
+.reel__blur {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 15 17 / 0.45);
+}
+html.reel-open main,
+html.reel-open .nav,
+html.reel-open footer.closing {
+  filter: blur(16px);
+  transition: filter 400ms var(--m-ease);
+}
+.reel__head {
+  position: absolute;
+  top: clamp(72px, 12vh, 130px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding-inline: var(--gut);
+  text-align: center;
+  pointer-events: none;
+}
+.reel__title {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-h2);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.1;
+}
+.reel__date {
+  margin-top: 10px;
+  font-size: var(--t-lead);
+  color: var(--color-steel);
+}
+.reel__stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reel__stage:active {
+  cursor: grabbing;
+}
+.reel__world {
+  position: absolute;
+  inset: 0;
+  top: 12%;
+  transform-style: preserve-3d;
+}
+.reel__strip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background-repeat: no-repeat;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.reel__poster {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(360px, 70vw);
+  border-radius: 12px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+  transform: translate(-50%, -50%);
+}
+.reel__close {
+  position: absolute;
+  top: 20px;
+  right: var(--gut);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(244 244 242 / 0.12);
+  color: var(--color-paper);
+  cursor: pointer;
+  transition: background-color var(--m-out), transform var(--m-press);
+}
+.reel__close:hover {
+  background: rgb(244 244 242 / 0.22);
+}
+.reel__close:active {
+  transform: scale(0.94);
+}
+.reel__close:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
+}
