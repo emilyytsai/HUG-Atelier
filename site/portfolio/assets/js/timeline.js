@@ -174,7 +174,6 @@
   const stage = section.querySelector(".tl-scroll");
   const ctrl = document.getElementById("stage-ctrl");
   const starsBox = document.getElementById("stage-stars");
-  const nudge = document.getElementById("stage-nudge");
   const canvas = document.createElement("canvas");
   canvas.className = "tl__canvas";
   canvas.setAttribute("aria-hidden", "true");
@@ -687,7 +686,6 @@
   let drag = null;
   let moved = false;
   let pinch = 0;
-  let nudgeTimer = 0;
 
   const zoomBy = (k) => {
     tgt.zoom = clamp(tgt.zoom * k, 0.45, 8);
@@ -792,10 +790,6 @@
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         zoomBy(Math.exp(-e.deltaY * 0.0025));
-      } else if (nudge && Math.abs(e.deltaY) > 2) {
-        nudge.classList.add("is-on");
-        clearTimeout(nudgeTimer);
-        nudgeTimer = setTimeout(() => nudge.classList.remove("is-on"), 1400);
       }
     },
     { passive: false },

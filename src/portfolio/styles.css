@@ -1646,25 +1646,6 @@
   outline: 2px solid var(--color-paper);
   outline-offset: 2px;
 }
-.stage__nudge {
-  position: absolute;
-  left: 50%;
-  bottom: 40px;
-  z-index: 5;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgb(244 244 242 / 0.92);
-  color: var(--color-charcoal);
-  font-size: var(--t-small);
-  opacity: 0;
-  transform: translate(-50%, 6px);
-  transition: opacity 200ms, transform 200ms var(--m-ease);
-  pointer-events: none;
-}
-.stage__nudge.is-on {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
 .tl.is-model {
   position: absolute;
   inset: 0;
@@ -2260,11 +2241,8 @@ footer.closing::after {
   top: 0;
   left: 50%;
   z-index: 6;
-  padding: 4px 16px;
-  border-radius: 999px;
-  background: #070816;
-  box-shadow: 0 0 0 1px rgb(185 178 255 / 0.35), 0 0 18px rgb(140 130 255 / 0.3);
   color: #c9d0ff;
+  text-shadow: 0 0 12px rgb(140 130 255 / 0.6);
   font-family: "Epic Pro", "Cinzel", var(--font-display);
   font-size: 0.6875rem;
   letter-spacing: 0.22em;
@@ -2514,4 +2492,11 @@ html {
   #asi-h .mo-w {
     color: #fff;
   }
+}
+
+/* Dividers: no capsule round the name; the line breaks to let it through. */
+main > section:not(#top)::before,
+footer.closing::before {
+  -webkit-mask: linear-gradient(90deg, #000 calc(50% - 124px), transparent calc(50% - 112px), transparent calc(50% + 112px), #000 calc(50% + 124px));
+  mask: linear-gradient(90deg, #000 calc(50% - 124px), transparent calc(50% - 112px), transparent calc(50% + 112px), #000 calc(50% + 124px));
 }
