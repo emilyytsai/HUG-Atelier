@@ -13,10 +13,10 @@
   const PAD = 0.22; // room round the portrait for the glow and the particles
   const N = 140; // points round the rift's edge
   const COLORS = [
-    [255, 110, 196],
-    [178, 104, 255],
-    [130, 196, 255],
-    [255, 226, 246],
+    [80, 160, 255],
+    [120, 214, 255],
+    [70, 110, 255],
+    [214, 238, 255],
   ];
 
   const canvas = document.createElement("canvas");
@@ -30,14 +30,14 @@
   let seed = 20261201;
   const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
-  // The tear: a rounded box with a slow, uneven swell to its outline (a few long waves
-  // laid over each other), a fine roughness, and a handful of sharp shards and cracks
-  // where it has torn further. Each point breathes on its own slow timing.
+  // The tear: a tall diamond, sharp at the top and bottom and widest a little above the
+  // middle (where the face is), its edges rough and uneven, with a handful of shards and
+  // cracks where it has torn further. Each point breathes on its own slow timing.
   const waves = [
-    [2, 0.03, rand() * 6.28],
-    [3, 0.022, rand() * 6.28],
-    [5, 0.014, rand() * 6.28],
-    [8, 0.008, rand() * 6.28],
+    [2, 0.018, rand() * 6.28],
+    [3, 0.014, rand() * 6.28],
+    [5, 0.011, rand() * 6.28],
+    [9, 0.008, rand() * 6.28],
   ];
   const tears = new Map();
   for (let k = 0; k < 9; k++) {
@@ -55,10 +55,13 @@
     const a = (i / N) * Math.PI * 2 - Math.PI / 2;
     const c = Math.cos(a);
     const s = Math.sin(a);
-    const m = 3;
+    const m = 1.15; // just past a straight-sided diamond
     const r = 1 / Math.pow(Math.pow(Math.abs(c), m) + Math.pow(Math.abs(s), m), 1 / m);
     let jag = waves.reduce((t, [f, amp, ph]) => t + amp * Math.sin(f * a + ph), 0);
-    jag += (rand() - 0.5) * 0.014 + (tears.get(i) || 0);
+    jag += (rand() - 0.5) * 0.02 + (tears.get(i) || 0);
+    // The tips pull out into long, sharp points.
+    const tip = Math.max(0, Math.abs(s) - 0.93) / 0.07;
+    jag += tip * tip * 0.07;
     pts.push({ c: c * r, s: s * r, jag, ph: rand() * Math.PI * 2, sp: 0.4 + rand() * 0.8 });
   }
 
@@ -87,7 +90,7 @@
   function edge(t) {
     shape = pts.map((p) => {
       const k = 1 + p.jag + (still.matches ? 0 : 0.012 * Math.sin(t * 0.0009 * p.sp + p.ph));
-      return { u: 0.5 + 0.44 * p.c * k, v: 0.5 + 0.45 * p.s * k };
+      return { u: 0.5 + 0.5 * p.c * k, v: 0.4 + (p.s < 0 ? 0.42 : 0.6) * p.s * k };
     });
     img.style.clipPath = "polygon(" + shape.map((q) => `${(q.u * 100).toFixed(2)}% ${(q.v * 100).toFixed(2)}%`).join(",") + ")";
   }
@@ -98,13 +101,13 @@
     g.closePath();
     const shift = still.matches ? 0 : (t / 6000) % 1;
     const gr = g.createLinearGradient(cx(0), cy(0), cx(1), cy(1));
-    gr.addColorStop(0, "rgba(255,110,196,0.95)");
-    gr.addColorStop((0.35 + shift * 0.3) % 1, "rgba(178,104,255,0.95)");
-    gr.addColorStop(1, "rgba(130,196,255,0.95)");
+    gr.addColorStop(0, "rgba(90,150,255,0.95)");
+    gr.addColorStop((0.35 + shift * 0.3) % 1, "rgba(130,220,255,0.95)");
+    gr.addColorStop(1, "rgba(80,110,255,0.95)");
     g.lineJoin = "round";
-    g.shadowColor = "rgba(170,80,250,0.8)";
+    g.shadowColor = "rgba(70,150,255,0.85)";
     g.shadowBlur = 30;
-    g.strokeStyle = "rgba(140,70,230,0.22)";
+    g.strokeStyle = "rgba(60,130,255,0.22)";
     g.lineWidth = 14;
     g.stroke();
     g.shadowBlur = 8;
@@ -114,7 +117,7 @@
     g.stroke();
     g.globalAlpha = 1;
     g.shadowBlur = 0;
-    g.strokeStyle = "rgba(255,244,252,0.55)";
+    g.strokeStyle = "rgba(230,244,255,0.6)";
     g.lineWidth = 0.6;
     g.stroke();
   }
