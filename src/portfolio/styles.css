@@ -3075,86 +3075,6 @@ html.case-open .space {
 #case .tags li {
   background: rgb(9 9 26 / 0.4);
 }
-/* The photo reel at the top of a case. */
-.case__reel {
-  position: relative;
-  aspect-ratio: 2.2 / 1;
-  margin: 8px 0 32px;
-  text-shadow: none;
-}
-.case__slide {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 68%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  border-radius: 12px;
-  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.75);
-  transform: translate(-50%, -50%);
-  transition:
-    transform 800ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 800ms var(--m-ease),
-    filter 800ms var(--m-ease);
-}
-.case__slide[data-pos="0"] {
-  z-index: 3;
-}
-.case__slide[data-pos="1"],
-.case__slide[data-pos="-1"] {
-  z-index: 2;
-  opacity: 0.55;
-  filter: brightness(0.7);
-  cursor: pointer;
-}
-.case__slide[data-pos="1"] {
-  transform: translate(0%, -50%) scale(0.76);
-}
-.case__slide[data-pos="-1"] {
-  transform: translate(-100%, -50%) scale(0.76);
-}
-.case__slide[data-pos="far"],
-.case__slide[data-pos="-far"] {
-  z-index: 1;
-  opacity: 0;
-  pointer-events: none;
-}
-.case__slide[data-pos="far"] {
-  transform: translate(40%, -50%) scale(0.6);
-}
-.case__slide[data-pos="-far"] {
-  transform: translate(-140%, -50%) scale(0.6);
-}
-.case__arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: #f2f1fb;
-  background: rgb(9 9 26 / 0.6);
-  box-shadow: inset 0 0 0 1px rgb(185 178 255 / 0.25);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-.case__arrow--prev {
-  left: 4px;
-}
-.case__arrow--next {
-  right: 4px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .case__slide {
-    transition: none;
-  }
-}
-
 /* The cursor's shooting star sits over the page and never takes a click. */
 .comet {
   position: fixed;
@@ -3163,4 +3083,133 @@ html.case-open .space {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* ================================================================ round 3 */
+/* The constellation gets more room than one screen, so the article below never crowds it. */
+#asi.has-model .stage__pin {
+  height: clamp(700px, 110svh, 1200px);
+}
+
+/* The portrait sits in a rift (rift.js): no box, no rounded corners. The tear is a
+   clip on the photo; its glowing edge and particles are drawn on a canvas round it. */
+.hero__photo.is-rift,
+.hero__photo.is-rift:hover {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.hero__photo.is-rift img {
+  position: relative;
+  z-index: 1;
+}
+.rift__fx {
+  position: absolute;
+  top: -22%;
+  left: -22%;
+  z-index: 2;
+  width: 144%;
+  height: 144%;
+  pointer-events: none;
+}
+
+/* Projects: two by two, and bigger. */
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+  }
+  .card__btn {
+    min-height: 0;
+    padding: 32px;
+  }
+  .card__media {
+    margin: -32px -32px 24px;
+    aspect-ratio: 16 / 9;
+  }
+  .card__title {
+    font-size: clamp(1.6rem, 2.1vw, 2.1rem);
+  }
+  .card__body {
+    font-size: var(--t-body);
+  }
+}
+
+/* Project pop-outs fill nearly the whole screen: the curved photos across the top, then
+   the name on the left and the story on the right. No sideways scrolling. */
+#case-panel.case__panel {
+  width: calc(100vw - 48px);
+  max-width: 1600px;
+  max-height: calc(100svh - 48px);
+  overflow-x: hidden;
+  padding: clamp(24px, 3vw, 48px);
+}
+.case__reel {
+  position: relative;
+  height: clamp(240px, 46svh, 560px);
+  margin: 0 0 clamp(24px, 4vh, 40px);
+  text-shadow: none;
+}
+@media (min-width: 900px) {
+  #case .case__content {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+    grid-template-areas:
+      "reel reel"
+      "meta body"
+      "title body"
+      "tags body";
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: clamp(32px, 5vw, 72px);
+  }
+  #case .case__reel {
+    grid-area: reel;
+  }
+  #case .case__meta {
+    grid-area: meta;
+  }
+  #case .case__title {
+    grid-area: title;
+    padding-right: 0;
+  }
+  #case .case__body {
+    grid-area: body;
+    margin: 0;
+  }
+  #case .tags {
+    grid-area: tags;
+    align-self: start;
+    margin-top: 24px;
+  }
+}
+.cyl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cyl:active {
+  cursor: grabbing;
+}
+.cyl__world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.cyl__strip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background-repeat: no-repeat;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+@media (max-width: 899px) {
+  .case__reel {
+    height: clamp(180px, 30svh, 300px);
+  }
 }

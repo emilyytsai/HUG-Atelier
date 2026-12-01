@@ -48,61 +48,19 @@
     return `translate(${dx}px, ${dy}px) scale(${a.width / b.width}, ${a.height / b.height})`;
   }
 
-  // The photo reel at the top of a case: the project's photos slide past on their own,
-  // every 3.5 s, the neighbours peeking in at the sides. Arrows or a click on a neighbour
-  // move it; the pointer on it holds it. Reduced motion holds it still.
-  let reelTimer = 0;
+  // The photos at the top of a case turn on the same curved carousel as the ASI events
+  // (cylinder.js). It is built when the case opens and taken down when it closes.
+  let reel = null;
   function buildReel(box) {
-    const base = box.dataset.base;
     const n = Number(box.dataset.count || 0);
-    if (!n) return;
-    const slides = [];
-    for (let k = 1; k <= n; k++) {
-      const im = document.createElement("img");
-      im.className = "case__slide";
-      im.src = base + String(k).padStart(2, "0") + ".jpg";
-      im.alt = "";
-      im.width = 900;
-      im.height = 600;
-      im.decoding = "async";
-      box.append(im);
-      slides.push(im);
-    }
-    const prev = document.createElement("button");
-    const next = document.createElement("button");
-    prev.type = next.type = "button";
-    prev.className = "case__arrow case__arrow--prev";
-    next.className = "case__arrow case__arrow--next";
-    prev.setAttribute("aria-label", "Previous photo");
-    next.setAttribute("aria-label", "Next photo");
-    prev.textContent = "‹";
-    next.textContent = "›";
-    box.append(prev, next);
-    let cur = 0;
-    let held = false;
-    const place = () =>
-      slides.forEach((im, k) => {
-        let d = k - cur;
-        if (d > n / 2) d -= n;
-        if (d < -n / 2) d += n;
-        im.dataset.pos = d === 0 ? "0" : d === -1 ? "-1" : d === 1 ? "1" : d < 0 ? "-far" : "far";
-      });
-    const go = (k) => {
-      cur = (k + n) % n;
-      place();
-    };
-    prev.addEventListener("click", () => go(cur - 1));
-    next.addEventListener("click", () => go(cur + 1));
-    box.addEventListener("click", (e) => {
-      const im = e.target.closest(".case__slide");
-      if (im && im.dataset.pos === "-1") go(cur - 1);
-      if (im && im.dataset.pos === "1") go(cur + 1);
-    });
-    box.addEventListener("pointerenter", () => (held = true));
-    box.addEventListener("pointerleave", () => (held = false));
-    place();
-    clearInterval(reelTimer);
-    if (motion.matches && n > 1) reelTimer = setInterval(() => !held && !document.hidden && go(cur + 1), 3500);
+    if (!n || !window.Cylinder) return;
+    const urls = [];
+    for (let k = 1; k <= n; k++) urls.push(box.dataset.base + String(k).padStart(2, "0") + ".jpg");
+    reel = window.Cylinder(box, urls);
+  }
+  function dropReel() {
+    if (reel) reel.destroy();
+    reel = null;
   }
 
   // `from` is where the panel grows out of: the card itself, or the hero's photo reel.
@@ -113,8 +71,9 @@
     content.replaceChildren(tpl.content.cloneNode(true));
     const title = content.querySelector(".case__title");
     if (title) title.id = "case-h";
-    const reel = content.querySelector(".case__reel");
-    if (reel) buildReel(reel);
+    dropReel();
+    const box = content.querySelector(".case__reel");
+    if (box) buildReel(box);
     panel.scrollTop = 0;
     dialog.showModal();
     root.classList.add("case-lock", "case-open");
@@ -131,9 +90,9 @@
     if (!dialog.open || dialog.dataset.closing) return;
     dialog.classList.remove("is-open");
     root.classList.remove("case-open");
-    clearInterval(reelTimer);
     const done = () => {
       delete dialog.dataset.closing;
+      dropReel();
       dialog.close();
       root.classList.remove("case-lock");
     };
@@ -155,6 +114,12 @@
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
     closeCase();
+  });
+  // The arrow keys turn the photos while a case is open.
+  dialog.addEventListener("keydown", (e) => {
+    if (!reel) return;
+    if (e.key === "ArrowRight") reel.step(1);
+    if (e.key === "ArrowLeft") reel.step(-1);
   });
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) closeCase();
