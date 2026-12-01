@@ -7,6 +7,22 @@
 
   document.querySelectorAll("[data-tabs]").forEach((box) => {
     const tabs = Array.from(box.querySelectorAll('[role="tab"]'));
+    // Every panel takes the height of the tallest, so switching tabs never moves the page.
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
+    const fit = () => {
+      let max = 0;
+      box.style.removeProperty("--panels"); // measure each panel at its own height
+      panels.forEach((p) => {
+        const was = p.hidden;
+        p.hidden = false;
+        max = Math.max(max, p.offsetHeight);
+        p.hidden = was;
+      });
+      box.style.setProperty("--panels", max + "px");
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts) document.fonts.ready.then(fit);
     const pick = (tab, focus) => {
       tabs.forEach((t) => {
         const on = t === tab;

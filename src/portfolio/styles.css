@@ -2075,7 +2075,7 @@ html[data-tone="light"] .nav {
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: aurora 16s ease-in-out infinite alternate;
+  animation: aurora 48s ease-in-out infinite alternate;
 }
 /* The glow and the slow colour drift sit on the heading, not the clipped text. */
 .hero__name {
@@ -2315,8 +2315,8 @@ html {
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  opacity: 0.38;
-  animation: aurora 16s ease-in-out infinite alternate;
+  opacity: 0.6;
+  animation: aurora 48s ease-in-out infinite alternate;
   transition: opacity 220ms ease, filter 300ms ease;
 }
 :is(.hero__lead, #contact-h, #asi-h, #academics-h) .hl .mo-w.is-on {
@@ -2492,7 +2492,7 @@ html {
 
 /* The ASI heading lights up word by word as it scrolls in. */
 :is(#asi-h, #contact-h, #academics-h) .mo-w {
-  color: rgb(242 241 251 / 0.3);
+  color: rgb(242 241 251 / 0.55);
   transition: color 160ms ease;
 }
 :is(#asi-h, #contact-h, #academics-h) .mo-w.is-on {
@@ -3030,7 +3030,7 @@ html.menu-open #nav .dock {
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: aurora 16s ease-in-out infinite alternate;
+  animation: aurora 48s ease-in-out infinite alternate;
 }
 
 /* ================================================================ project pop-outs */
@@ -3067,7 +3067,7 @@ html.case-open .space {
   background-clip: text;
   text-shadow: none;
   filter: drop-shadow(0 0 18px rgb(150 70 240 / 0.45));
-  animation: aurora 16s ease-in-out infinite alternate;
+  animation: aurora 48s ease-in-out infinite alternate;
 }
 #case .case__body dd {
   color: #f2f1fb;
@@ -3211,5 +3211,236 @@ html.case-open .space {
 @media (max-width: 899px) {
   .case__reel {
     height: clamp(180px, 30svh, 300px);
+  }
+}
+
+/* ================================================================ polish pass */
+/* One type scale: h1 for the name, h2 for section titles, h3 for card, award and article
+   titles and the two statements, then lead, body, small and label. */
+:root {
+  --t-h3: clamp(1.4rem, 2.1vw, 1.9rem);
+}
+#top .hero__lead,
+#academics .statement {
+  font-size: var(--t-h3);
+  line-height: 1.45;
+}
+#academics .statement {
+  max-width: 34em;
+}
+.card__title,
+.acad__big,
+.press__h {
+  font-size: var(--t-h3);
+}
+.acad__when {
+  font-size: var(--t-lead);
+}
+
+/* 1. Home: one main button, two quiet links. */
+#top .hero__actions {
+  align-items: center;
+  gap: 12px 28px;
+}
+.btn.btn--primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 4px;
+  background: #f2f1fb;
+  color: #0c0a18;
+  font-weight: 600;
+  box-shadow: none;
+  transition:
+    transform 180ms var(--m-ease),
+    background-color 180ms var(--m-ease);
+}
+.btn.btn--primary:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+.btn.btn--primary:active {
+  transform: translateY(0) scale(0.98);
+}
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 600;
+  color: #f2f1fb;
+}
+.link-arrow i {
+  transition: transform 220ms var(--m-ease);
+}
+.link-arrow:hover i {
+  transform: translateX(4px);
+}
+.link-arrow--gold {
+  color: #f2c55c;
+}
+.link-arrow:focus-visible,
+.btn.btn--primary:focus-visible {
+  outline: 2px solid #f2f1fb;
+  outline-offset: 4px;
+}
+
+/* 2. The name drifts up and fades as the page scrolls; no more stretching. */
+.hero__h1 {
+  scale: 1;
+  translate: 0 calc(var(--p) * -48px);
+  opacity: clamp(0, 1 - var(--p) * 1.4, 1);
+}
+
+/* 3. The hero comes in once, in order: name, tagline, paragraph, buttons, portrait. */
+html.m-enter .hero[data-enter] :is(.hero__tagline, .hero__photo) {
+  transition:
+    opacity 700ms var(--m-ease-enter),
+    transform 700ms var(--m-ease-enter);
+}
+html.m-enter .hero[data-enter] .hero__tagline {
+  transition-delay: 160ms;
+}
+html.m-enter .hero[data-enter] .hero__lead {
+  transition-delay: 280ms;
+}
+html.m-enter .hero[data-enter] .hero__actions {
+  transition-delay: 400ms;
+}
+html.m-enter .hero[data-enter] .hero__photo {
+  transition-delay: 220ms;
+}
+html.m-enter:not(.m-enter-done) .hero[data-enter]:not(.is-entered) :is(.hero__tagline, .hero__photo) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* 4. No divider lines or labels; each section opens on its number instead. */
+main > section:not(#top)::before,
+footer.closing::before,
+main > section:not(#top)::after,
+footer.closing::after {
+  display: none;
+}
+h2[data-n]::before {
+  content: attr(data-n);
+  display: block;
+  margin-bottom: 0.9rem;
+  font-family: "Archivo", var(--font-body, sans-serif);
+  font-size: var(--t-label);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.22em;
+  color: rgb(201 208 255 / 0.6);
+}
+
+/* 6. The name's glow holds still: no colour shift on top of the gradient. */
+@keyframes aurora-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 24px rgb(150 60 210 / 0.3));
+  }
+}
+
+/* 7. Two corner sizes: 4px for buttons, tags and controls, 12px for cards and photos. */
+:root {
+  --radius: 12px;
+}
+.btn,
+.btn.btn--space,
+#top .hero__actions .btn.btn--space,
+.acad__see,
+.case__close,
+.reel__close,
+.reel__pause,
+.stage__ctrl button,
+.tl.is-model .tl__zoom,
+#nav .dock__icon,
+.tags li {
+  border-radius: 4px;
+}
+.stage__ctrl:not([hidden]),
+#nav .dock,
+.photo__img,
+.reel__poster,
+.tl.is-model .tl__thumb,
+.tl__card:focus-visible {
+  border-radius: 12px;
+}
+.tl__thumb {
+  border-radius: 4px;
+}
+
+/* 8. One header pattern: the heading, then one line under it, on the left. */
+.head {
+  display: block;
+}
+.head__lead {
+  max-width: 60ch;
+  margin-top: 14px;
+}
+
+/* 10. How to drive the timeline: a small tip beside the ✦, under the heading; the zoom
+   controls sit top right and "All semesters" top left, so all of it is in view the moment
+   the constellation arrives, however tall the stage. */
+.stage__tip {
+  display: none;
+}
+#asi.has-model .stage__tip {
+  position: absolute;
+  top: calc(100% - 16px);
+  left: calc(var(--gut) + 52px);
+  display: block;
+  max-width: min(60ch, 60vw);
+  font-size: var(--t-label);
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  color: rgb(201 208 255 / 0.55);
+}
+#asi.has-model .stage__ctrl:not([hidden]):not(.stage__stars) {
+  top: calc(var(--nav) + 40px);
+  bottom: auto;
+}
+#asi.has-model .stage__back:not([hidden]) {
+  top: calc(var(--nav) + 40px);
+  bottom: auto;
+}
+
+/* Academics flows straight into its tabs: no half-empty first screen. */
+#academics {
+  min-height: 100svh;
+}
+@media (min-width: 1024px) {
+  #academics {
+    min-height: 100svh;
+  }
+  #academics .acad__intro {
+    min-height: 0;
+  }
+  #academics .acad {
+    padding-top: clamp(56px, 10vh, 112px);
+  }
+}
+
+/* 11. Every Academics panel holds the height of the tallest (tabs.js). */
+.acad__panel {
+  min-height: var(--panels, 0);
+}
+
+/* Phone: Contact on its own line, the two links side by side under it. */
+@media (max-width: 639px) {
+  #top .hero__actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px 24px;
+  }
+  #top .hero__actions .btn--primary {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  #top .hero__actions .link-arrow {
+    margin: 0;
+    padding: 0;
   }
 }

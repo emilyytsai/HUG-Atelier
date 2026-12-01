@@ -17,10 +17,10 @@
 
   // Layers, far to near: how many, how fast they slide with the scroll, how big and bright.
   const LAYERS = [
-    { n: 420, speed: 0.04, size: [0.4, 1.0], alpha: [0.25, 0.6] },
-    { n: 170, speed: 0.1, size: [0.7, 1.5], alpha: [0.4, 0.85] },
-    { n: 55, speed: 0.22, size: [1.2, 2.3], alpha: [0.6, 1], glow: true },
-    { n: 34, speed: 0.45, size: [2, 5], alpha: [0.05, 0.16], dust: true },
+    { n: 300, speed: 0.04, size: [0.4, 1.0], alpha: [0.2, 0.5] },
+    { n: 110, speed: 0.1, size: [0.7, 1.4], alpha: [0.35, 0.75] },
+    { n: 32, speed: 0.22, size: [1.1, 2.1], alpha: [0.5, 0.9], glow: true },
+    { n: 16, speed: 0.45, size: [2, 5], alpha: [0.03, 0.09], dust: true },
   ];
   const TINTS = [
     [255, 255, 255],
@@ -78,8 +78,8 @@
       const y = (i / 14) * h + rand(-0.1, 0.1) * h;
       const rad = rand(0.25, 0.6) * Math.max(w, h * 0.5);
       const gr = n.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, `rgba(${r},${gg},${b},${rand(0.045, 0.09).toFixed(3)})`);
-      gr.addColorStop(0.45, `rgba(${r},${gg},${b},${rand(0.012, 0.028).toFixed(3)})`);
+      gr.addColorStop(0, `rgba(${r},${gg},${b},${rand(0.03, 0.062).toFixed(3)})`);
+      gr.addColorStop(0.45, `rgba(${r},${gg},${b},${rand(0.008, 0.019).toFixed(3)})`);
       gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
       n.fillStyle = gr;
       // Repeat each blob one tile up and down so the wrap has no seam.
@@ -137,7 +137,7 @@
         let y = s.y - off;
         if (y < -10) y += L.tile;
         if (y > H + 10) continue;
-        const tw = L.dust || still.matches ? 1 : 0.65 + 0.35 * Math.sin((t / 1000) * s.tw + s.ph);
+        const tw = L.dust || still.matches ? 1 : 0.88 + 0.12 * Math.sin((t / 1000) * s.tw + s.ph);
         g.globalAlpha = s.a * tw;
         if (L.glow || L.dust) {
           const d = s.r * (L.dust ? 9 : 6);

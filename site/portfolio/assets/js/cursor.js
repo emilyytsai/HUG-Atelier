@@ -42,7 +42,7 @@
       // A spark now and then, more when the pointer moves fast.
       if (last) {
         const v = Math.hypot(e.clientX - last.x, e.clientY - last.y);
-        if (Math.random() < Math.min(0.35, v / 90)) {
+        if (Math.random() < Math.min(0.15, v / 160)) {
           sparks.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 0.25, vy: 0.15 + Math.random() * 0.25, t: now, life: 700 + Math.random() * 600 });
         }
       }
@@ -69,7 +69,7 @@
       const b = trail[i];
       const k = 1 - (now - b.t) / TAIL; // 1 at the head, 0 at the end
       if (k <= 0) continue;
-      g.strokeStyle = `rgba(214, 200, 255, ${(0.32 * k * k).toFixed(3)})`;
+      g.strokeStyle = `rgba(214, 200, 255, ${(0.16 * k * k).toFixed(3)})`;
       g.lineWidth = 0.6 + 2.2 * k;
       g.beginPath();
       g.moveTo(a.x, a.y);
@@ -81,7 +81,7 @@
     if (head) {
       const k = 1 - (now - head.t) / TAIL;
       const gr = g.createRadialGradient(head.x, head.y, 0, head.x, head.y, 10);
-      gr.addColorStop(0, `rgba(255, 240, 210, ${(0.35 * k).toFixed(3)})`);
+      gr.addColorStop(0, `rgba(255, 240, 210, ${(0.16 * k).toFixed(3)})`);
       gr.addColorStop(1, "rgba(255, 240, 210, 0)");
       g.fillStyle = gr;
       g.fillRect(head.x - 10, head.y - 10, 20, 20);
@@ -92,7 +92,7 @@
       const k = 1 - age / p.life;
       const x = p.x + p.vx * age * 0.06;
       const y = p.y + p.vy * age * 0.06;
-      g.fillStyle = `rgba(255, 226, 170, ${(0.55 * k).toFixed(3)})`;
+      g.fillStyle = `rgba(255, 226, 170, ${(0.32 * k).toFixed(3)})`;
       g.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
     }
     g.globalCompositeOperation = "source-over";
