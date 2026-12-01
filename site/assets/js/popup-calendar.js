@@ -19,22 +19,24 @@
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-  // Each day of the pop-up's two weeks. hours null means closed.
+  // Each day of the pop-up's two weeks, as the actual open windows read off the
+  // shop calendar's coverage (uncovered and cancelled blocks dropped, overlaps
+  // merged, no names). An empty list means closed that day.
   const schedule = [
-    { date: "2026-11-30", hours: "9 AM – 5 PM" },
-    { date: "2026-12-01", hours: null },
-    { date: "2026-12-02", hours: "9 AM – 7 PM" },
-    { date: "2026-12-03", hours: "9 AM – 3 PM" },
-    { date: "2026-12-04", hours: "9 AM – 4 PM" },
-    { date: "2026-12-05", hours: null },
-    { date: "2026-12-06", hours: null },
-    { date: "2026-12-07", hours: "9 AM – 5 PM" },
-    { date: "2026-12-08", hours: "9 AM – 7 PM" },
-    { date: "2026-12-09", hours: "9 AM – 7 PM" },
-    { date: "2026-12-10", hours: "9 AM – 7 PM" },
-    { date: "2026-12-11", hours: "9 AM – 4 PM" },
-    { date: "2026-12-12", hours: null },
-    { date: "2026-12-13", hours: null },
+    { date: "2026-11-30", open: ["9 – 11:30 AM", "1 – 5 PM"] },
+    { date: "2026-12-01", open: [] },
+    { date: "2026-12-02", open: ["9 – 11:30 AM", "2:30 – 7 PM"] },
+    { date: "2026-12-03", open: ["9 AM – 3 PM"] },
+    { date: "2026-12-04", open: ["9 AM – 4 PM"] },
+    { date: "2026-12-05", open: [] },
+    { date: "2026-12-06", open: [] },
+    { date: "2026-12-07", open: ["9 – 11:30 AM", "1 – 5 PM"] },
+    { date: "2026-12-08", open: ["9 AM – 7 PM"] },
+    { date: "2026-12-09", open: ["9 – 11:30 AM", "2:30 – 7 PM"] },
+    { date: "2026-12-10", open: ["9 AM – 7 PM"] },
+    { date: "2026-12-11", open: ["9 AM – 4 PM"] },
+    { date: "2026-12-12", open: [] },
+    { date: "2026-12-13", open: [] },
   ];
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -56,31 +58,35 @@
 
   function dayCell(day) {
     const dt = parse(day.date);
-    const open = Boolean(day.hours);
+    const open = day.open.length > 0;
     const cell = document.createElement("div");
     cell.className = "hours-day " + (open ? "is-open" : "is-closed");
     if (day.date === todayISO) cell.classList.add("is-today");
 
+    const head = document.createElement("div");
+    head.className = "hours-day-head";
     const dow = document.createElement("span");
     dow.className = "hours-dow";
     dow.textContent = DOW[dt.getDay()];
-
     const num = document.createElement("span");
     num.className = "hours-date";
     num.textContent = String(dt.getDate());
+    head.append(dow, num);
 
+    const info = document.createElement("div");
+    info.className = "hours-day-info";
     const status = document.createElement("span");
     status.className = "hours-status";
     status.textContent = open ? "Open" : "Closed";
-
-    cell.append(dow, num, status);
-
-    if (open) {
+    info.appendChild(status);
+    day.open.forEach((span) => {
       const time = document.createElement("span");
       time.className = "hours-time";
-      time.textContent = day.hours;
-      cell.appendChild(time);
-    }
+      time.textContent = span;
+      info.appendChild(time);
+    });
+
+    cell.append(head, info);
     return cell;
   }
 
