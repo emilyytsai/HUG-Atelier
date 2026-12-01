@@ -221,7 +221,7 @@
     const y1 = x * V.sy + y * V.cy;
     const d = (y1 * V.cp + z * V.sp) * cur.zoom; // toward the viewer
     const k = (cur.zoom * P) / Math.max(120, P - d);
-    return { x: V.W / 2 + cur.px + x1 * k, y: V.H / 2 + cur.py + bob + (y1 * V.sp - z * V.cp) * k, k, d };
+    return { x: V.W / 2 + cur.px + x1 * k, y: V.mid + cur.py + bob + (y1 * V.sp - z * V.cp) * k, k, d };
   }
 
   // An event's place on the path, drawn in toward the middle of its own semester, so the
@@ -510,7 +510,7 @@
     const goal = seen ? tgt : { ...tgt, pitch: 80, py: 200, op: 0 };
     for (const key in goal) cur[key] += (goal[key] - cur[key]) * (key === "op" ? 0.06 : 0.12);
     bob = Math.sin(t / 1700) * 5; // a slow float
-    V = { W, H, fit: fitOf(W), cy: Math.cos(rad(cur.yaw)), sy: Math.sin(rad(cur.yaw)), cp: Math.cos(rad(cur.pitch)), sp: Math.sin(rad(cur.pitch)) };
+    V = { W, H, mid: Math.min(H, window.innerHeight) / 2, fit: fitOf(W), cy: Math.cos(rad(cur.yaw)), sy: Math.sin(rad(cur.yaw)), cp: Math.cos(rad(cur.pitch)), sp: Math.sin(rad(cur.pitch)) };
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
@@ -586,7 +586,7 @@
     const keepBob = bob;
     Object.assign(cur, HOME);
     bob = 0;
-    V = { W, H, fit: fitOf(W), cy: Math.cos(rad(HOME.yaw)), sy: Math.sin(rad(HOME.yaw)), cp: Math.cos(rad(HOME.pitch)), sp: Math.sin(rad(HOME.pitch)) };
+    V = { W, H, mid: Math.min(H, window.innerHeight) / 2, fit: fitOf(W), cy: Math.cos(rad(HOME.yaw)), sy: Math.sin(rad(HOME.yaw)), cp: Math.cos(rad(HOME.pitch)), sp: Math.sin(rad(HOME.pitch)) };
     const zk = HOME.zk;
     const list = cards.map((c) => {
       c.home = { ...c.base };

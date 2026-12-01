@@ -3086,9 +3086,10 @@ html.case-open .space {
 }
 
 /* ================================================================ round 3 */
-/* The constellation gets more room than one screen, so the article below never crowds it. */
+/* Taller than the screen: the timeline opens where it always did, with room below it to
+   turn the constellation upright without it being cut off. */
 #asi.has-model .stage__pin {
-  height: clamp(700px, 110svh, 1200px);
+  height: clamp(820px, 140svh, 1500px);
 }
 
 /* The portrait sits in a rift (rift.js): no box, no rounded corners. The tear is a
