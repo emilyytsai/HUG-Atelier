@@ -19,10 +19,11 @@
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-  // Each day of the pop-up's two weeks, as the actual open windows read off the
-  // shop calendar's coverage (uncovered and cancelled blocks dropped, overlaps
-  // merged, no names). An empty list means closed that day.
+  // Two Sunday-to-Saturday weeks covering the pop-up. Each day carries the actual
+  // open windows read off the shop calendar's coverage (uncovered and cancelled
+  // blocks dropped, overlaps merged, no names). An empty list means closed.
   const schedule = [
+    { date: "2026-11-29", open: [] },
     { date: "2026-11-30", open: ["9 – 11:30 AM", "1 – 5 PM"] },
     { date: "2026-12-01", open: [] },
     { date: "2026-12-02", open: ["9 – 11:30 AM", "2:30 – 7 PM"] },
@@ -36,7 +37,6 @@
     { date: "2026-12-10", open: ["9 AM – 7 PM"] },
     { date: "2026-12-11", open: ["9 AM – 4 PM"] },
     { date: "2026-12-12", open: [] },
-    { date: "2026-12-13", open: [] },
   ];
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
