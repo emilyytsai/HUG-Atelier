@@ -1800,3 +1800,276 @@ html[data-vt="prev"]::view-transition-new(dots) {
     animation-duration: 1ms !important;
   }
 }
+
+/* ============================================================ Pop-up hours */
+/* A floating glass calendar button, bottom-right, that opens a two-week
+   open/closed calendar for the Titan Student Union pop-up. The button flashes
+   a soft nacre ring to draw the eye; the panel eases in from the button. */
+.hours-fab {
+  position: fixed;
+  right: max(1.1rem, env(safe-area-inset-right));
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: scale 400ms var(--ease-silk);
+}
+.hours-fab-icon {
+  position: relative;
+  z-index: 1;
+}
+.hours-fab-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: hours-flash 2.4s var(--ease-glide) infinite;
+}
+@keyframes hours-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgb(198 228 217 / 0.7);
+  }
+  60% {
+    box-shadow: 0 0 0 13px rgb(198 228 217 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(198 228 217 / 0);
+  }
+}
+.hours-fab:active {
+  scale: 0.95;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hours-fab:hover {
+    scale: 1.05;
+  }
+}
+
+body.hours-locked {
+  overflow: hidden;
+}
+
+.hours-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+.hours-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(26 26 26 / 0.26);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 320ms var(--ease-silk);
+}
+.hours-dialog.is-open .hours-scrim {
+  opacity: 1;
+}
+.hours-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 44rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border-radius: 1.5rem;
+  padding: clamp(1.5rem, 3.5vw, 2.4rem);
+  background: rgb(251 249 246 / 0.82);
+  transform-origin: bottom right;
+  opacity: 0;
+  translate: 0 18px;
+  scale: 0.96;
+  transition:
+    opacity 360ms var(--ease-silk),
+    translate 360ms var(--ease-silk),
+    scale 360ms var(--ease-silk);
+}
+.hours-dialog.is-open .hours-card {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+.hours-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: var(--color-taupe);
+  cursor: pointer;
+  transition:
+    color 300ms var(--ease-silk),
+    background 300ms var(--ease-silk);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hours-close:hover {
+    color: var(--color-ink);
+    background: rgb(26 26 26 / 0.06);
+  }
+}
+.hours-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1.5px rgb(26 26 26 / 0.45);
+}
+.hours-head {
+  margin-bottom: clamp(1rem, 2.5vw, 1.5rem);
+  padding-right: 2rem;
+}
+.hours-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+  margin-bottom: 0.5rem;
+}
+.hours-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.05;
+  color: var(--color-ink);
+}
+.hours-sub {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--color-taupe);
+  margin-top: 0.4rem;
+}
+.hours-weeks {
+  display: grid;
+  gap: clamp(1.1rem, 2.5vw, 1.6rem);
+}
+.hours-week-range {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  margin-bottom: 0.6rem;
+}
+.hours-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+}
+.hours-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  min-height: 5.1rem;
+  padding: 0.55rem 0.25rem 0.6rem;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+.hours-dow {
+  font-family: var(--font-sans);
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+}
+.hours-date {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+.hours-status {
+  font-family: var(--font-sans);
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 0.1rem;
+}
+.hours-time {
+  font-family: var(--font-sans);
+  font-size: 0.55rem;
+  line-height: 1.15;
+  color: var(--color-ink);
+  opacity: 0.72;
+  margin-top: 0.05rem;
+}
+.hours-day.is-open {
+  background: rgb(198 228 217 / 0.4);
+}
+.hours-day.is-open .hours-status {
+  color: #367257;
+}
+.hours-day.is-closed {
+  background: rgb(236 230 221 / 0.6);
+}
+.hours-day.is-closed .hours-dow,
+.hours-day.is-closed .hours-date {
+  opacity: 0.55;
+}
+.hours-day.is-closed .hours-status {
+  color: #6c665d;
+}
+.hours-day.is-today {
+  outline: 1.5px solid var(--color-ink);
+  outline-offset: 0;
+}
+.hours-legend {
+  display: flex;
+  gap: 1.2rem;
+  margin-top: clamp(1rem, 2.5vw, 1.4rem);
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+}
+.hours-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.hours-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 0.25rem;
+}
+.hours-swatch.is-open {
+  background: rgb(198 228 217 / 0.9);
+}
+.hours-swatch.is-closed {
+  background: rgb(236 230 221 / 0.95);
+}
+
+@media (max-width: 560px) {
+  .hours-grid {
+    gap: 0.28rem;
+  }
+  .hours-day {
+    min-height: 4.6rem;
+    border-radius: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hours-fab-ring {
+    animation: none;
+    box-shadow: 0 0 0 2px rgb(198 228 217 / 0.75);
+  }
+  .hours-scrim,
+  .hours-card {
+    transition: none;
+  }
+  .hours-card {
+    translate: 0 0;
+    scale: 1;
+  }
+}

@@ -20,6 +20,7 @@
   <script src="products.js" defer></script>
   <script src="assets/js/catalog.js" defer></script>
   <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/popup-calendar.js" defer></script>
 </head>
 <body class="font-sans">
   <div id="loader" class="loader" aria-hidden="true">
@@ -139,6 +140,39 @@
       <ul id="collection-grid" class="index-grid"></ul>
     </div>
   </section>
+
+  <!-- Pop-up shop hours: a floating button that opens a two-week open/closed calendar. -->
+  <button id="hours-fab" type="button" class="hours-fab glass" aria-haspopup="dialog" aria-controls="hours-dialog" aria-expanded="false" aria-label="Pop-up shop hours">
+    <span class="hours-fab-ring" aria-hidden="true"></span>
+    <svg class="hours-fab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4.5" width="18" height="16" rx="2.5"/>
+      <path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
+      <circle cx="8.5" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="15.5" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="8.5" cy="16.8" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/>
+    </svg>
+  </button>
+
+  <div id="hours-dialog" class="hours-dialog" role="dialog" aria-modal="true" aria-labelledby="hours-title" aria-describedby="hours-sub" hidden>
+    <div class="hours-scrim" data-hours-close></div>
+    <div class="hours-card glass" role="document">
+      <button id="hours-close" type="button" class="hours-close" aria-label="Close" data-hours-close>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <header class="hours-head">
+        <p class="hours-kicker">Titan Student Union · CSUF</p>
+        <h2 id="hours-title" class="hours-title">Pop-Up Shop Hours</h2>
+        <p id="hours-sub" class="hours-sub">When the HUG Atelier pop-up is open over the next two weeks.</p>
+      </header>
+      <div id="hours-weeks" class="hours-weeks"></div>
+      <ul class="hours-legend">
+        <li class="hours-legend-item"><span class="hours-swatch is-open" aria-hidden="true"></span>Open</li>
+        <li class="hours-legend-item"><span class="hours-swatch is-closed" aria-hidden="true"></span>Closed</li>
+      </ul>
+    </div>
+  </div>
 
   <noscript><p class="fixed inset-0 grid place-items-center text-xs tracking-[0.3em] uppercase text-taupe">Turn on JavaScript to view the collection.</p></noscript>
 </body>
