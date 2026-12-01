@@ -13,10 +13,10 @@
   const PAD = 0.22; // room round the portrait for the glow and the particles
   const N = 140; // points round the rift's edge
   const COLORS = [
-    [80, 160, 255],
     [120, 214, 255],
-    [70, 110, 255],
-    [214, 238, 255],
+    [150, 120, 255],
+    [90, 160, 255],
+    [230, 244, 255],
   ];
 
   const canvas = document.createElement("canvas");
@@ -30,39 +30,50 @@
   let seed = 20261201;
   const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
-  // The tear: a tall diamond, sharp at the top and bottom and widest a little above the
-  // middle (where the face is), its edges rough and uneven, with a handful of shards and
-  // cracks where it has torn further. Each point breathes on its own slow timing.
+  // The tear, after the rifts in Fortnite: a tall slit hanging in the air, its sides curved
+  // and leaning a little, pointed at the top and bottom. The rim is cracked all the way
+  // round in small sharp teeth of uneven size, a few deeper notches bite in, and energy
+  // cracks branch off it into the dark. Each point breathes on its own slow timing.
   const waves = [
-    [2, 0.018, rand() * 6.28],
-    [3, 0.014, rand() * 6.28],
-    [5, 0.011, rand() * 6.28],
-    [9, 0.008, rand() * 6.28],
+    [1.5, 0.018, rand() * 6.28],
+    [3, 0.012, rand() * 6.28],
+    [6, 0.007, rand() * 6.28],
   ];
-  const tears = new Map();
-  for (let k = 0; k < 9; k++) {
-    const at = Math.floor(rand() * N);
-    const out = rand() < 0.6; // most shards reach out; some crack inward
-    const depth = (out ? 1 : -1) * (0.035 + rand() * 0.06);
-    const wide = 1 + Math.floor(rand() * 3);
-    for (let j = -wide; j <= wide; j++) {
-      const i = (at + j + N) % N;
-      tears.set(i, (tears.get(i) || 0) + depth * (1 - Math.abs(j) / (wide + 1)));
+  const shard = new Array(N).fill(0);
+  {
+    let i = 0;
+    let from = 0;
+    while (i < N) {
+      const run = 2 + Math.floor(rand() * 7);
+      const to = rand() < 0.18 ? -(0.03 + rand() * 0.05) : (rand() - 0.3) * 0.07;
+      for (let j = 0; j < run && i < N; j++, i++) shard[i] = from + ((to - from) * (j + 1)) / run;
+      from = to;
     }
   }
   const pts = [];
   for (let i = 0; i < N; i++) {
-    const a = (i / N) * Math.PI * 2 - Math.PI / 2;
-    const c = Math.cos(a);
-    const s = Math.sin(a);
-    const m = 1.15; // just past a straight-sided diamond
-    const r = 1 / Math.pow(Math.pow(Math.abs(c), m) + Math.pow(Math.abs(s), m), 1 / m);
-    let jag = waves.reduce((t, [f, amp, ph]) => t + amp * Math.sin(f * a + ph), 0);
-    jag += (rand() - 0.5) * 0.02 + (tears.get(i) || 0);
-    // The tips pull out into long, sharp points.
-    const tip = Math.max(0, Math.abs(s) - 0.93) / 0.07;
-    jag += tip * tip * 0.07;
-    pts.push({ c: c * r, s: s * r, jag, ph: rand() * Math.PI * 2, sp: 0.4 + rand() * 0.8 });
+    const t = i / N;
+    const side = t < 0.5 ? 1 : -1; // right side top to bottom, then left side bottom to top
+    const v = t < 0.5 ? t * 2 : 2 - t * 2;
+    const taper = Math.sin(Math.PI * v); // 0 at the tips, 1 at the middle
+    let jag = waves.reduce((acc, [fq, amp, ph]) => acc + amp * Math.sin(fq * Math.PI * 2 * v + ph + (side > 0 ? 0 : 2)), 0);
+    jag += shard[i] * Math.min(1, taper * 2.2); // shards, fading out toward the clean tips
+    jag += (rand() - 0.5) * 0.006 * taper;
+    pts.push({ side, v, taper, jag, ph: rand() * Math.PI * 2, sp: 0.5 + rand() * 1.2 });
+  }
+  // Energy cracks running off the rim: short zigzag branches, each flickering on its own.
+  const branches = [];
+  for (let k = 0; k < 7; k++) {
+    const at = Math.floor((0.08 + rand() * 0.34 + (k % 2) * 0.5) * N);
+    const segs = [];
+    let ang = (rand() - 0.5) * 1.2;
+    const n = 3 + Math.floor(rand() * 3);
+    const len = 0.08 + rand() * 0.1;
+    for (let j = 0; j < n; j++) {
+      ang += (rand() - 0.5) * 1.3;
+      segs.push({ ang, len: len / n });
+    }
+    branches.push({ at, segs, ph: rand() * 6.28, sp: 0.6 + rand() * 1.4 });
   }
 
   let W = 0;
@@ -89,8 +100,10 @@
 
   function edge(t) {
     shape = pts.map((p) => {
-      const k = 1 + p.jag + (still.matches ? 0 : 0.012 * Math.sin(t * 0.0009 * p.sp + p.ph));
-      return { u: 0.5 + 0.5 * p.c * k, v: 0.4 + (p.s < 0 ? 0.42 : 0.6) * p.s * k };
+      const breathe = still.matches ? 0 : 0.008 * Math.sin(t * 0.0011 * p.sp + p.ph);
+      const half = (0.44 * Math.pow(p.taper, 0.95) + p.jag) * Math.min(1, p.taper * 3) + breathe;
+      const lean = 0.07 * (0.5 - p.v); // the top leans right, the bottom left
+      return { u: 0.5 + lean + p.side * Math.max(0.002, half), v: -0.09 + 1.16 * p.v };
     });
     img.style.clipPath = "polygon(" + shape.map((q) => `${(q.u * 100).toFixed(2)}% ${(q.v * 100).toFixed(2)}%`).join(",") + ")";
   }
@@ -99,27 +112,45 @@
     g.beginPath();
     shape.forEach((q, i) => (i ? g.lineTo(cx(q.u), cy(q.v)) : g.moveTo(cx(q.u), cy(q.v))));
     g.closePath();
-    const shift = still.matches ? 0 : (t / 6000) % 1;
-    const gr = g.createLinearGradient(cx(0), cy(0), cx(1), cy(1));
-    gr.addColorStop(0, "rgba(90,150,255,0.95)");
-    gr.addColorStop((0.35 + shift * 0.3) % 1, "rgba(130,220,255,0.95)");
-    gr.addColorStop(1, "rgba(80,110,255,0.95)");
-    g.lineJoin = "round";
-    g.shadowColor = "rgba(70,150,255,0.85)";
-    g.shadowBlur = 30;
-    g.strokeStyle = "rgba(60,130,255,0.22)";
-    g.lineWidth = 14;
+    const pulse = still.matches ? 1 : 0.85 + 0.15 * Math.sin(t / 900);
+    g.lineJoin = "miter";
+    g.shadowColor = "rgba(120,80,255,0.9)";
+    g.shadowBlur = 38 * pulse;
+    g.strokeStyle = "rgba(110,80,255,0.28)";
+    g.lineWidth = 16;
     g.stroke();
-    g.shadowBlur = 8;
-    g.globalAlpha = 0.85;
-    g.strokeStyle = gr;
-    g.lineWidth = 1.6;
+    g.shadowColor = "rgba(90,200,255,0.95)";
+    g.shadowBlur = 14;
+    g.strokeStyle = "rgba(110,215,255,0.9)";
+    g.lineWidth = 2.6;
     g.stroke();
+    g.shadowBlur = 4;
+    g.strokeStyle = "rgba(240,250,255,0.95)";
+    g.lineWidth = 1;
+    g.stroke();
+    // The cracks, from wherever their point on the rim is this frame.
+    for (const b of branches) {
+      const q = shape[b.at];
+      const side = pts[b.at].side;
+      let x = cx(q.u);
+      let y = cy(q.v);
+      const flick = still.matches ? 0.8 : Math.max(0, Math.sin(t / 700 * b.sp + b.ph)) * 0.6 + 0.4;
+      g.globalAlpha = flick;
+      g.beginPath();
+      g.moveTo(x, y);
+      for (const sg of b.segs) {
+        x += Math.cos(sg.ang) * sg.len * W * side;
+        y += Math.sin(sg.ang) * sg.len * W;
+        g.lineTo(x, y);
+      }
+      g.shadowColor = "rgba(100,190,255,0.95)";
+      g.shadowBlur = 12;
+      g.strokeStyle = "rgba(160,225,255,0.85)";
+      g.lineWidth = 1.6;
+      g.stroke();
+    }
     g.globalAlpha = 1;
     g.shadowBlur = 0;
-    g.strokeStyle = "rgba(230,244,255,0.6)";
-    g.lineWidth = 0.6;
-    g.stroke();
   }
 
   // A particle leaves a random point on the edge, outward, slowly.
