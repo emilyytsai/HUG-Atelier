@@ -2280,8 +2280,8 @@ footer.closing::after {
 /* Home: longer, so the descriptor lights up word by word as the page scrolls, like the
    About statement. The content starts in the first screen. */
 #top {
-  --h: 1.75;
-  min-height: 175svh;
+  --h: 1.12;
+  min-height: 112svh;
 }
 #top .hero__wrap {
   justify-content: flex-start;
@@ -2869,7 +2869,7 @@ html.menu-open #nav .dock {
   width: 100%;
   max-width: calc(1280px + 2 * var(--gut));
   margin: 0 auto;
-  padding: clamp(56px, 10vh, 120px) var(--gut);
+  padding: clamp(112px, 16vh, 180px) var(--gut) clamp(56px, 10vh, 120px);
 }
 @media (min-width: 900px) {
   #asi .press {

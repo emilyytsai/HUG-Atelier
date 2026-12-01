@@ -186,7 +186,7 @@
   const GROW = 2.4; // a hovered poster grows this many times over
   const FILL = 0.84; // but never past this share of the screen's height
   const FZ = n * 0.82; // zoom that fills the screen with one semester
-  const HOME = { yaw: -3, pitch: 60, zoom: 0.95, mz: 1, px: 0, py: 190, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.56, op: 1 };
+  const HOME = { yaw: -3, pitch: 60, zoom: 0.95, mz: 1, px: 0, py: 120, fx: 0, fy: 0, fz: 0, zk: 1, cs: 0.56, op: 1 };
   const tgt = { ...HOME };
   const cur = { ...HOME, pitch: 80, py: 200, op: 0 };
   let L = 1000; // length of the path, set from the stage width
