@@ -2156,7 +2156,7 @@ html[data-tone="light"] .nav {
   width: clamp(220px, 28vw, 400px);
   aspect-ratio: 4 / 5;
   padding: 0;
-  border-radius: 22px;
+  border-radius: 12px;
   overflow: hidden;
   cursor: zoom-in;
   box-shadow:
@@ -3090,29 +3090,6 @@ html.case-open .space {
    turn the constellation upright without it being cut off. */
 #asi.has-model .stage__pin {
   height: clamp(820px, 140svh, 1500px);
-}
-
-/* The portrait sits in a rift (rift.js): no box, no rounded corners. The tear is a
-   clip on the photo; its glowing edge and particles are drawn on a canvas round it. */
-.hero__photo.is-rift,
-.hero__photo.is-rift:hover {
-  overflow: visible;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.hero__photo.is-rift img {
-  position: relative;
-  z-index: 1;
-}
-.rift__fx {
-  position: absolute;
-  top: -22%;
-  left: -22%;
-  z-index: 2;
-  width: 144%;
-  height: 144%;
-  pointer-events: none;
 }
 
 /* Projects: two by two, and bigger. */
