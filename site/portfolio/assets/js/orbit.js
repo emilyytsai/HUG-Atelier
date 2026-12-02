@@ -272,6 +272,8 @@
   const hg = shipC.getContext("2d");
   let shipW = 0;
   const ship = { at: null, spot: spot(), x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, dir: 0, burn: 0, size: 1, len: 1, fly: null };
+  const shuttle = new Image();
+  shuttle.src = DIR + "shuttle.png";
   const puffs = []; // exhaust
   let chosen = null; // the planet clicked, until the page gets there
   let chosenBy = 0;
@@ -404,42 +406,9 @@
       hg.quadraticCurveTo(2.4, len * 0.45, 2, -2.5);
       hg.fill();
     }
-    // Fins, which are also its legs.
-    hg.fillStyle = "#c2407f";
-    for (const m of [-1, 1]) {
-      hg.beginPath();
-      hg.moveTo(m * 2.8, -9);
-      hg.quadraticCurveTo(m * 6.4, -6, m * 5.6, 0);
-      hg.lineTo(m * 4.2, 0);
-      hg.quadraticCurveTo(m * 4, -2.8, m * 2.2, -3);
-      hg.fill();
-    }
-    const body = hg.createLinearGradient(-4, 0, 4, 0);
-    body.addColorStop(0, "#ffffff");
-    body.addColorStop(0.5, "#dfe3f0");
-    body.addColorStop(1, "#7f86a3");
-    hg.fillStyle = body;
-    hg.beginPath();
-    hg.moveTo(0, -21);
-    hg.bezierCurveTo(4.6, -16, 4.8, -8, 2.4, -2.4);
-    hg.lineTo(-2.4, -2.4);
-    hg.bezierCurveTo(-4.8, -8, -4.6, -16, 0, -21);
-    hg.fill();
-    hg.fillStyle = "#c2407f";
-    hg.beginPath();
-    hg.moveTo(0, -21);
-    hg.quadraticCurveTo(2.2, -18.8, 2.9, -16.4);
-    hg.quadraticCurveTo(0, -15.6, -2.9, -16.4);
-    hg.quadraticCurveTo(-2.2, -18.8, 0, -21);
-    hg.fill();
-    hg.fillStyle = "#2a3358";
-    hg.beginPath();
-    hg.arc(0, -11.6, 1.9, 0, Math.PI * 2);
-    hg.fill();
-    hg.fillStyle = "#8fdcff";
-    hg.beginPath();
-    hg.arc(-0.2, -11.8, 1.2, 0, Math.PI * 2);
-    hg.fill();
+    // The shuttle's picture is 80 by 140, its engines at the foot of it.
+    hg.imageSmoothingQuality = "high";
+    if (shuttle.complete && shuttle.naturalWidth) hg.drawImage(shuttle, -8.4, -29, 16.8, 29.4);
     hg.restore();
   }
 
