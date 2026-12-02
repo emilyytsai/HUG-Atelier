@@ -6,7 +6,6 @@
  * the ship is flying.
  * A small ship stands on the planet of the section in view; go to another and it takes
  * off, flies over and lands there, the menu staying open until it is down.
- * Scroll to another section with the menu shut and it opens by itself to show the trip.
  * The ship is a solid model, turned and lit in 3D, and goes round with the ground it is on.
  * Each ball is a real surface map wrapped on a sphere, turned and lit from the sun.
  * Maps: Solar System Scope, CC BY 4.0. Nothing runs while the menu is shut but the sun.
@@ -957,14 +956,13 @@
   let ballAt = 0;
   let raf = 0;
 
-  const held = () => root.classList.contains("menu-open") || (mouse.matches && dock.matches(":hover")) || !!dock.querySelector(":focus-visible"); // by someone, not by itself
-  const wants = () => performance.now() < stay || held();
+  const wants = () => performance.now() < stay || root.classList.contains("menu-open") || (mouse.matches && dock.matches(":hover")) || !!dock.querySelector(":focus-visible");
   function check() {
     const now = wants();
-    toggle.setAttribute("aria-expanded", String(held()));
     if (now === open) return;
     open = now;
     dock.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
     // Every planet comes in to its own place. One still in view on its way out (the pointer
     // left and came straight back) just carries on from where it is.
     orbs.forEach((o) => {
@@ -981,7 +979,7 @@
     });
     // The ship is wherever it was left; if the page has moved on since, it flies after it.
     if (open && !ship.at && !ship.fly) {
-      ship.at = section || here();
+      ship.at = here();
       ship.spot = spot(ship.at);
       ship.q = pad(ship.at, ship.spot).q;
       ship.w = [0, 0, 0];
@@ -989,33 +987,6 @@
     since = 0;
     wake();
   }
-
-  // The page has come to another section by scrolling, and stopped there a moment: the menu
-  // opens, the ship flies over, and it shuts again once it is down.
-  let section = null; // the planet of the last section it stopped in
-  let settle = 0;
-  function arrived() {
-    const o = orbs.find((x) => x.el.getAttribute("aria-current") === "true");
-    if (!o || o === section) return;
-    const busy = chosen || (ship.fly && ship.fly.page); // picked from the menu: already on its way
-    const quiet = still.matches || document.hidden || root.classList.contains("case-open") || root.classList.contains("reel-open");
-    if (section && !busy && !quiet && o.ready) {
-      if (open && ship.fly) {
-        if (ship.fly.to !== o) launch(o);
-      } else if (!open && (ship.fly ? ship.fly.to : ship.at || section) !== o) {
-        stay = performance.now() + 2500; // the launch makes it last until the landing
-        setTimeout(check, 2550);
-        check();
-      }
-    }
-    section = o;
-  }
-  const moved = new MutationObserver(() => {
-    clearTimeout(settle);
-    settle = setTimeout(arrived, 260);
-  });
-  orbs.forEach((o) => moved.observe(o.el, { attributes: true, attributeFilter: ["aria-current"] }));
-  settle = setTimeout(arrived, 600);
 
   // The sun, clicked while the menu is open: every planet gathers speed, goes on round its
   // orbit and slows down again in its own place.
@@ -1031,7 +1002,7 @@
   dock.addEventListener(
     "click",
     (e) => {
-      if (!open || !held() || !e.target.closest("#nav-toggle")) return;
+      if (!open || !e.target.closest("#nav-toggle")) return;
       e.stopPropagation(); // it is open already: this is not the tap that opens it
       gather();
     },
@@ -1112,7 +1083,7 @@
       ship.spot = spot(goalAt);
       ship.q = pad(goalAt, ship.spot).q;
     }
-    if (!still.matches && open && since > (held() ? 1.2 : 0.95) && !ship.fly && ship.at !== goalAt) launch(goalAt);
+    if (!still.matches && open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
     calm = open && !ship.fly && !quick && since > 2 && heat < 0.004 && !puffs.length && orbs.every((o) => o.gap < 0.3 && Math.abs(o.grow - (pointed === o ? 1 : 0)) < 0.01);
     moveShip(dt);
     glowing(dt, t);
