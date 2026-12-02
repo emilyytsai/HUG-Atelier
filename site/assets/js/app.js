@@ -158,8 +158,23 @@
   }
 
   const missing = new Set();
+  // The rows and the index show photos about 300px wide, so they load a 640px copy from
+  // assets/products/thumbs/ instead of the full photo. A piece added without a thumb
+  // quietly falls back to its full photo.
+  const thumbOf = (src) => (typeof src === "string" && src.startsWith("assets/products/") && !src.includes("/orbit/") ? src.replace("assets/products/", "assets/products/thumbs/") : src);
+  function setThumb(img, src) {
+    const small = thumbOf(src);
+    img.loading = "lazy";
+    if (small !== src) img.dataset.full = src;
+    img.src = small;
+  }
+
   function watchImage(img) {
     img.addEventListener("error", () => {
+      if (img.dataset.full && img.getAttribute("src") !== img.dataset.full) {
+        img.src = img.dataset.full; // no thumb yet: use the full photo
+        return;
+      }
       img.parentElement.classList.add("is-missing");
       const src = img.getAttribute("src");
       if (missing.has(src)) return;
@@ -192,6 +207,7 @@
     img.draggable = false;
     img.decoding = "async";
     if (k < 3) img.fetchPriority = k === 0 ? "high" : "auto";
+    else img.loading = "lazy";
     watchImage(img);
     frame.append(img);
     button.append(frame);
@@ -566,6 +582,7 @@
 
     function frame(now) {
       raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0;
+      if (document.body.classList.contains("hours-locked")) return; // the hours panel covers it: hold still
       const dt = last ? Math.min(now - last, 50) / 1000 : 1 / 60;
       last = now;
       const stage = el.stage.getBoundingClientRect();
@@ -1264,7 +1281,7 @@
     img.draggable = false;
     img.decoding = "async";
     watchImage(img);
-    img.src = piece.images[0];
+    setThumb(img, piece.images[0]);
     frame.append(img);
     const name = document.createElement("span");
     name.className = "card-name";
@@ -1300,7 +1317,7 @@
     img.draggable = false;
     img.decoding = "async";
     watchImage(img);
-    img.src = piece.images[0];
+    setThumb(img, piece.images[0]);
     frame.append(img);
     const name = document.createElement("span");
     name.className = "card-name";
@@ -1769,7 +1786,7 @@
           img.draggable = false;
           img.decoding = "async";
           watchImage(img);
-          img.src = piece.images[0];
+          setThumb(img, piece.images[0]);
           frame.append(img);
           const name = document.createElement("span");
           name.className = "index-name";
@@ -1884,7 +1901,7 @@
         img.draggable = false;
         img.decoding = "async";
         watchImage(img);
-        img.src = piece.images[0];
+        setThumb(img, piece.images[0]);
         frame.append(img);
         const name = document.createElement("span");
         name.className = "index-name";
@@ -2517,7 +2534,7 @@
       navigator.serviceWorker
         .register(workerUrl)
         .then(() => navigator.serviceWorker.ready)
-        .then((reg) => reg.active && reg.active.postMessage({ type: "precache", urls: allImages }))
+        .then((reg) => reg.active && reg.active.postMessage({ type: "precache", urls: [...allImages, ...new Set(pieces.map((p) => thumbOf(p.images[0])))] }))
         .catch(() => {});
     });
   }

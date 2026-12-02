@@ -6,7 +6,7 @@
  *
  * Bump VERSION after large changes to clear old copies on every device.
  */
-const VERSION = "v23";
+const VERSION = "v24";
 const SHELL = `hug-shell-${VERSION}`;
 const MEDIA = `hug-media-${VERSION}`;
 
@@ -54,7 +54,7 @@ self.addEventListener("message", (event) => {
   const data = event.data;
   if (!data || data.type !== "precache" || !Array.isArray(data.urls)) return;
   const urls = data.urls
-    .slice(0, 200)
+    .slice(0, 400)
     .map((u) => {
       try {
         return new URL(u, self.location.href);
