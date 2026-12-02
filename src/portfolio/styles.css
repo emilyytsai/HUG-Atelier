@@ -2744,11 +2744,18 @@ footer.closing::before {
   }
 }
 
-/* ================================================================ nav: one icon */
-/* One icon in the corner, no box. Hover, keyboard focus or a tap lets the section links
-   drift down out of it, each hanging at its own offset and bobbing on its own timing. */
+/* ================================================================ nav: solar system */
+/* The sun sits in the corner with a quarter of it showing. Hover, keyboard focus or a tap
+   brings it out a little, and the planets swing in round it and slow to a stop: one per
+   section. Every distance is in --u, so the whole system scales together. */
+@property --a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 #nav.nav--dock {
-  inset: 18px auto auto max(18px, calc(var(--gut) - 6px));
+  --u: 1px;
+  inset: 0 auto auto 0;
   width: auto;
   height: auto;
   background: none !important;
@@ -2757,178 +2764,338 @@ footer.closing::before {
   -webkit-backdrop-filter: none;
   color: #f2f1fb;
 }
+@media (min-width: 1024px) {
+  #nav.nav--dock {
+    --u: 1.15px;
+  }
+}
 #nav .dock {
   position: relative;
-  width: 44px;
+  width: 64px;
+  height: 64px;
 }
-/* Soft dark behind the open links so they read over the page: no edges, it fades to nothing. */
+/* The dark sky behind the open system, with the orbits drawn on it. */
 #nav .dock::before {
   content: "";
   position: absolute;
-  top: -80px;
-  left: -130px;
+  top: 0;
+  left: 0;
   z-index: -1;
-  width: 460px;
-  height: 560px;
-  background: radial-gradient(closest-side, rgb(4 2 8 / 0.94) 0%, rgb(4 2 8 / 0.86) 45%, rgb(4 2 8 / 0) 100%);
+  width: calc(500 * var(--u));
+  height: calc(500 * var(--u));
+  background:
+    radial-gradient(circle at 0 0, transparent calc(128 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(128 * var(--u)), transparent calc(128 * var(--u) + 1px)),
+    radial-gradient(circle at 0 0, transparent calc(166 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(166 * var(--u)), transparent calc(166 * var(--u) + 1px)),
+    radial-gradient(circle at 0 0, transparent calc(226 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(226 * var(--u)), transparent calc(226 * var(--u) + 1px)),
+    radial-gradient(circle at 0 0, transparent calc(298 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(298 * var(--u)), transparent calc(298 * var(--u) + 1px)),
+    radial-gradient(circle at 0 0, transparent calc(348 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(348 * var(--u)), transparent calc(348 * var(--u) + 1px)),
+    radial-gradient(circle calc(500 * var(--u)) at 0 0, rgb(4 2 8 / 0.95) 0%, rgb(4 2 8 / 0.9) 66%, rgb(4 2 8 / 0) 100%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 360ms var(--m-ease);
+  transition: opacity 500ms var(--m-ease);
 }
-#nav .dock__icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: #f2f1fb;
+#nav .dock .dock__icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 0 0 64px 0;
   cursor: pointer;
-  filter: drop-shadow(0 0 5px rgb(4 2 8 / 0.9)) drop-shadow(0 0 10px rgb(150 90 255 / 0.6));
 }
-#nav .dock__icon .mark__stack {
-  width: 20px;
+#nav .dock__icon::before {
+  content: "";
+  position: absolute;
+  top: -54px;
+  left: -54px;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 58%, rgb(255 250 220 / 0.75) 0 4%, transparent 14%),
+    radial-gradient(circle at 56% 80%, rgb(255 120 30 / 0.5) 0 3%, transparent 12%),
+    radial-gradient(circle, #fffbe6 0%, #ffe48a 36%, #ffb53a 64%, #ff7a1c 88%, #f4560f 100%);
+  box-shadow:
+    0 0 14px rgb(255 214 120 / 0.9),
+    0 0 42px rgb(255 160 50 / 0.6),
+    0 0 90px rgb(255 110 30 / 0.35);
+  transition: scale 700ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+/* A halo that breathes. */
+#nav .dock__icon::after {
+  content: "";
+  position: absolute;
+  top: -110px;
+  left: -110px;
+  z-index: -1;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 180 70 / 0.5), rgb(255 130 40 / 0.16) 60%, transparent);
+  pointer-events: none;
+  animation: sun-breathe 5s ease-in-out infinite;
+}
+@keyframes sun-breathe {
+  50% {
+    scale: 1.14;
+    opacity: 0.65;
+  }
 }
 #nav .dock__links {
   position: absolute;
-  inset: 100% auto auto 0;
-  z-index: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 2px;
-  width: max-content;
-  padding: 4px 28px 20px 0;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  display: block;
+  width: calc(420 * var(--u));
+  height: calc(420 * var(--u));
+  padding: 0;
+  border-radius: 0 0 100% 0;
   background: none;
-  color: #f2f1fb;
-  font-size: 1.0625rem;
+  font-size: 0.875rem;
   letter-spacing: 0;
-  white-space: nowrap;
   visibility: hidden;
   opacity: 1;
   transform: none;
-  transition: visibility 0s 380ms;
+  pointer-events: none;
+  transition: visibility 0s 520ms;
 }
-#nav .dock__links a {
+#nav .orb {
+  --a: calc(var(--rest) - 160deg); /* waiting out of sight, behind the corner */
+  position: absolute;
+  top: calc(var(--s) / -2);
+  left: -42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 84px;
   min-height: 44px;
-  margin-left: var(--x);
-  padding: 0 12px;
+  padding: 0 0 4px;
+  color: #f2f1fb;
+  font-weight: 500;
+  line-height: 1.2;
+  text-shadow: 0 0 8px rgb(4 2 8 / 1);
   opacity: 0;
-  transform: translateY(calc(-16px - var(--i) * 10px));
-  text-shadow: 0 0 10px rgb(4 2 8 / 0.9);
+  transform-origin: 42px calc(var(--s) / 2);
+  transform: rotate(var(--a)) translateX(calc(var(--r) * var(--u))) rotate(calc(-1 * var(--a)));
   transition:
-    opacity 260ms var(--m-ease),
-    transform 420ms var(--m-ease),
-    text-shadow 260ms var(--m-ease);
-  animation: nav-float 8s ease-in-out infinite paused;
+    --a 520ms cubic-bezier(0.6, 0, 0.9, 0.5),
+    opacity 420ms ease 80ms;
 }
-#nav .dock__links a:nth-child(1) {
-  --x: 0px;
+#nav .orb--earth {
   --i: 0;
-  animation-duration: 7.5s;
-  animation-delay: 0s;
+  --r: 128;
+  --rest: 64deg;
+  --s: calc(32 * var(--u));
+  --spin: 16s;
 }
-#nav .dock__links a:nth-child(2) {
-  --x: 12px;
+#nav .orb--moon {
   --i: 1;
-  animation-duration: 8.6s;
-  animation-delay: -2.1s;
+  --r: 166;
+  --rest: 17deg;
+  --s: calc(20 * var(--u));
+  --spin: 26s;
 }
-#nav .dock__links a:nth-child(3) {
-  --x: 4px;
+#nav .orb--mars {
   --i: 2;
-  animation-duration: 7.9s;
-  animation-delay: -4.4s;
+  --r: 226;
+  --rest: 47deg;
+  --s: calc(26 * var(--u));
+  --spin: 18s;
 }
-#nav .dock__links a:nth-child(4) {
-  --x: 17px;
+#nav .orb--jupiter {
   --i: 3;
-  animation-duration: 9.2s;
-  animation-delay: -1.2s;
+  --r: 298;
+  --rest: 71deg;
+  --s: calc(54 * var(--u));
+  --spin: 11s;
 }
-#nav .dock__links a:nth-child(5) {
-  --x: 7px;
+#nav .orb--saturn {
   --i: 4;
-  animation-duration: 8.2s;
-  animation-delay: -5.6s;
+  --r: 348;
+  --rest: 30deg;
+  --s: calc(40 * var(--u));
+  --spin: 13s;
 }
-#nav .dock__links a::after {
+#nav .orb::after {
   display: none;
 }
-/* Uses translate, so it adds to the transform that brings the link in. */
-@keyframes nav-float {
-  0%,
-  100% {
-    translate: 0 0;
+/* A planet: a ball with its surface sliding across it, lit from the sun's side. */
+.orb__ball {
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  transition: scale 300ms var(--m-ease);
+}
+.orb__ball i {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--glow);
+}
+.orb__ball i::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100% 0 0;
+  background-size: 50% 100%;
+  animation: orb-spin var(--spin) linear infinite paused;
+}
+.orb__ball i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 26% 24%, rgb(255 255 255 / 0.28) 0%, transparent 34%, rgb(0 0 0 / 0.35) 66%, rgb(0 0 0 / 0.82) 100%);
+}
+@keyframes orb-spin {
+  to {
+    transform: translateX(-50%);
   }
-  30% {
-    translate: 3px -3px;
-  }
-  65% {
-    translate: -2px 3px;
-  }
+}
+.orb--earth {
+  --glow: rgb(90 170 255 / 0.65);
+}
+.orb--earth i::before {
+  background-color: #1f6fd6;
+  background-image:
+    radial-gradient(ellipse 34% 7% at 60% 22%, rgb(255 255 255 / 0.85) 60%, transparent),
+    radial-gradient(ellipse 30% 6% at 34% 66%, rgb(255 255 255 / 0.75) 60%, transparent),
+    radial-gradient(ellipse 18% 26% at 28% 36%, #3fa35a 80%, transparent),
+    radial-gradient(ellipse 11% 22% at 38% 70%, #4aa852 80%, transparent),
+    radial-gradient(ellipse 20% 20% at 74% 40%, #58a04c 80%, transparent),
+    radial-gradient(ellipse 10% 11% at 80% 74%, #b59a55 80%, transparent),
+    linear-gradient(#fff 0 6%, transparent 9% 93%, #fff 96%);
+}
+.orb--moon {
+  --glow: rgb(220 225 240 / 0.5);
+}
+.orb--moon i::before {
+  background-color: #c9ccd4;
+  background-image:
+    radial-gradient(circle at 24% 34%, #969aa6 0 9%, transparent 11%),
+    radial-gradient(circle at 46% 66%, #9da1ad 0 12%, transparent 14%),
+    radial-gradient(circle at 70% 28%, #a3a7b2 0 7%, transparent 9%),
+    radial-gradient(circle at 82% 64%, #9498a4 0 9%, transparent 11%);
+}
+.orb--mars {
+  --glow: rgb(255 120 70 / 0.55);
+}
+.orb--mars i::before {
+  background-color: #cf5a30;
+  background-image:
+    radial-gradient(ellipse 24% 12% at 32% 44%, #8f3518 70%, transparent),
+    radial-gradient(ellipse 16% 10% at 72% 62%, #9c3d1d 70%, transparent),
+    radial-gradient(ellipse 20% 9% at 62% 28%, #e58a58 70%, transparent),
+    linear-gradient(#f6e6da 0 7%, transparent 11%);
+}
+.orb--jupiter {
+  --glow: rgb(240 190 130 / 0.5);
+}
+.orb--jupiter i::before {
+  background-image:
+    radial-gradient(ellipse 13% 9% at 60% 66%, #b8452a 70%, #d98a5e 88%, transparent),
+    linear-gradient(#b99a7c 0%, #e9d6b8 13%, #c08a5c 22%, #f1e2c8 31%, #f1e2c8 40%, #a9683f 46%, #d9a878 54%, #f3e6cf 60%, #c99566 70%, #ead7b9 80%, #a98566 100%);
+}
+.orb--saturn {
+  --glow: rgb(240 215 150 / 0.45);
+}
+.orb--saturn i::before {
+  background-image: linear-gradient(#b89a63 0%, #ead9a8 22%, #d3b67c 38%, #f2e5bd 52%, #cdae74 68%, #e4cf9b 82%, #a88b58 100%);
+}
+/* Saturn's rings: one half behind the ball, the same ring again in front, cut to its lower half. */
+.orb--saturn .orb__ball::before,
+.orb--saturn .orb__ball::after {
+  content: "";
+  position: absolute;
+  inset: -48%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 60%, rgb(214 190 135 / 0.85) 62% 74%, rgb(120 100 66 / 0.5) 76% 78%, rgb(240 222 172 / 0.9) 80% 95%, transparent 98%);
+  transform: rotate(-20deg) scaleY(0.3);
+}
+.orb--saturn .orb__ball::after {
+  z-index: 2;
+  clip-path: inset(50% 0 0 0);
+}
+#nav .orb:is(:hover, :focus-visible) .orb__ball {
+  scale: 1.22;
+}
+#nav .orb:is(:hover, :focus-visible, [aria-current="true"]) .orb__name {
+  color: #ffe08a;
 }
 /* Open: hover with a mouse, keyboard focus, or a tap (portfolio.js sets menu-open). */
 @media (hover: hover) {
+  #nav .dock:hover .dock__icon::before {
+    scale: 1.32;
+  }
   #nav .dock:hover::before {
     opacity: 1;
   }
   #nav .dock:hover .dock__links {
     visibility: visible;
+    pointer-events: auto;
     transition-delay: 0s;
   }
-  #nav .dock:hover .dock__links a {
-    opacity: 0.82;
-    transform: none;
-    transition-delay: calc(var(--i) * 45ms);
-    animation-play-state: running;
-  }
-  #nav .dock:hover .dock__links a:is(:hover, :focus-visible, [aria-current="true"]) {
+  #nav .dock:hover .orb {
+    --a: var(--rest);
     opacity: 1;
+    transition:
+      --a 1.9s cubic-bezier(0.12, 0.78, 0.16, 1) calc(var(--i) * 70ms),
+      opacity 300ms ease calc(var(--i) * 70ms);
   }
+}
+#nav .dock:has(:focus-visible) .dock__icon::before {
+  scale: 1.32;
 }
 #nav .dock:has(:focus-visible)::before {
   opacity: 1;
 }
 #nav .dock:has(:focus-visible) .dock__links {
   visibility: visible;
+  pointer-events: auto;
   transition-delay: 0s;
 }
-#nav .dock:has(:focus-visible) .dock__links a {
-  opacity: 0.82;
-  transform: none;
-  transition-delay: calc(var(--i) * 45ms);
-  animation-play-state: running;
-}
-#nav .dock:has(:focus-visible) .dock__links a:is(:hover, :focus-visible, [aria-current="true"]) {
+#nav .dock:has(:focus-visible) .orb {
+  --a: var(--rest);
   opacity: 1;
+  transition:
+    --a 1.9s cubic-bezier(0.12, 0.78, 0.16, 1) calc(var(--i) * 70ms),
+    opacity 300ms ease calc(var(--i) * 70ms);
+}
+html.menu-open #nav .dock .dock__icon::before {
+  scale: 1.32;
 }
 html.menu-open #nav .dock::before {
   opacity: 1;
 }
 html.menu-open #nav .dock .dock__links {
   visibility: visible;
+  pointer-events: auto;
   transition-delay: 0s;
 }
-html.menu-open #nav .dock .dock__links a {
-  opacity: 0.82;
-  transform: none;
-  transition-delay: calc(var(--i) * 45ms);
+html.menu-open #nav .dock .orb {
+  --a: var(--rest);
+  opacity: 1;
+  transition:
+    --a 1.9s cubic-bezier(0.12, 0.78, 0.16, 1) calc(var(--i) * 70ms),
+    opacity 300ms ease calc(var(--i) * 70ms);
+}
+#nav .dock:is(:hover, :has(:focus-visible)) .orb__ball i::before,
+html.menu-open #nav .orb__ball i::before {
   animation-play-state: running;
 }
-html.menu-open #nav .dock .dock__links a:is(:hover, :focus-visible, [aria-current="true"]) {
-  opacity: 1;
-}
-#nav .dock__links a:hover,
-#nav .dock__links a:focus-visible,
-#nav .dock__links a[aria-current="true"] {
-  text-shadow:
-    0 0 10px rgb(4 2 8 / 0.9),
-    0 0 16px rgb(190 130 255 / 0.9);
-}
 @media (prefers-reduced-motion: reduce) {
-  #nav .dock__links a {
+  #nav .dock .orb {
+    --a: var(--rest);
+    transition: opacity 200ms;
+  }
+  #nav .dock__icon::after,
+  #nav .dock .orb__ball i::before {
     animation: none;
-    transition: none;
   }
 }
 html.menu-open:not(.case-lock):not(.reel-open) {

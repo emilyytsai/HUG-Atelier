@@ -57,16 +57,15 @@
   -->
   <header class="nav nav--dock" id="nav">
     <a class="skip" href="#asi">Skip to content</a>
+    <!-- The menu is a small solar system: the sun in the corner, a planet per section. -->
     <div class="dock">
-      <button type="button" class="dock__icon nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">
-        <span class="sr-only">Sections</span><span class="mark__stack" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
+      <button type="button" class="dock__icon nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links"><span class="sr-only">Sections</span></button>
       <nav class="nav__links dock__links" id="nav-links" aria-label="Sections">
-        <a href="#top">Roby Ho</a>
-        <a href="#asi">ASI</a>
-        <a href="#academics">Academics</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
+        <a class="orb orb--earth" href="#top"><span class="orb__ball" aria-hidden="true"><i></i></span><span class="orb__name">Roby Ho</span></a>
+        <a class="orb orb--moon" href="#asi"><span class="orb__ball" aria-hidden="true"><i></i></span><span class="orb__name">ASI</span></a>
+        <a class="orb orb--mars" href="#academics"><span class="orb__ball" aria-hidden="true"><i></i></span><span class="orb__name">Academics</span></a>
+        <a class="orb orb--jupiter" href="#projects"><span class="orb__ball" aria-hidden="true"><i></i></span><span class="orb__name">Projects</span></a>
+        <a class="orb orb--saturn" href="#contact"><span class="orb__ball" aria-hidden="true"><i></i></span><span class="orb__name">Contact</span></a>
       </nav>
     </div>
   </header>
