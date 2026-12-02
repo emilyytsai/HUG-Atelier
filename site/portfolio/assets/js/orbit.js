@@ -5,6 +5,7 @@
  * in at the other end of its orbit. Pointing at a planet holds them all still.
  * A small ship stands on the planet of the section in view; go to another and it takes
  * off, flies over and lands there, the menu staying open until it is down.
+ * The ship is a solid model, turned and lit in 3D, and goes round with the ground it is on.
  * Each ball is a real surface map wrapped on a sphere, turned and lit from the sun.
  * Maps: Solar System Scope, CC BY 4.0. Nothing runs while the menu is shut but the sun.
  */
@@ -84,7 +85,7 @@
     const el = dock.querySelector(".orb--" + name);
     const canvas = document.createElement("canvas");
     el.querySelector(".orb__ball").replaceChildren(canvas);
-    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, turn: 0, gap: 0, lag: 0, go: 1, away: 0, hold: 1, grow: 0, ready: false };
+    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, x: 0, y: 0, vx: 0, vy: 0, laps: 0, turn: 0, gap: 0, lag: 0, go: 1, away: 0, hold: 1, grow: 0, ready: false };
   });
   let unit = 1;
 
@@ -191,13 +192,19 @@
     o.g.putImageData(o.img, 0, 0);
   }
 
-  // Puts a planet on its orbit: an uneven circle, with a slow wander of its own.
-  function put(o, t) {
+  // A place on a planet's orbit: an uneven circle, with a slow wander of its own.
+  function place(o, th, t) {
     const wander = still.matches ? 0 : 1;
-    const a = (o.th + wander * 0.5 * Math.sin(t * 0.31 + o.i * 2.1)) * RAD;
+    const a = (th + wander * 0.5 * Math.sin(t * 0.31 + o.i * 2.1)) * RAD;
     const r = o.r * unit * (1 + o.ecc * Math.sin(a * 1.7 + o.i * 1.3)) + wander * 1.6 * Math.sin(t * 0.47 + o.i * 1.9);
-    const x = Math.cos(a) * r;
-    const y = Math.sin(a) * r;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  }
+  function put(o, t, dt, jumped) {
+    const [x, y] = place(o, o.th, t);
+    if (!jumped && dt > 0) {
+      o.vx = (x - o.x) / dt;
+      o.vy = (y - o.y) / dt;
+    }
     o.x = x;
     o.y = y;
     o.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(1 + 0.16 * o.grow).toFixed(3)})`;
@@ -328,42 +335,94 @@
 
   // ------------------------------------------------------------------ ship
   // Somewhere new on a planet each time: a real place on its surface, picked on the side
-  // facing us and a little to the left, so it has most of the near side still to cross.
-  const spot = (o) => ({
-    lat: (Math.random() < 0.78 ? -(14 + Math.random() * 44) : 12 + Math.random() * 18) * RAD, // below 0 is north
-    lon: (-72 + Math.random() * 92) * RAD - o.turn * Math.PI * 2,
-  });
+  // facing us and a little to the left, so it has most of the near side still to cross. The
+  // ship stands there with its back more or less to us.
+  function spot(o) {
+    const lat = (Math.random() < 0.78 ? -(14 + Math.random() * 44) : 12 + Math.random() * 18) * RAD; // below 0 is north
+    const lon = (-72 + Math.random() * 92) * RAD;
+    const face = Math.atan2(-Math.sin(lat) * Math.cos(lon), -Math.sin(lon)) + (Math.random() - 0.5) * 1.8;
+    return { lat, lon: lon - o.turn * Math.PI * 2, face };
+  }
   const shipC = document.createElement("canvas");
   shipC.className = "dock__ship";
   shipC.setAttribute("aria-hidden", "true");
   dock.append(shipC);
   const hg = shipC.getContext("2d");
   let shipW = 0;
-  const ship = { at: null, spot: null, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, dir: 0, w: 0, burn: 0, size: 1, len: 1, fly: null };
-  const shuttle = new Image();
-  shuttle.src = DIR + "shuttle.png";
+  // x right, y down, z toward us. q: how it is turned, a quaternion; w: how fast it turns.
+  const ship = { at: null, spot: null, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ax: 0, ay: 0, az: 0, q: [1, 0, 0, 0], w: [0, 0, 0], want: null, burn: 0, size: 1, fly: null };
   const puffs = []; // exhaust
   let chosen = null; // the planet clicked, until the page gets there
   let chosenBy = 0;
   let stay = 0; // the menu stays open until then
 
   const here = () => orbs.find((o) => o.el.getAttribute("aria-current") === "true") || ship.at || orbs[0];
-  // Where that place is right now: x, y on screen; a, the way the ship points standing there;
-  // k, how side-on we see it (0 straight at us); z below 0 when it is round the back.
+  // Where that place is right now, and how a ship standing on it is turned: both go round
+  // with the planet. n is straight up from the ground there.
   const pad = (o, sp) => {
-    const r = ((o.size * unit) / 2) * (1 + 0.16 * o.grow) - 0.5;
+    const r = ((o.size * unit) / 2) * (1 + 0.16 * o.grow);
     const lon = sp.lon + o.turn * Math.PI * 2;
-    const rx = Math.cos(sp.lat) * Math.sin(lon);
-    const ry = Math.sin(sp.lat);
     const c = Math.cos(o.tilt * RAD);
-    const n = Math.sin(o.tilt * RAD);
-    const X = rx * c - ry * n;
-    const Y = rx * n + ry * c;
-    return { x: o.x + X * r, y: o.y + Y * r, a: Math.atan2(Y, X), k: Math.hypot(X, Y), z: Math.cos(sp.lat) * Math.cos(lon), r };
+    const s = Math.sin(o.tilt * RAD);
+    const tip = (x, y, z) => [x * c - y * s, x * s + y * c, z];
+    const cl = Math.cos(sp.lat);
+    const sl = Math.sin(sp.lat);
+    const sn = Math.sin(lon);
+    const cn = Math.cos(lon);
+    const n = tip(cl * sn, sl, cl * cn);
+    const ce = Math.cos(sp.face);
+    const se = Math.sin(sp.face);
+    const back = tip(cn * ce - sl * sn * se, cl * se, -sn * ce - sl * cn * se);
+    return { x: o.x + n[0] * r, y: o.y + n[1] * r, z: n[2] * r, n, q: facing(n, back) };
   };
-  // Seen from above it looks shorter than side-on.
-  const stand = (k) => 0.5 + 0.5 * k;
-  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // The turn that puts the nose along n and the ship's back along b (square to n).
+  function facing(n, b) {
+    const r = cross(n, b);
+    const [m00, m10, m20] = r;
+    const [m01, m11, m21] = n;
+    const [m02, m12, m22] = b;
+    const tr = m00 + m11 + m22;
+    let q;
+    if (tr > 0) {
+      const k = Math.sqrt(tr + 1) * 2;
+      q = [k / 4, (m21 - m12) / k, (m02 - m20) / k, (m10 - m01) / k];
+    } else if (m00 > m11 && m00 > m22) {
+      const k = Math.sqrt(1 + m00 - m11 - m22) * 2;
+      q = [(m21 - m12) / k, k / 4, (m01 + m10) / k, (m02 + m20) / k];
+    } else if (m11 > m22) {
+      const k = Math.sqrt(1 + m11 - m00 - m22) * 2;
+      q = [(m02 - m20) / k, (m01 + m10) / k, k / 4, (m12 + m21) / k];
+    } else {
+      const k = Math.sqrt(1 + m22 - m00 - m11) * 2;
+      q = [(m10 - m01) / k, (m02 + m20) / k, (m12 + m21) / k, k / 4];
+    }
+    return q;
+  }
+  const dot4 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const near = (q, to) => (to && dot4(q, to) < 0 ? q.map((v) => -v) : q); // the same turn, written the way nearest to another
+  const times = (a, b) => [
+    a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+    a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+    a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+    a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+  ];
+  function between(a, b, k) {
+    const d = Math.max(-1, Math.min(1, dot4(a, b)));
+    const th = Math.acos(d);
+    const sn = Math.sin(th);
+    const ka = sn < 0.001 ? 1 - k : Math.sin((1 - k) * th) / sn;
+    const kb = sn < 0.001 ? k : Math.sin(k * th) / sn;
+    const q = a.map((v, i) => v * ka + b[i] * kb);
+    const l = Math.hypot(...q) || 1;
+    return q.map((v) => v / l);
+  }
+  // The ship's own axes on screen: right wing, nose, back.
+  const axes = ([w, x, y, z]) => [
+    [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)],
+    [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)],
+    [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)],
+  ];
   const smooth = (x) => {
     const k = Math.max(0, Math.min(1, x));
     return k * k * k * (10 - 15 * k + 6 * k * k);
@@ -371,10 +430,198 @@
   // It turns like something with weight: gathers a spin and settles out of it, never snaps.
   function swing(want, k, dt) {
     const n = Math.max(1, Math.ceil(dt / 0.009));
+    const h = dt / n;
+    const w = ship.w;
     for (let i = 0; i < n; i++) {
-      ship.w += (k * k * wrap(want - ship.dir) - 2 * k * ship.w) * (dt / n);
-      ship.dir += ship.w * (dt / n);
+      const q = ship.q;
+      const e = times(want, [q[0], -q[1], -q[2], -q[3]]);
+      const sg = e[0] < 0 ? -1 : 1;
+      const l = Math.hypot(e[1], e[2], e[3]);
+      const a = l < 1e-6 ? 2 : (2 * Math.atan2(l, e[0] * sg)) / l;
+      for (let j = 0; j < 3; j++) w[j] += (k * k * e[j + 1] * sg * a - 2 * k * w[j]) * h;
+      const spin = times([1, (w[0] * h) / 2, (w[1] * h) / 2, (w[2] * h) / 2], q);
+      const m = Math.hypot(...spin);
+      ship.q = spin.map((v) => v / m);
     }
+  }
+
+  // The ship itself, a small solid model: x to the right wing, y to the nose, z out of its
+  // back, in px at its usual size, engines at 0. Corners with their normals, and faces with
+  // a colour each.
+  const model = (() => {
+    const V = []; // x, y, z, nx, ny, nz
+    const T = []; // a, b, c, r, g, b, kind (0 round, 1 flat, 2 engine glow)
+    const WHITE = [238, 240, 246];
+    const BLACK = [38, 41, 52];
+    const GREY = [176, 182, 196];
+    const STEEL = [96, 101, 116];
+    const vert = (...v) => V.push(v) - 1;
+    const tri = (a, b, c, col, kind) => T.push([a, b, c, ...col, kind]);
+    function lathe(line, n, cx, cz, col) {
+      const rows = line.map(([y, r], i) => {
+        const [y0, r0] = line[Math.max(0, i - 1)];
+        const [y1, r1] = line[Math.min(line.length - 1, i + 1)];
+        const l = Math.hypot(y1 - y0, r1 - r0) || 1;
+        const out = (y1 - y0) / l;
+        const up = (r0 - r1) / l;
+        return Array.from({ length: n }, (_, j) => {
+          const a = ((j - 0.5) / n) * Math.PI * 2;
+          return vert(cx + Math.sin(a) * r, y, cz + Math.cos(a) * r, Math.sin(a) * out, up, Math.cos(a) * out);
+        });
+      });
+      for (let i = 1; i < rows.length; i++) {
+        for (let j = 0; j < n; j++) {
+          const k = (j + 1) % n;
+          const a = Math.abs(((j / n) * 360 + 180) % 360 - 180); // degrees round from its back
+          const c = typeof col === "function" ? col((line[i][0] + line[i - 1][0]) / 2, a, j) : col;
+          tri(rows[i - 1][j], rows[i - 1][k], rows[i][j], c, 0);
+          tri(rows[i - 1][k], rows[i][k], rows[i][j], c, 0);
+        }
+      }
+    }
+    function flat(pts, col, kind = 1) {
+      const [a, b, c] = pts;
+      const n = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
+      const l = Math.hypot(...n) || 1;
+      const ids = pts.map((p) => vert(...p, n[0] / l, n[1] / l, n[2] / l));
+      for (let i = 2; i < ids.length; i++) tri(ids[0], ids[i - 1], ids[i], col, kind);
+    }
+    const disc = (cx, y, cz, r, n, col, kind) => flat(Array.from({ length: n }, (_, j) => [cx + Math.sin((j / n) * 6.2832) * r, y, cz + Math.cos((j / n) * 6.2832) * r]), col, kind);
+    // Body: white above, black tiles below, black nose, windows, the long doors down its back.
+    const body = [[2.2, 2.9], [3, 3.2], [6, 3.4], [12, 3.4], [17.5, 3.4], [19.6, 3.3], [20.4, 3.15], [22.2, 2.7], [23.8, 2.2], [25.4, 1.65], [27, 1.05], [28.3, 0.5], [29.2, 0.02]];
+    lathe(body, 20, 0, 0, (y, a) => (y > 24 ? BLACK : a > 115 ? BLACK : y > 20.4 && y < 22.2 && a < 60 ? (a < 10 || a > 50 ? BLACK : [86, 190, 240]) : y > 6 && y < 17.5 && a < 10 ? GREY : WHITE));
+    disc(0, 2.2, 0, 2.9, 14, STEEL);
+    // The two pods by the tail, and three engines.
+    for (const x of [-1.9, 1.9]) lathe([[1.5, 1], [2.2, 1.25], [5, 1.2], [7, 0.75], [8.2, 0.05]], 9, x, 2, WHITE);
+    for (const [x, z] of [[0, 1.2], [-1.45, -1], [1.45, -1]]) {
+      lathe([[0, 1.3], [1.1, 1.05], [2.4, 0.65]], 10, x, z, STEEL);
+      disc(x, 0.15, z, 1.15, 10, [30, 28, 34], 2);
+    }
+    // Wings, black along the front edge and underneath; then the fin.
+    const slab = (line, inner, at) => {
+      for (const side of [0, 1]) {
+        flat(line.map((p) => at(p, side)), side && at.under ? BLACK : WHITE);
+        if (side && at.under) continue;
+        for (let i = 1; i < inner.length; i++) flat([at(line[i - 1], side, 1), at(line[i], side, 1), at(inner[i], side, 1), at(inner[i - 1], side, 1)], BLACK);
+      }
+      line.forEach((p, i) => {
+        const q = line[(i + 1) % line.length];
+        flat([at(p, 0), at(q, 0), at(q, 1), at(p, 1)], i < inner.length - 1 ? BLACK : GREY);
+      });
+    };
+    for (const m of [-1, 1]) {
+      const wing = ([x, y], side, lift) => [m * x, y, side ? -2 : -1.15 + (lift ? 0.06 : 0)];
+      wing.under = true;
+      slab([[2.4, 17], [4.6, 11], [8.6, 4.6], [8.6, 2.4], [2.4, 1.8]], [[2.4, 13.2], [3.9, 9.4], [7, 4.2]], wing);
+    }
+    slab([[10, 3], [3.6, 8.4], [1.6, 8.4], [2.4, 3]], [[7.8, 3], [2.9, 7.4]], ([y, z], side, lift) => [(side ? -1 : 1) * (0.35 + (lift ? 0.05 : 0)), y, z]);
+    return { V, T: T.map((t) => Float32Array.from(t)) };
+  })();
+
+  // Draws the model into a small picture of its own, pixel by pixel with a depth for each, so
+  // it hides itself, and goes behind a planet, exactly where it should.
+  const fine = dpr >= 2 ? 2 : 3;
+  const shotC = document.createElement("canvas");
+  const shotG = shotC.getContext("2d");
+  let shot = null;
+  let deep = null;
+  const cast = new Float32Array(model.V.length * 5); // x, y, z, light, rim
+  function drawModel(ax, s, behind) {
+    const half = Math.ceil(18.5 * s);
+    const Q = dpr * fine;
+    const N = Math.ceil(half * 2 * Q);
+    if (!shot || shotC.width < N) {
+      shotC.width = shotC.height = N + 8;
+      shot = shotG.createImageData(N + 8, N + 8);
+      deep = new Float32Array((N + 8) * (N + 8));
+    }
+    const W = shotC.width;
+    const D = shot.data;
+    D.fill(0);
+    deep.fill(-1e9);
+    const [R, U, B] = ax;
+    // The picture's corner: the middle of the ship is at the middle of it.
+    const left = ship.x + U[0] * 14 * s - half;
+    const top = ship.y + U[1] * 14 * s - half;
+    const l = Math.hypot(ship.x, ship.y) || 1;
+    const lx = (-ship.x / l) * 0.74; // light from the sun in the corner, and some from our side
+    const ly = (-ship.y / l) * 0.74;
+    const lz = 0.67;
+    model.V.forEach((v, i) => {
+      const k = i * 5;
+      cast[k] = (ship.x + (R[0] * v[0] + U[0] * v[1] + B[0] * v[2]) * s - left) * Q;
+      cast[k + 1] = (ship.y + (R[1] * v[0] + U[1] * v[1] + B[1] * v[2]) * s - top) * Q;
+      cast[k + 2] = ship.z + (R[2] * v[0] + U[2] * v[1] + B[2] * v[2]) * s;
+      const nx = R[0] * v[3] + U[0] * v[4] + B[0] * v[5];
+      const ny = R[1] * v[3] + U[1] * v[4] + B[1] * v[5];
+      const nz = R[2] * v[3] + U[2] * v[4] + B[2] * v[5];
+      cast[k + 3] = nx * lx + ny * ly + nz * lz;
+      cast[k + 4] = nz;
+    });
+    const lit = (d) => 0.26 + 0.82 * Math.max(0, d * 0.88 + 0.12);
+    for (const t of model.T) {
+      const a = t[0] * 5;
+      const b = t[1] * 5;
+      const c = t[2] * 5;
+      const kind = t[6];
+      if (kind === 0 && cast[a + 4] < 0 && cast[b + 4] < 0 && cast[c + 4] < 0) continue;
+      const x0 = cast[a];
+      const y0 = cast[a + 1];
+      const x1 = cast[b];
+      const y1 = cast[b + 1];
+      const x2 = cast[c];
+      const y2 = cast[c + 1];
+      const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+      if (Math.abs(area) < 1e-4) continue;
+      const turn = kind === 1 && cast[a + 4] < 0 ? -1 : 1; // a flat face is lit on the side we see
+      const la = lit(cast[a + 3] * turn);
+      const lb = lit(cast[b + 3] * turn);
+      const lc = lit(cast[c + 3] * turn);
+      const hot = kind === 2 ? ship.burn : 0;
+      const xa = Math.max(0, Math.ceil(Math.min(x0, x1, x2) - 0.5));
+      const xb = Math.min(W - 1, Math.floor(Math.max(x0, x1, x2) - 0.5));
+      const ya = Math.max(0, Math.ceil(Math.min(y0, y1, y2) - 0.5));
+      const yb = Math.min(W - 1, Math.floor(Math.max(y0, y1, y2) - 0.5));
+      for (let y = ya; y <= yb; y++) {
+        for (let x = xa; x <= xb; x++) {
+          const px = x + 0.5;
+          const py = y + 0.5;
+          const v = ((px - x0) * (y2 - y0) - (x2 - x0) * (py - y0)) / area;
+          const w = ((x1 - x0) * (py - y0) - (px - x0) * (y1 - y0)) / area;
+          const u = 1 - v - w;
+          if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue;
+          const z = u * cast[a + 2] + v * cast[b + 2] + w * cast[c + 2];
+          const i = y * W + x;
+          if (z <= deep[i]) continue;
+          deep[i] = z;
+          const L = u * la + v * lb + w * lc;
+          const e = kind === 0 ? 1 - Math.max(0, u * cast[a + 4] + v * cast[b + 4] + w * cast[c + 4]) : 0;
+          const rim = e * e * e * 42; // a little sky along its edges, so the black reads on black
+          const q = i * 4;
+          D[q] = t[3] * L + rim * 0.8 + hot * 225;
+          D[q + 1] = t[4] * L + rim * 0.9 + hot * 170;
+          D[q + 2] = t[5] * L + rim * 1.2 + hot * 80;
+          D[q + 3] = 255;
+        }
+      }
+    }
+    for (const o of behind) {
+      const r = ((o.size * unit) / 2) * (1 + 0.16 * o.grow);
+      if (o.x + r < left || o.x - r > left + 2 * half || o.y + r < top || o.y - r > top + 2 * half) continue;
+      for (let y = 0; y < N; y++) {
+        const dy = top + (y + 0.5) / Q - o.y;
+        for (let x = 0; x < N; x++) {
+          const i = y * W + x;
+          if (deep[i] < -1e8) continue;
+          const dx = left + (x + 0.5) / Q - o.x;
+          const g = r * r - dx * dx - dy * dy;
+          if (g > 0 && deep[i] < Math.sqrt(g) - 1.2) D[i * 4 + 3] = 0;
+        }
+      }
+    }
+    shotG.putImageData(shot, 0, 0);
+    hg.imageSmoothingQuality = "high";
+    hg.drawImage(shotC, 0, 0, N, N, left, top, N / Q, N / Q);
   }
 
   // ------------------------------------------------------------- the page's trip
@@ -448,41 +695,82 @@
   // A flight is one smooth curve in time (a quintic) from where the ship is, with whatever
   // speed and push it has right now, to standing still on the new spot. So a change of
   // course half way only bends the path: nothing stops or jumps.
+  const curve = (T, p0, v0, a0, p1, a1) => {
+    const D = p1 - p0;
+    const V = v0 * T;
+    const A = a0 * T * T;
+    const B = a1 * T * T;
+    return [p0, V, A / 2, 10 * D - 6 * V - 1.5 * A + 0.5 * B, -15 * D + 8 * V + 1.5 * A - B, 6 * D - 3 * V - 0.5 * A + 0.5 * B];
+  };
+  const lasts = (T) => {
+    stay = Math.max(stay, performance.now() + (T + 0.7) * 1000);
+    setTimeout(check, (T + 0.75) * 1000);
+  };
   function launch(to, section) {
     const sp = spot(to);
-    const { x: tx, y: ty, a: ta } = pad(to, sp);
-    const off = ship.at && !ship.fly ? pad(ship.at, ship.spot) : null;
-    const d = Math.hypot(tx - ship.x, ty - ship.y);
-    const T = 1.8 + d / 260 + Math.hypot(ship.vx, ship.vy) / 420;
+    const on = pad(to, sp);
+    // A planet about to go off one end of its orbit and in at the other: head for its place.
+    const lap = to.th + to.gap > ends(to)[1];
+    if (lap) {
+      const [x, y] = place(to, to.rest, performance.now() / 1000);
+      on.x += x - to.x;
+      on.y += y - to.y;
+    }
+    const d = Math.hypot(on.x - ship.x, on.y - ship.y);
+    const T = Math.max(lap ? 2.8 : 0, 1.8 + d / 260 + Math.hypot(ship.vx, ship.vy) / 420);
     const push = ((42 + d * 0.12) * 58) / (T * T);
-    const fresh = !ship.fly; // off the ground it goes straight up first
-    const curve = (p0, v0, a0, p1, a1) => {
-      const D = p1 - p0;
-      const V = v0 * T;
-      const A = a0 * T * T;
-      const B = a1 * T * T;
-      return [p0, V, A / 2, 10 * D - 6 * V - 1.5 * A + 0.5 * B, -15 * D + 8 * V + 1.5 * A - B, 6 * D - 3 * V - 0.5 * A + 0.5 * B];
-    };
-    const ax = fresh ? Math.cos(off ? off.a : ship.dir) * push : ship.ax;
-    const ay = fresh ? Math.sin(off ? off.a : ship.dir) * push : ship.ay;
-    if (off) ship.behind = off.z < 0 ? ship.at : null; // leaving from the far side: hidden until it clears
+    const up = !ship.fly && ship.at ? pad(ship.at, ship.spot).n : null; // off the ground it goes straight up first
+    const force = up ? up.map((v) => v * push) : [ship.ax, ship.ay, ship.az];
     ship.fly = {
       to,
       sp,
-      tx,
-      ty,
-      cx: curve(ship.x, ship.vx, ax, tx, Math.cos(ta) * push),
-      cy: curve(ship.y, ship.vy, ay, ty, Math.sin(ta) * push),
+      tx: on.x,
+      ty: on.y,
+      tz: on.z,
+      cx: curve(T, ship.x, ship.vx, force[0], on.x, on.n[0] * push),
+      cy: curve(T, ship.y, ship.vy, force[1], on.y, on.n[1] * push),
+      cz: curve(T, ship.z, ship.vz, force[2], on.z, on.n[2] * push),
+      high: 16 + d * 0.14, // toward us on the way, over anything between
       t: 0,
       T,
+      lap: lap ? to.laps : -1,
+      from: 0,
+      ride: false,
+      b0: 0,
+      q0: ship.q,
       size0: ship.size,
-      len0: ship.len,
-      flip: null,
+      big: 1.35,
       page: null,
     };
     if (section) ship.fly.page = trip(ship.fly, section);
-    stay = performance.now() + (T + 0.7) * 1000;
-    setTimeout(check, (T + 0.75) * 1000);
+    lasts(T);
+  }
+  // The planet it is coming to is setting off round its orbit: from here on the ship flies
+  // alongside, closing in and landing as they go.
+  function ride(f) {
+    const o = f.to;
+    const on = pad(o, f.sp);
+    const d = Math.hypot(on.x - ship.x, on.y - ship.y);
+    const T = Math.max(0.55, Math.min((1 - f.t) * f.T, 0.6 + d / 450));
+    const push = ((24 + d * 0.1) * 20) / (T * T);
+    f.b0 = f.b || 0;
+    f.big = f.b0 > 0 ? ship.size : 1.35;
+    f.size0 = ship.size;
+    f.q0 = f.b0 > 0 ? null : ship.q;
+    f.ride = true;
+    f.lap = -1;
+    f.from = 0;
+    f.tx = on.x - o.x;
+    f.ty = on.y - o.y;
+    f.tz = on.z;
+    f.cx = curve(T, ship.x - o.x, ship.vx - o.vx, ship.ax, f.tx, on.n[0] * push);
+    f.cy = curve(T, ship.y - o.y, ship.vy - o.vy, ship.ay, f.ty, on.n[1] * push);
+    f.cz = curve(T, ship.z, ship.vz, ship.az, f.tz, on.n[2] * push);
+    f.high = 0;
+    f.t = 0;
+    f.T = T;
+    if (f.page) f.page = trip(f, f.page.el);
+    lasts(T);
   }
 
   function moveShip(dt) {
@@ -493,10 +781,11 @@
       const on = pad(ship.at, ship.spot);
       ship.x = on.x;
       ship.y = on.y;
-      ship.behind = on.z < 0 ? ship.at : null;
-      ship.vx = ship.vy = ship.ax = ship.ay = 0;
-      swing(on.a, 13, dt);
-      ship.len += (stand(on.k) - ship.len) * ease(12);
+      ship.z = on.z;
+      ship.vx = ship.at.vx;
+      ship.vy = ship.at.vy;
+      ship.vz = ship.ax = ship.ay = ship.az = 0;
+      swing(on.q, 14, dt);
       ship.size += (1 - ship.size) * ease(12);
       ship.burn *= 1 - ease(12);
       return;
@@ -506,46 +795,67 @@
     const at = (c) => c[0] + p * (c[1] + p * (c[2] + p * (c[3] + p * (c[4] + p * c[5]))));
     const speed = (c) => (c[1] + p * (2 * c[2] + p * (3 * c[3] + p * (4 * c[4] + p * 5 * c[5])))) / f.T;
     const force = (c) => (2 * c[2] + p * (6 * c[3] + p * (12 * c[4] + p * 20 * c[5]))) / (f.T * f.T);
-    // The planet has drifted a little since: lean the path after it.
-    const on = pad(f.to, f.sp);
-    const tx = on.x;
-    const ty = on.y;
-    const lean = p * p * p * (10 - 15 * p + 6 * p * p);
-    ship.x = at(f.cx) + (tx - f.tx) * lean;
-    ship.y = at(f.cy) + (ty - f.ty) * lean;
-    ship.vx = speed(f.cx);
-    ship.vy = speed(f.cy);
+    const o = f.to;
+    const ox = f.ride ? o.x : 0;
+    const oy = f.ride ? o.y : 0;
+    // The planet has drifted and turned a little since: lean the path after it. One on its
+    // way round the far side is left alone until it is back.
+    const on = pad(o, f.sp);
+    if (f.lap >= 0 && o.laps !== f.lap) {
+      f.lap = -1;
+      f.from = p;
+    }
+    const lean = f.lap >= 0 ? 0 : smooth((p - f.from) / Math.max(0.01, 1 - f.from));
+    const q = p * (1 - p);
+    ship.x = at(f.cx) + ox + (on.x - ox - f.tx) * lean;
+    ship.y = at(f.cy) + oy + (on.y - oy - f.ty) * lean;
+    ship.z = at(f.cz) + (on.z - f.tz) * lean + f.high * 64 * q * q * q;
+    const vx = speed(f.cx);
+    const vy = speed(f.cy);
+    const vz = speed(f.cz) + (f.high * 192 * q * q * (1 - 2 * p)) / f.T;
+    ship.vx = vx + (f.ride ? o.vx : 0);
+    ship.vy = vy + (f.ride ? o.vy : 0);
+    ship.vz = vz;
     ship.ax = force(f.cx);
     ship.ay = force(f.cy);
-    if (ship.behind && Math.hypot(ship.x - ship.behind.x, ship.y - ship.behind.y) > ship.behind.size * unit * 0.62) ship.behind = null;
-    // It points where it is going, then, coasting, turns over to come down on its tail. The
-    // way round is picked once, as the turn begins, and the turn is done before it touches.
-    const v = Math.hypot(ship.vx, ship.vy);
-    const ahead = v > 5 ? Math.atan2(ship.vy, ship.vx) : ship.dir;
-    const b = smooth((p - 0.42) / 0.4);
-    let want = ahead;
-    if (b > 0) {
-      const full = wrap(on.a - ahead);
-      f.flip = f.flip === null ? full : f.flip + wrap(full - f.flip);
-      want = ahead + f.flip * b;
-      if (p > 0.82) want = on.a;
+    ship.az = force(f.cz);
+    // Nose the way it is going, back to us, leaning into its turns; then, coasting, it turns
+    // over to come down on its tail, and is square to the ground before it touches.
+    const v = Math.hypot(vx, vy, vz);
+    if (v > 6) {
+      const n = [vx / v, vy / v, vz / v];
+      const bank = Math.max(-0.7, Math.min(0.7, ((vx * ship.ay - vy * ship.ax) / (v * v + 900)) * 0.45));
+      const flat = Math.hypot(n[0], n[1]);
+      if (flat > 0.12) {
+        const b = [(-n[2] * n[0]) / flat, (-n[2] * n[1]) / flat, flat];
+        const r = cross(n, b);
+        const c = Math.cos(bank);
+        const s = Math.sin(bank);
+        f.ahead = near(facing(n, b.map((k, i) => k * c + r[i] * s)), f.ahead || ship.q);
+      }
     }
-    swing(want, 11, dt);
-    const burn = p < 0.4 ? 1 : p < 0.6 ? 0.2 : p < 0.94 ? 0.8 : 0;
+    f.down = near(on.q, f.down || f.ahead || ship.q);
+    const b = f.b0 + (1 - f.b0) * smooth((p - 0.36) / 0.5);
+    f.b = b;
+    if (f.ahead) {
+      const out = f.q0 ? between(near(f.q0, f.ahead), f.ahead, smooth(p / 0.32)) : f.ahead;
+      swing(between(out, f.down, b), 12, dt);
+    }
+    const burn = f.b0 > 0.2 ? (p < 0.9 ? 0.7 : 0) : p < 0.4 ? 1 : p < 0.6 ? 0.2 : p < 0.94 ? 0.8 : 0;
     ship.burn += (burn - ship.burn) * ease(8);
     // Nearer to us on the way over, back to size by the time it is down.
     const up = smooth(p / 0.35);
     const land = smooth((p - 0.5) / 0.48);
-    ship.size = (f.size0 + (1.35 - f.size0) * up) * (1 - land) + land;
-    ship.len = (f.len0 + (1 - f.len0) * up) * (1 - land) + stand(on.k) * land;
+    ship.size = (f.size0 + (f.big - f.size0) * up) * (1 - land) + land;
     movePage(f, dt);
     if (Math.random() < ship.burn * dt * 70) {
       const s = 14 + Math.random() * 22;
-      const a = ship.dir + Math.PI + (Math.random() - 0.5) * 0.5;
-      puffs.push({ x: ship.x, y: ship.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, T: 0.5 + Math.random() * 0.7 });
+      const n = axes(ship.q)[1];
+      const j = () => (Math.random() - 0.5) * 0.5;
+      puffs.push({ x: ship.x, y: ship.y, vx: (j() - n[0]) * s, vy: (j() - n[1]) * s, t: 0, T: 0.5 + Math.random() * 0.7 });
     }
     if (f.t >= 1) {
-      ship.at = f.to;
+      ship.at = o;
       ship.spot = f.sp;
       ship.fly = null;
     }
@@ -579,37 +889,36 @@
     }
     if (!ship.at && !ship.fly) return;
     const s = ship.size * Math.max(0.9, unit);
-    hg.save();
-    hg.translate(ship.x, ship.y);
-    hg.rotate(ship.dir + Math.PI / 2); // drawn standing on its tail at 0,0, nose up
-    hg.scale(s, s * ship.len);
-    if (ship.burn > 0.03) {
+    const ax = axes(ship.q);
+    const n = ax[1];
+    const over = ship.fly ? [ship.at, ship.fly.to].filter(Boolean) : [ship.at];
+    const flame = () => {
+      if (ship.burn < 0.03) return;
+      const hidden = over.some((o) => ship.z < -1 && Math.hypot(ship.x - o.x, ship.y - o.y) < (o.size * unit) / 2);
+      if (hidden) return;
+      const long = Math.hypot(n[0], n[1]); // how much of its length we see
+      hg.save();
+      hg.translate(ship.x, ship.y);
+      hg.rotate(Math.atan2(n[1], n[0]) + Math.PI / 2);
+      hg.scale(s, s);
       hg.globalAlpha = Math.min(1, ship.burn * 3);
-      const len = (3 + 10 * ship.burn) * (0.85 + 0.15 * Math.sin(t * 60) + 0.1 * Math.sin(t * 37));
+      const len = 2.4 + (1 + 11 * ship.burn) * long * (0.85 + 0.15 * Math.sin(t * 60) + 0.1 * Math.sin(t * 37));
       const fl = hg.createLinearGradient(0, -2, 0, len);
       fl.addColorStop(0, "rgba(255,255,255,0.95)");
       fl.addColorStop(0.35, "rgba(255,214,110,0.9)");
       fl.addColorStop(1, "rgba(255,110,40,0)");
       hg.fillStyle = fl;
       hg.beginPath();
-      hg.moveTo(-2, -2.5);
-      hg.quadraticCurveTo(-2.4, len * 0.45, 0, len);
-      hg.quadraticCurveTo(2.4, len * 0.45, 2, -2.5);
+      hg.moveTo(-2.3, 0);
+      hg.quadraticCurveTo(-2.3, len * 0.5, 0, len);
+      hg.quadraticCurveTo(2.3, len * 0.5, 2.3, 0);
+      hg.quadraticCurveTo(0, -2.4 * (1 - long), -2.3, 0);
       hg.fill();
-    }
-    hg.globalAlpha = 1;
-    // The shuttle's picture is 80 by 140, its engines at the foot of it.
-    hg.imageSmoothingQuality = "high";
-    if (shuttle.complete && shuttle.naturalWidth) hg.drawImage(shuttle, -8.4, -29, 16.8, 29.4);
-    hg.restore();
-    if (ship.behind) {
-      const o = ship.behind;
-      hg.globalCompositeOperation = "destination-out";
-      hg.beginPath();
-      hg.arc(o.x, o.y, ((o.size * unit) / 2) * (1 + 0.16 * o.grow), 0, Math.PI * 2);
-      hg.fill();
-      hg.globalCompositeOperation = "source-over";
-    }
+      hg.restore();
+    };
+    if (n[2] >= 0) flame(); // nose toward us: the fire is behind it
+    drawModel(ax, s, over);
+    if (n[2] < 0) flame();
   }
 
   // A click picks the planet before the page has scrolled there.
@@ -665,8 +974,8 @@
     if (open && !ship.at && !ship.fly) {
       ship.at = here();
       ship.spot = spot(ship.at);
-      ship.dir = pad(ship.at, ship.spot).a;
-      ship.w = 0;
+      ship.q = pad(ship.at, ship.spot).q;
+      ship.w = [0, 0, 0];
     }
     since = 0;
     wake();
@@ -677,10 +986,10 @@
   function gather() {
     orbs.forEach((o) => {
       const [lo, hi] = ends(o);
-      const short = o.rest - o.th - o.gap;
       if (o.gap > 4) return; // still on its way in
-      o.gap = short > 2 || (ship.fly && ship.fly.to === o) ? Math.max(0, short) : hi - o.th + (o.rest - lo);
+      o.gap = hi - o.th + (o.rest - lo);
       o.go = 0;
+      if (ship.fly && ship.fly.to === o) ride(ship.fly);
     });
   }
   dock.addEventListener(
@@ -725,25 +1034,32 @@
       o.hold += ((pointed ? 0 : 1) - o.hold) * (1 - Math.exp(-dt * 4)); // eases to a stop, and off again
       if (open && !still.matches) o.turn += o.spin * dt;
       o.grow += ((pointed === o ? 1 : 0) - o.grow) * (1 - Math.exp(-dt * 9));
+      let jumped = false;
       if (still.matches) {
         o.th = o.rest;
       } else if (open) {
         if (since < o.lag) {
-          put(o, t);
+          put(o, t, dt, true);
           continue;
         }
         // Falls in fast, loses speed, and is left with its slow drift.
         const k = 1 - Math.exp(-dt * (2.5 - o.i * 0.13));
-        o.go += (1 - o.go) * (1 - Math.exp(-dt * 2.2));
+        // With the ship still coming in to land, it waits until that is close.
+        const f = ship.fly;
+        if (!f || !f.ride || f.to !== o || f.t > 0.5) o.go += (1 - o.go) * (1 - Math.exp(-dt * 2.2));
         const step = o.gap * k * o.go * o.go;
         o.gap -= step;
         o.th += step + o.drift * dt * o.hold;
         const [lo, hi] = ends(o);
-        if (o.th > hi) o.th = lo + (o.th - hi);
+        if (o.th > hi) {
+          o.th = lo + (o.th - hi);
+          o.laps++;
+          jumped = true;
+        }
       } else {
         o.th += (30 + since * 420) * dt; // swept on out of sight
       }
-      put(o, t);
+      put(o, t, dt, jumped);
     }
     // Where the page is: the ship follows.
     let goalAt = here();
@@ -754,6 +1070,7 @@
     if (still.matches && ship.at !== goalAt) {
       ship.at = goalAt;
       ship.spot = spot(goalAt);
+      ship.q = pad(goalAt, ship.spot).q;
     }
     if (!still.matches && open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
     moveShip(dt);
