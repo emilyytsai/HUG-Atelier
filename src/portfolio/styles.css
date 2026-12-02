@@ -2772,7 +2772,7 @@ footer.closing::before {
   z-index: -1;
   width: calc(520 * var(--u));
   height: calc(520 * var(--u));
-  background: radial-gradient(circle calc(520 * var(--u)) at 0 0, rgb(4 2 8 / 0.95) 0%, rgb(4 2 8 / 0.9) 66%, rgb(4 2 8 / 0) 100%);
+  background: radial-gradient(circle calc(520 * var(--u)) at 0 0, rgb(4 2 8 / 0.5) 0%, rgb(4 2 8 / 0.36) 60%, rgb(4 2 8 / 0) 100%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 600ms var(--m-ease);

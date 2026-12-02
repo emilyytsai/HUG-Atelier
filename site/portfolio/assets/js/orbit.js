@@ -27,11 +27,11 @@
   // a second once settled; spin: turns a second; tilt: of its axis; ecc, wob: how far from
   // a perfect circle, and how it wanders.
   const PLANETS = {
-    earth: { r: 122, rest: 62, size: 38, drift: 0.85, spin: 0.016, tilt: 23, ecc: 0.035, air: [110, 180, 255] },
-    moon: { r: 176, rest: 18, size: 24, drift: 1.25, spin: 0.008, tilt: 6, ecc: 0.05 },
-    mars: { r: 238, rest: 47, size: 30, drift: 0.6, spin: 0.014, tilt: 25, ecc: 0.045, air: [255, 160, 120] },
-    jupiter: { r: 308, rest: 70, size: 62, drift: 0.32, spin: 0.02, tilt: 3, ecc: 0.025 },
-    saturn: { r: 366, rest: 29, size: 44, drift: 0.16, spin: 0.017, tilt: 20, ecc: 0.03, ring: true },
+    earth: { r: 122, rest: 62, size: 38, drift: 2.125, spin: 0.016, tilt: 23, ecc: 0.035, air: [110, 180, 255] },
+    moon: { r: 176, rest: 18, size: 24, drift: 3.125, spin: 0.008, tilt: 6, ecc: 0.05 },
+    mars: { r: 238, rest: 47, size: 30, drift: 1.5, spin: 0.014, tilt: 25, ecc: 0.045, air: [255, 160, 120] },
+    jupiter: { r: 308, rest: 70, size: 62, drift: 0.8, spin: 0.02, tilt: 3, ecc: 0.025 },
+    saturn: { r: 366, rest: 29, size: 44, drift: 0.4, spin: 0.017, tilt: 20, ecc: 0.03, ring: true },
   };
 
   // ------------------------------------------------------------------ maps
@@ -86,7 +86,7 @@
     const el = dock.querySelector(".orb--" + name);
     const canvas = document.createElement("canvas");
     el.querySelector(".orb__ball").replaceChildren(canvas);
-    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, x: 0, y: 0, vx: 0, vy: 0, laps: 0, turn: 0, gap: 0, lag: 0, go: 1, away: 0, hold: 1, grow: 0, ready: false };
+    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, x: 0, y: 0, vx: 0, vy: 0, laps: 0, turn: 0, gap: 0, lag: 0, go: 1, away: 0, hold: 1, grow: 0, sweep: null, ready: false };
   });
   let unit = 1;
 
@@ -217,6 +217,16 @@
     const deg = (px) => Math.asin(Math.min(1, px / r)) / RAD;
     const half = (o.size * unit * (o.ring ? 1.1 : 0.5)) + 4;
     return [-deg(half + 24), 90 + deg(Math.max(44, half))];
+  }
+
+  // The two angles where a tenth of the ball has crossed an edge: the left edge
+  // on the way out (cos), the top edge on the way back (sin). Its centre sits
+  // 0.8 of a radius inside the border, so a tenth of its width is across it.
+  function edge10(o) {
+    const r = o.r * unit;
+    const R = o.size * unit * (o.ring ? 1.1 : 0.5);
+    const f = Math.min(1, (0.8 * R) / r);
+    return [Math.acos(f) / RAD, Math.asin(f) / RAD];
   }
 
   // ------------------------------------------------------------------- sun
@@ -976,6 +986,7 @@
       if (!seen) o.th = o.rest - o.gap;
       o.lag = seen ? 0 : o.i * 0.07;
       o.go = 1;
+      o.sweep = null;
     });
     // The ship is wherever it was left; if the page has moved on since, it flies after it.
     if (open && !ship.at && !ship.fly) {
@@ -1042,7 +1053,7 @@
     if (!open && since > 0.7) return; // shut: only the sun
     const pointed = ship.fly || orbs.find((o) => o.el.matches(":hover, :focus-visible"));
     for (const o of orbs) {
-      o.hold += ((pointed && !ship.fly ? 0 : 1) - o.hold) * (1 - Math.exp(-dt * 4)); // eases to a stop, and off again
+      o.hold += (((pointed === o && !ship.fly) ? 0 : 1) - o.hold) * (1 - Math.exp(-dt * 4)); // only the pointed planet eases to a stop; the rest keep orbiting
       if (open && !still.matches) o.turn += o.spin * dt;
       o.grow += ((pointed === o ? 1 : 0) - o.grow) * (1 - Math.exp(-dt * 9));
       let jumped = false;
@@ -1053,19 +1064,43 @@
           put(o, t, dt, true);
           continue;
         }
-        // Falls in fast, loses speed, and is left with its slow drift.
-        const k = 1 - Math.exp(-dt * (2.5 - o.i * 0.13));
-        // With the ship still coming in to land, it waits until that is close.
-        const f = ship.fly;
-        if (!f || !f.ride || f.to !== o || f.t > 0.5) o.go += (1 - o.go) * (1 - Math.exp(-dt * 2.2));
-        const step = o.gap * k * o.go * o.go;
-        o.gap -= step;
-        o.th += step + o.drift * dt * o.hold;
         const [lo, hi] = ends(o);
-        if (o.th > hi) {
-          o.th = lo + (o.th - hi);
-          o.laps++;
-          jumped = true;
+        const [leftOut, topBack] = edge10(o);
+        if (o.sweep) {
+          // The loop round the unseen side: a smootherstep eases it out of the
+          // left edge, lets it coast, and eases it back in under the top.
+          o.sweep.t += dt;
+          const p = Math.min(1, o.sweep.t / o.sweep.dur);
+          const e = p * p * p * (p * (p * 6 - 15) + 10); // smootherstep: still at both ends
+          let raw = o.sweep.from + o.sweep.span * e;
+          if (raw > hi) {
+            raw = lo + (raw - hi);
+            jumped = true;
+          }
+          o.th = raw;
+          if (p >= 1) {
+            o.th = topBack;
+            o.sweep = null;
+            o.laps++;
+          }
+        } else {
+          // Falls in fast, loses speed, and is left with its slow drift.
+          const k = 1 - Math.exp(-dt * (2.5 - o.i * 0.13));
+          // With the ship still coming in to land, it waits until that is close.
+          const f = ship.fly;
+          if (!f || !f.ride || f.to !== o || f.t > 0.5) o.go += (1 - o.go) * (1 - Math.exp(-dt * 2.2));
+          const step = o.gap * k * o.go * o.go;
+          o.gap -= step;
+          o.th += step + o.drift * dt * o.hold;
+          // Once a tenth of the ball has slipped past the left edge, start the
+          // eased loop round, back to a tenth under the top edge.
+          if (o.gap < 0.5 && o.th >= leftOut) {
+            o.sweep = { from: o.th, span: hi - o.th + (topBack - lo), t: 0, dur: 1.1 };
+          } else if (o.th > hi) {
+            o.th = lo + (o.th - hi);
+            o.laps++;
+            jumped = true;
+          }
         }
       } else {
         o.th += (30 + since * 420) * dt; // swept on out of sight
@@ -1084,7 +1119,7 @@
       ship.q = pad(goalAt, ship.spot).q;
     }
     if (!still.matches && open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
-    calm = open && !ship.fly && !quick && since > 2 && heat < 0.004 && !puffs.length && orbs.every((o) => o.gap < 0.3 && Math.abs(o.grow - (pointed === o ? 1 : 0)) < 0.01);
+    calm = open && !ship.fly && !quick && since > 2 && heat < 0.004 && !puffs.length && orbs.every((o) => !o.sweep && o.gap < 0.3 && Math.abs(o.grow - (pointed === o ? 1 : 0)) < 0.01);
     moveShip(dt);
     glowing(dt, t);
     drawShip(dt, t);
