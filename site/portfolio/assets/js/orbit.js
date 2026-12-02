@@ -55,6 +55,7 @@
     const ct = Math.cos(tilt * RAD);
     const st = Math.sin(tilt * RAD);
     const px = [];
+    const pow = Math.pow;
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {
         const nx = (x + 0.5 - R) / R;
@@ -70,11 +71,13 @@
         const ry = -X * st + Y * ct;
         const u = (Math.atan2(rx, Z) / (Math.PI * 2)) * tex.w;
         const v = Math.min(tex.h - 1, Math.floor((Math.asin(Math.max(-1, Math.min(1, ry))) / Math.PI + 0.5) * tex.h));
-        px.push({ x, y, X, Y, Z, u, row: v * tex.w, a });
+        px.push(x, y, X, Y, Z, u, v * tex.w, a, pow(1 - Z, 2.6) * 0.9);
       }
     }
-    return px;
+    return Float32Array.from(px); // nine numbers a pixel
   }
+  // Brightness for how squarely a pixel faces the sun, -1 to 1 in 512 steps.
+  const LIT = Float32Array.from({ length: 513 }, (_, i) => 0.07 + 1.25 * Math.pow(Math.max(0, (i / 256 - 1) * 0.9 + 0.1), 0.85));
 
   // ----------------------------------------------------------------- planets
   const orbs = Object.entries(PLANETS).map(([name, p], i) => {
@@ -138,31 +141,43 @@
     const T = o.tex.d;
     const w = o.tex.w;
     const turn = (o.turn % 1) * w;
-    for (const p of o.px) {
-      let u = (p.u - turn) % w;
+    const P = o.px;
+    const air = o.air;
+    const ring = o.back.length > 0;
+    for (let i = 0; i < P.length; i += 9) {
+      let u = P[i + 5] - turn;
       if (u < 0) u += w;
-      const u0 = Math.floor(u) % w;
-      const f = u - Math.floor(u);
-      const q0 = (p.row + u0) * 4;
-      const q1 = (p.row + ((u0 + 1) % w)) * 4;
-      const lit = p.X * lx + p.Y * ly + p.Z * lz;
-      const L = 0.07 + 1.25 * Math.pow(Math.max(0, lit * 0.9 + 0.1), 0.85);
+      if (u < 0) u += w;
+      const u0 = u | 0;
+      const f = u - u0;
+      const q0 = (P[i + 6] + (u0 % w)) * 4;
+      const q1 = (P[i + 6] + ((u0 + 1) % w)) * 4;
+      const lit = P[i + 2] * lx + P[i + 3] * ly + P[i + 4] * lz;
+      const L = LIT[((lit + 1) * 256) | 0];
       let r = (T[q0] + (T[q1] - T[q0]) * f) * L;
       let g = (T[q0 + 1] + (T[q1 + 1] - T[q0 + 1]) * f) * L;
       let b = (T[q0 + 2] + (T[q1 + 2] - T[q0 + 2]) * f) * L;
-      if (o.air) {
-        const rim = Math.pow(1 - p.Z, 2.6) * Math.max(0, lit + 0.35) * 0.9; // air, seen edge on
-        r += o.air[0] * rim;
-        g += o.air[1] * rim;
-        b += o.air[2] * rim;
+      if (air && lit > -0.35) {
+        const rim = P[i + 8] * (lit + 0.35); // air, seen edge on
+        r += air[0] * rim;
+        g += air[1] * rim;
+        b += air[2] * rim;
       }
-      const q = ((p.y + o.off) * o.N + p.x + o.off) * 4;
-      const under = D[q + 3] / 255;
-      const A = p.a + under * (1 - p.a);
-      D[q] = (Math.min(255, r) * p.a + D[q] * under * (1 - p.a)) / A;
-      D[q + 1] = (Math.min(255, g) * p.a + D[q + 1] * under * (1 - p.a)) / A;
-      D[q + 2] = (Math.min(255, b) * p.a + D[q + 2] * under * (1 - p.a)) / A;
-      D[q + 3] = A * 255;
+      const a = P[i + 7];
+      const q = ((P[i + 1] + o.off) * o.N + P[i] + o.off) * 4;
+      if (ring && a < 1 && D[q + 3]) {
+        const under = (D[q + 3] / 255) * (1 - a);
+        const A = a + under;
+        D[q] = (Math.min(255, r) * a + D[q] * under) / A;
+        D[q + 1] = (Math.min(255, g) * a + D[q + 1] * under) / A;
+        D[q + 2] = (Math.min(255, b) * a + D[q + 2] * under) / A;
+        D[q + 3] = A * 255;
+      } else {
+        D[q] = r;
+        D[q + 1] = g;
+        D[q + 2] = b;
+        D[q + 3] = a * 255;
+      }
     }
     for (const [q, r, g, b, a] of o.front) {
       const under = D[q + 3] / 255;
@@ -209,52 +224,102 @@
   let sunTex = null;
   let sunR = 54;
 
+  // What only depends on a pixel's place is worked out once; a frame is then just look-ups.
+  const SN = sunC.width;
+  const sunAng = new Uint8Array(SN * SN);
+  const sunDist = new Float32Array(SN * SN);
+  const sunU = new Float32Array(SN * SN);
+  const sunRow = new Int32Array(SN * SN);
+  const sunLimb = new Float32Array(SN * SN);
+  const flares = new Float32Array(256);
+  for (let y = 0, i = 0; y < SN; y++) {
+    for (let x = 0; x < SN; x++, i++) {
+      sunDist[i] = Math.hypot(x, y);
+      sunAng[i] = Math.min(255, (Math.atan2(y, x) / (Math.PI / 2)) * 255);
+    }
+  }
+  const glowA = new Float32Array(1024);
+  const glowG = new Float32Array(1024);
+  const glowB = new Float32Array(1024);
+  const heatG = new Uint8Array(256);
+  const heatB = new Uint8Array(256);
+  for (let i = 0; i < 1024; i++) {
+    const out = i / 4 / sunQ;
+    glowA[i] = 0.72 * Math.exp(-out / 5);
+    glowG[i] = 120 + 70 * Math.exp(-out / 8);
+    glowB[i] = 40 + 50 * Math.exp(-out / 5);
+  }
+  const glowFar = Float32Array.from({ length: 1024 }, (_, i) => 0.42 * Math.exp(-(i / 4 / sunQ) / 24));
+  for (let i = 0; i < 256; i++) {
+    heatG[i] = 70 + 180 * Math.pow(i / 255, 1.15);
+    heatB[i] = 10 + 215 * Math.pow(i / 255, 3.2);
+  }
+  let sunFor = 0; // the size the surface tables are for
+  function sunShape(R) {
+    sunFor = R;
+    const { w, h } = sunTex;
+    const top = Math.min(SN, Math.ceil(R + 3));
+    for (let y = 0; y < top; y++) {
+      for (let x = 0; x < top; x++) {
+        const i = y * SN + x;
+        if (sunDist[i] > R + 2) break;
+        const k = Math.min(1, 0.999 / (sunDist[i] / R || 1));
+        const X = (x / R) * k;
+        const Y = (y / R) * k;
+        const Z = Math.sqrt(Math.max(0, 1 - X * X - Y * Y));
+        sunLimb[i] = 0.5 + 0.5 * Z;
+        sunU[i] = (Math.atan2(X, Z) / (Math.PI * 2)) * w;
+        sunRow[i] = Math.floor((Math.asin(Y) / Math.PI + 0.5) * (h - 1));
+      }
+    }
+  }
+
   function paintSun(t) {
     if (!sunTex) return;
     const D = sunI.data;
-    const n = sunC.width;
     const R = sunR * sunQ;
+    if (Math.abs(R - sunFor) > 0.05) sunShape(R);
     const T = sunTex.d;
     const w = sunTex.w;
     const h = sunTex.h;
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        const q = (y * n + x) * 4;
-        const d = Math.hypot(x, y);
-        const a = Math.atan2(y, x);
-        // The edge licks in and out a little, like flame.
-        const flare = Math.sin(a * 9 + t * 0.7) * 0.5 + Math.sin(a * 17 - t * 1.1) * 0.3 + Math.sin(a * 31 + t * 1.7) * 0.2;
+    for (let i = 0; i < 256; i++) {
+      const a = (i / 255) * (Math.PI / 2);
+      flares[i] = Math.sin(a * 9 + t * 0.7) * 0.5 + Math.sin(a * 17 - t * 1.1) * 0.3 + Math.sin(a * 31 + t * 1.7) * 0.2;
+    }
+    const s1 = t * 2.2 + w * 4;
+    const s2 = w * 40 + 90 - ((t * 1.5) % (w * 30));
+    const reach = SN * 0.98;
+    for (let y = 0, i = 0; y < SN; y++) {
+      const wob = Math.sin((y / R) * 9 + t * 0.5) * 2.2;
+      for (let x = 0; x < SN; x++, i++) {
+        const d = sunDist[i];
+        if (d >= reach) {
+          i += SN - x; // the rest of the row is clear
+          break;
+        }
+        const q = i * 4;
+        const flare = flares[sunAng[i]];
         const edge = R + flare * 1.1;
+        D[q] = 255;
         if (d < edge) {
-          const X = x / edge;
-          const Y = y / edge;
-          const Z = Math.sqrt(Math.max(0, 1 - X * X - Y * Y));
           // Two slow layers of the same surface sliding over each other: it boils.
-          const wob = Math.sin(Y * 9 + t * 0.5) * 2.2;
-          const v = Math.floor((Math.asin(Y) / Math.PI + 0.5) * (h - 1));
-          const uu = (Math.atan2(X, Z) / (Math.PI * 2)) * w;
-          const u1 = (((Math.floor(uu + t * 2.2 + wob) % w) + w) % w);
-          const u2 = (((Math.floor(uu * 1.4 - t * 1.5 + 90) % w) + w) % w);
-          const q1 = (v * w + u1) * 4;
-          const q2 = (Math.floor(h - 1 - v) * w + u2) * 4;
-          const heat = (T[q1 + 1] + T[q2 + 1]) / 2 / 255;
-          const limb = 0.5 + 0.5 * Z;
-          const e = Math.min(1, (0.42 + heat * 1.05) * limb);
-          const soft = Math.min(1, edge - d);
-          D[q] = 255;
-          D[q + 1] = 70 + 180 * Math.pow(e, 1.15);
-          D[q + 2] = 10 + 215 * Math.pow(e, 3.2);
-          D[q + 3] = 255 * (0.75 + 0.25 * soft);
+          const u = sunU[i];
+          const v = sunRow[i];
+          const q1 = (v * w + (Math.floor(u + s1 + wob) % w)) * 4;
+          const q2 = ((h - 1 - v) * w + (Math.floor(u * 1.4 + s2) % w)) * 4;
+          let e = (0.42 + (T[q1 + 1] + T[q2 + 1]) * 0.00206) * sunLimb[i] * 255;
+          e = e > 255 ? 255 : e | 0;
+          D[q + 1] = heatG[e];
+          D[q + 2] = heatB[e];
+          D[q + 3] = edge - d < 1 ? 191 + 64 * (edge - d) : 255;
         } else {
           // The glow, uneven round the rim and fading well before the canvas ends.
-          const out = (d - edge) / sunQ;
-          const ray = 0.82 + 0.18 * flare;
-          const fade = Math.max(0, 1 - d / (n * 0.98));
-          const A = (0.72 * Math.exp(-out / 5) + 0.42 * ray * Math.exp(-out / 24)) * Math.min(1, fade * 2.2);
-          D[q] = 255;
-          D[q + 1] = 120 + 70 * Math.exp(-out / 8);
-          D[q + 2] = 40 + 50 * Math.exp(-out / 5);
-          D[q + 3] = 255 * Math.min(1, A);
+          const o = ((d - edge) * 4) | 0;
+          const fade = (1 - d / reach) * 2.2;
+          const A = (glowA[o] + glowFar[o] * (0.82 + 0.18 * flare)) * (fade < 1 ? fade : 1);
+          D[q + 1] = glowG[o];
+          D[q + 2] = glowB[o];
+          D[q + 3] = A * 255;
         }
       }
     }
@@ -389,9 +454,17 @@
     }
   }
 
+  let dirt = [0, 0, 2000, 2000]; // what was drawn on last time
   function drawShip(dt, t) {
     hg.setTransform(dpr, 0, 0, dpr, 0, 0);
-    hg.clearRect(0, 0, shipW, shipW);
+    hg.clearRect(dirt[0], dirt[1], dirt[2] - dirt[0], dirt[3] - dirt[1]);
+    dirt = [ship.x - 60, ship.y - 60, ship.x + 60, ship.y + 60];
+    for (const p of puffs) {
+      dirt[0] = Math.min(dirt[0], p.x - 8);
+      dirt[1] = Math.min(dirt[1], p.y - 8);
+      dirt[2] = Math.max(dirt[2], p.x + 8);
+      dirt[3] = Math.max(dirt[3], p.y + 8);
+    }
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i];
       p.t += dt;
@@ -490,7 +563,7 @@
       ship.dir = pad(ship.at, ship.spot).a;
     }
     since = 0;
-    if (!raf) raf = requestAnimationFrame(frame);
+    wake();
   }
 
   // The sun, clicked while the menu is open: every planet gathers speed, goes on round its
@@ -514,8 +587,17 @@
     true,
   );
 
+  let nap = 0;
+  const wake = () => {
+    clearTimeout(nap);
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+  let turnOf = 0;
   function frame(ms) {
-    raf = requestAnimationFrame(frame);
+    raf = 0;
+    const asleep = !open && since > 0.8 && Math.abs(54 - sunR) < 0.3;
+    if (!asleep) raf = requestAnimationFrame(frame);
+    else if (!still.matches) nap = setTimeout(wake, 110);
     const t = ms / 1000;
     const dt = last ? Math.min(0.05, t - last) : 1 / 60;
     last = t;
@@ -525,7 +607,7 @@
     const goal = open ? 70 : 54;
     sunR += (goal - sunR) * (1 - Math.exp(-dt * 7));
     const quick = Math.abs(goal - sunR) > 0.3;
-    if (t - sunAt > (quick ? 0.016 : open ? 0.05 : 0.1)) {
+    if (t - sunAt > (quick ? 0.016 : 0.09)) {
       sunAt = t;
       if (!still.matches || quick || !frame.sun) paintSun(still.matches ? 0 : t);
       frame.sun = true;
@@ -570,9 +652,10 @@
     if (!still.matches && open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
     moveShip(dt);
     drawShip(dt, t);
-    if (t - ballAt > 0.032) {
+    if (t - ballAt > 0.012) {
       ballAt = t;
-      orbs.forEach(paint);
+      paint(orbs[turnOf]);
+      turnOf = (turnOf + 1) % orbs.length;
     }
   }
 
@@ -597,7 +680,7 @@
   map("sun.webp").then((m) => {
     sunTex = m;
     if (m) dock.classList.add("has-sun");
-    if (!raf) raf = requestAnimationFrame(frame);
+    wake();
   });
   // The planets' maps wait until the page has finished loading.
   const later = () =>
@@ -607,6 +690,7 @@
         if (o.ring) o.ringTex = ring;
         setup(o);
         if (o.ready) o.el.classList.add("is-ready");
+        paint(o);
       });
     });
   measure();
