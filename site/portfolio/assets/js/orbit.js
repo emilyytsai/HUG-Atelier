@@ -25,11 +25,11 @@
   // a second once settled; spin: turns a second; tilt: of its axis; ecc, wob: how far from
   // a perfect circle, and how it wanders.
   const PLANETS = {
-    earth: { r: 122, rest: 62, size: 38, drift: 0.85, spin: 0.035, tilt: 23, ecc: 0.035, air: [110, 180, 255] },
-    moon: { r: 176, rest: 18, size: 24, drift: 1.25, spin: 0.018, tilt: 6, ecc: 0.05 },
-    mars: { r: 238, rest: 47, size: 30, drift: 0.6, spin: 0.032, tilt: 25, ecc: 0.045, air: [255, 160, 120] },
-    jupiter: { r: 308, rest: 70, size: 62, drift: 0.32, spin: 0.05, tilt: 3, ecc: 0.025 },
-    saturn: { r: 366, rest: 29, size: 44, drift: 0.16, spin: 0.045, tilt: 20, ecc: 0.03, ring: true },
+    earth: { r: 122, rest: 62, size: 38, drift: 0.85, spin: 0.016, tilt: 23, ecc: 0.035, air: [110, 180, 255] },
+    moon: { r: 176, rest: 18, size: 24, drift: 1.25, spin: 0.008, tilt: 6, ecc: 0.05 },
+    mars: { r: 238, rest: 47, size: 30, drift: 0.6, spin: 0.014, tilt: 25, ecc: 0.045, air: [255, 160, 120] },
+    jupiter: { r: 308, rest: 70, size: 62, drift: 0.32, spin: 0.02, tilt: 3, ecc: 0.025 },
+    saturn: { r: 366, rest: 29, size: 44, drift: 0.16, spin: 0.017, tilt: 20, ecc: 0.03, ring: true },
   };
 
   // ------------------------------------------------------------------ maps
@@ -81,7 +81,7 @@
     const el = dock.querySelector(".orb--" + name);
     const canvas = document.createElement("canvas");
     el.querySelector(".orb__ball").replaceChildren(canvas);
-    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, gap: 0, lag: 0, go: 1, away: 0, hold: 1, grow: 0, ready: false };
+    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, turn: 0, gap: 0, lag: 0, go: 1, away: 0, hold: 1, grow: 0, ready: false };
   });
   let unit = 1;
 
@@ -121,7 +121,7 @@
     o.ready = true;
   }
 
-  function paint(o, t) {
+  function paint(o) {
     if (!o.ready) return;
     const D = o.img.data;
     D.fill(0);
@@ -137,7 +137,7 @@
     const lz = 0.57;
     const T = o.tex.d;
     const w = o.tex.w;
-    const turn = (((t * o.spin) % 1) + 1) * w;
+    const turn = (o.turn % 1) * w;
     for (const p of o.px) {
       let u = (p.u - turn) % w;
       if (u < 0) u += w;
@@ -262,16 +262,19 @@
   }
 
   // ------------------------------------------------------------------ ship
-  // Somewhere new on a planet each time: any direction but straight down (the name is
-  // there), and anywhere from near the middle of its face out to its edge.
-  const spot = () => ({ a: (-232 + Math.random() * 284) * RAD, k: 0.3 + 0.7 * Math.sqrt(Math.random()) });
+  // Somewhere new on a planet each time: a real place on its surface, picked on the side
+  // facing us and a little to the left, so it has most of the near side still to cross.
+  const spot = (o) => ({
+    lat: (Math.random() < 0.78 ? -(14 + Math.random() * 44) : 12 + Math.random() * 18) * RAD, // below 0 is north
+    lon: (-72 + Math.random() * 92) * RAD - o.turn * Math.PI * 2,
+  });
   const shipC = document.createElement("canvas");
   shipC.className = "dock__ship";
   shipC.setAttribute("aria-hidden", "true");
   dock.append(shipC);
   const hg = shipC.getContext("2d");
   let shipW = 0;
-  const ship = { at: null, spot: spot(), x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, dir: 0, burn: 0, size: 1, len: 1, fly: null };
+  const ship = { at: null, spot: null, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, dir: 0, burn: 0, size: 1, len: 1, fly: null };
   const shuttle = new Image();
   shuttle.src = DIR + "shuttle.png";
   const puffs = []; // exhaust
@@ -280,20 +283,30 @@
   let stay = 0; // the menu stays open until then
 
   const here = () => orbs.find((o) => o.el.getAttribute("aria-current") === "true") || ship.at || orbs[0];
+  // Where that place is right now: x, y on screen; a, the way the ship points standing there;
+  // k, how side-on we see it (0 straight at us); z below 0 when it is round the back.
   const pad = (o, sp) => {
-    const r = (((o.size * unit) / 2) * (1 + 0.16 * o.grow) - 0.5) * sp.k;
-    return [o.x + Math.cos(sp.a) * r, o.y + Math.sin(sp.a) * r];
+    const r = ((o.size * unit) / 2) * (1 + 0.16 * o.grow) - 0.5;
+    const lon = sp.lon + o.turn * Math.PI * 2;
+    const rx = Math.cos(sp.lat) * Math.sin(lon);
+    const ry = Math.sin(sp.lat);
+    const c = Math.cos(o.tilt * RAD);
+    const n = Math.sin(o.tilt * RAD);
+    const X = rx * c - ry * n;
+    const Y = rx * n + ry * c;
+    return { x: o.x + X * r, y: o.y + Y * r, a: Math.atan2(Y, X), k: Math.hypot(X, Y), z: Math.cos(sp.lat) * Math.cos(lon), r };
   };
-  // Standing toward us on the face of a planet it looks shorter than out on the edge.
-  const stand = (sp) => 0.55 + 0.45 * sp.k;
+  // Seen from above it looks shorter than side-on.
+  const stand = (k) => 0.5 + 0.5 * k;
   const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
   // A flight is one smooth curve in time (a quintic) from where the ship is, with whatever
   // speed and push it has right now, to standing still on the new spot. So a change of
   // course half way only bends the path: nothing stops or jumps.
   function launch(to) {
-    const sp = spot();
-    const [tx, ty] = pad(to, sp);
+    const sp = spot(to);
+    const { x: tx, y: ty, a: ta } = pad(to, sp);
+    const off = ship.at && !ship.fly ? pad(ship.at, ship.spot) : null;
     const d = Math.hypot(tx - ship.x, ty - ship.y);
     const T = 1.8 + d / 260 + Math.hypot(ship.vx, ship.vy) / 420;
     const push = ((42 + d * 0.12) * 58) / (T * T);
@@ -305,15 +318,16 @@
       const B = a1 * T * T;
       return [p0, V, A / 2, 10 * D - 6 * V - 1.5 * A + 0.5 * B, -15 * D + 8 * V + 1.5 * A - B, 6 * D - 3 * V - 0.5 * A + 0.5 * B];
     };
-    const ax = fresh ? Math.cos(ship.spot.a) * push : ship.ax;
-    const ay = fresh ? Math.sin(ship.spot.a) * push : ship.ay;
+    const ax = fresh ? Math.cos(off ? off.a : ship.dir) * push : ship.ax;
+    const ay = fresh ? Math.sin(off ? off.a : ship.dir) * push : ship.ay;
+    if (off) ship.behind = off.z < 0 ? ship.at : null; // leaving from the far side: hidden until it clears
     ship.fly = {
       to,
       sp,
       tx,
       ty,
-      cx: curve(ship.x, ship.vx, ax, tx, Math.cos(sp.a) * push),
-      cy: curve(ship.y, ship.vy, ay, ty, Math.sin(sp.a) * push),
+      cx: curve(ship.x, ship.vx, ax, tx, Math.cos(ta) * push),
+      cy: curve(ship.y, ship.vy, ay, ty, Math.sin(ta) * push),
       t: 0,
       T,
     };
@@ -326,10 +340,13 @@
     const ease = (k) => 1 - Math.exp(-dt * k);
     if (!f) {
       if (!ship.at) return;
-      [ship.x, ship.y] = pad(ship.at, ship.spot);
+      const on = pad(ship.at, ship.spot);
+      ship.x = on.x;
+      ship.y = on.y;
+      ship.behind = on.z < 0 ? ship.at : null;
       ship.vx = ship.vy = ship.ax = ship.ay = 0;
-      ship.dir = turnTo(ship.dir, ship.spot.a, ease(14));
-      ship.len += (stand(ship.spot) - ship.len) * ease(10);
+      ship.dir = turnTo(ship.dir, on.a, ease(14));
+      ship.len += (stand(on.k) - ship.len) * ease(10);
       ship.size += (1 - ship.size) * ease(8);
       ship.burn = 0;
       return;
@@ -340,7 +357,9 @@
     const speed = (c) => (c[1] + p * (2 * c[2] + p * (3 * c[3] + p * (4 * c[4] + p * 5 * c[5])))) / f.T;
     const force = (c) => (2 * c[2] + p * (6 * c[3] + p * (12 * c[4] + p * 20 * c[5]))) / (f.T * f.T);
     // The planet has drifted a little since: lean the path after it.
-    const [tx, ty] = pad(f.to, f.sp);
+    const on = pad(f.to, f.sp);
+    const tx = on.x;
+    const ty = on.y;
     const lean = p * p * p * (10 - 15 * p + 6 * p * p);
     ship.x = at(f.cx) + (tx - f.tx) * lean;
     ship.y = at(f.cy) + (ty - f.ty) * lean;
@@ -348,15 +367,16 @@
     ship.vy = speed(f.cy);
     ship.ax = force(f.cx);
     ship.ay = force(f.cy);
+    if (ship.behind && Math.hypot(ship.x - ship.behind.x, ship.y - ship.behind.y) > ship.behind.size * unit * 0.62) ship.behind = null;
     // It points where it is going, then turns over to come down on its tail.
     const v = Math.hypot(ship.vx, ship.vy);
     const down = p > 0.62;
-    const want = down ? f.sp.a : v > 6 ? Math.atan2(ship.vy, ship.vx) : ship.dir;
+    const want = down ? on.a : v > 6 ? Math.atan2(ship.vy, ship.vx) : ship.dir;
     ship.dir = turnTo(ship.dir, want, ease(down ? 6.5 : 7));
     const burn = p < 0.4 ? 1 : p < 0.64 ? 0.25 : p < 0.97 ? 0.85 : 0.3;
     ship.burn += (burn - ship.burn) * ease(9);
     ship.size += ((p < 0.75 ? 1.35 : 1) - ship.size) * ease(2.6);
-    ship.len += ((p < 0.75 ? 1 : stand(f.sp)) - ship.len) * ease(4);
+    ship.len += ((p < 0.75 ? 1 : stand(on.k)) - ship.len) * ease(4);
     if (Math.random() < ship.burn * dt * 70) {
       const s = 14 + Math.random() * 22;
       const a = ship.dir + Math.PI + (Math.random() - 0.5) * 0.5;
@@ -410,6 +430,14 @@
     hg.imageSmoothingQuality = "high";
     if (shuttle.complete && shuttle.naturalWidth) hg.drawImage(shuttle, -8.4, -29, 16.8, 29.4);
     hg.restore();
+    if (ship.behind) {
+      const o = ship.behind;
+      hg.globalCompositeOperation = "destination-out";
+      hg.beginPath();
+      hg.arc(o.x, o.y, ((o.size * unit) / 2) * (1 + 0.16 * o.grow), 0, Math.PI * 2);
+      hg.fill();
+      hg.globalCompositeOperation = "source-over";
+    }
   }
 
   // A click picks the planet before the page has scrolled there.
@@ -458,7 +486,8 @@
     // The ship is wherever it was left; if the page has moved on since, it flies after it.
     if (open && !ship.at && !ship.fly) {
       ship.at = here();
-      ship.dir = ship.spot.a;
+      ship.spot = spot(ship.at);
+      ship.dir = pad(ship.at, ship.spot).a;
     }
     since = 0;
     if (!raf) raf = requestAnimationFrame(frame);
@@ -506,6 +535,7 @@
     const pointed = ship.fly || orbs.find((o) => o.el.matches(":hover, :focus-visible"));
     for (const o of orbs) {
       o.hold += ((pointed ? 0 : 1) - o.hold) * (1 - Math.exp(-dt * 4)); // eases to a stop, and off again
+      if (open && !still.matches) o.turn += o.spin * dt;
       o.grow += ((pointed === o ? 1 : 0) - o.grow) * (1 - Math.exp(-dt * 9));
       if (still.matches) {
         o.th = o.rest;
@@ -533,13 +563,16 @@
       if (goalAt === chosen || ms > chosenBy) chosen = null;
       else goalAt = chosen;
     }
-    if (still.matches) ship.at = goalAt;
-    else if (open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
+    if (still.matches && ship.at !== goalAt) {
+      ship.at = goalAt;
+      ship.spot = spot(goalAt);
+    }
+    if (!still.matches && open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
     moveShip(dt);
     drawShip(dt, t);
     if (t - ballAt > 0.032) {
       ballAt = t;
-      orbs.forEach((o) => paint(o, still.matches ? 0 : t));
+      orbs.forEach(paint);
     }
   }
 
