@@ -26,6 +26,9 @@
   $("#nav-links").addEventListener("click", (e) => {
     if (e.target.closest("a")) setMenu(false);
   });
+  document.addEventListener("pointerdown", (e) => {
+    if (root.classList.contains("menu-open") && !e.target.closest(".dock")) setMenu(false);
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && root.classList.contains("menu-open")) {
       setMenu(false);
