@@ -339,7 +339,7 @@
   dock.append(shipC);
   const hg = shipC.getContext("2d");
   let shipW = 0;
-  const ship = { at: null, spot: null, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, dir: 0, burn: 0, size: 1, len: 1, fly: null };
+  const ship = { at: null, spot: null, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, dir: 0, w: 0, burn: 0, size: 1, len: 1, fly: null };
   const shuttle = new Image();
   shuttle.src = DIR + "shuttle.png";
   const puffs = []; // exhaust
@@ -363,12 +363,92 @@
   };
   // Seen from above it looks shorter than side-on.
   const stand = (k) => 0.5 + 0.5 * k;
-  const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const smooth = (x) => {
+    const k = Math.max(0, Math.min(1, x));
+    return k * k * k * (10 - 15 * k + 6 * k * k);
+  };
+  // It turns like something with weight: gathers a spin and settles out of it, never snaps.
+  function swing(want, k, dt) {
+    const n = Math.max(1, Math.ceil(dt / 0.009));
+    for (let i = 0; i < n; i++) {
+      ship.w += (k * k * wrap(want - ship.dir) - 2 * k * ship.w) * (dt / n);
+      ship.dir += ship.w * (dt / n);
+    }
+  }
+
+  // ------------------------------------------------------------- the page's trip
+  // Picked from the menu, the page travels with the ship: as far along its way as the ship
+  // is along its own, so it gathers speed, runs and slows with it. Change course and it
+  // carries its speed into the new trip too.
+  const glow = document.createElement("div");
+  glow.className = "reentry";
+  glow.setAttribute("aria-hidden", "true");
+  document.body.append(glow);
+  let pageV = 0; // the page's speed, px a second
+  let heat = 0;
+  const spotOf = (el) => Math.max(0, Math.min(root.scrollHeight - window.innerHeight, el.getBoundingClientRect().top + window.scrollY));
+  function trip(f, el) {
+    const N = 60;
+    const way = [0];
+    const at = (c, p) => c[0] + p * (c[1] + p * (c[2] + p * (c[3] + p * (c[4] + p * c[5]))));
+    for (let i = 1; i <= N; i++) way.push(way[i - 1] + Math.hypot(at(f.cx, i / N) - at(f.cx, (i - 1) / N), at(f.cy, i / N) - at(f.cy, (i - 1) / N)));
+    const y0 = window.scrollY;
+    const span = spotOf(el) - y0;
+    const start = ((way[1] / way[N]) * N * span) / f.T; // the speed the ship's own start would give it
+    return { el, y0, span, way: way.map((v) => v / way[N]), extra: (pageV - start) * f.T, y: y0 };
+  }
+  function movePage(f, dt) {
+    const g = f.page;
+    if (!g) return;
+    const p = f.t;
+    const i = Math.min(59, Math.floor(p * 60));
+    const a = g.way[i];
+    // Between the samples, eased by the neighbours so the speed has no steps.
+    const u = p * 60 - i;
+    const b = g.way[i + 1];
+    const ma = (b - (g.way[i - 1] ?? a)) / 2;
+    const mb = ((g.way[i + 2] ?? b) - a) / 2;
+    const u2 = u * u;
+    const u3 = u2 * u;
+    const k = (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * ma + (3 * u2 - 2 * u3) * b + (u3 - u2) * mb;
+    const y = g.y0 + g.span * k + g.extra * p * (1 - p) ** 4;
+    if (dt > 0) pageV += ((y - g.y) / dt - pageV) * Math.min(1, dt * 30);
+    g.y = y;
+    window.scrollTo({ top: y, behavior: "instant" });
+    if (p >= 1) {
+      window.scrollTo({ top: spotOf(g.el), behavior: "instant" });
+      f.page = null;
+    }
+  }
+  // Flames past the window: the faster the page runs, the brighter the edges.
+  function glowing(dt, t) {
+    if (!ship.fly || !ship.fly.page) pageV *= Math.exp(-dt * 8);
+    const want = smooth((Math.abs(pageV) - 500) / 2600);
+    heat += (want - heat) * (1 - Math.exp(-dt * (want > heat ? 6 : 4)));
+    const on = heat > 0.004;
+    glow.classList.toggle("is-on", on);
+    if (on) glow.style.opacity = (heat * (0.9 + 0.06 * Math.sin(t * 9) + 0.04 * Math.sin(t * 23))).toFixed(3);
+    if (on && Math.abs(pageV) > 60) glow.classList.toggle("is-up", pageV < 0);
+  }
+  // A hand on the page takes it back.
+  ["wheel", "touchmove", "keydown"].forEach((e) =>
+    window.addEventListener(
+      e,
+      (ev) => {
+        if (!ship.fly || !ship.fly.page) return;
+        if (e === "keydown" && !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(ev.key)) return;
+        ship.fly.page = null;
+        chosen = null;
+      },
+      { passive: true },
+    ),
+  );
 
   // A flight is one smooth curve in time (a quintic) from where the ship is, with whatever
   // speed and push it has right now, to standing still on the new spot. So a change of
   // course half way only bends the path: nothing stops or jumps.
-  function launch(to) {
+  function launch(to, section) {
     const sp = spot(to);
     const { x: tx, y: ty, a: ta } = pad(to, sp);
     const off = ship.at && !ship.fly ? pad(ship.at, ship.spot) : null;
@@ -395,7 +475,12 @@
       cy: curve(ship.y, ship.vy, ay, ty, Math.sin(ta) * push),
       t: 0,
       T,
+      size0: ship.size,
+      len0: ship.len,
+      flip: null,
+      page: null,
     };
+    if (section) ship.fly.page = trip(ship.fly, section);
     stay = performance.now() + (T + 0.7) * 1000;
     setTimeout(check, (T + 0.75) * 1000);
   }
@@ -410,10 +495,10 @@
       ship.y = on.y;
       ship.behind = on.z < 0 ? ship.at : null;
       ship.vx = ship.vy = ship.ax = ship.ay = 0;
-      ship.dir = turnTo(ship.dir, on.a, ease(14));
-      ship.len += (stand(on.k) - ship.len) * ease(10);
-      ship.size += (1 - ship.size) * ease(8);
-      ship.burn = 0;
+      swing(on.a, 13, dt);
+      ship.len += (stand(on.k) - ship.len) * ease(12);
+      ship.size += (1 - ship.size) * ease(12);
+      ship.burn *= 1 - ease(12);
       return;
     }
     f.t = Math.min(1, f.t + dt / f.T);
@@ -433,15 +518,27 @@
     ship.ax = force(f.cx);
     ship.ay = force(f.cy);
     if (ship.behind && Math.hypot(ship.x - ship.behind.x, ship.y - ship.behind.y) > ship.behind.size * unit * 0.62) ship.behind = null;
-    // It points where it is going, then turns over to come down on its tail.
+    // It points where it is going, then, coasting, turns over to come down on its tail. The
+    // way round is picked once, as the turn begins, and the turn is done before it touches.
     const v = Math.hypot(ship.vx, ship.vy);
-    const down = p > 0.62;
-    const want = down ? on.a : v > 6 ? Math.atan2(ship.vy, ship.vx) : ship.dir;
-    ship.dir = turnTo(ship.dir, want, ease(down ? 6.5 : 7));
-    const burn = p < 0.4 ? 1 : p < 0.64 ? 0.25 : p < 0.97 ? 0.85 : 0.3;
-    ship.burn += (burn - ship.burn) * ease(9);
-    ship.size += ((p < 0.75 ? 1.35 : 1) - ship.size) * ease(2.6);
-    ship.len += ((p < 0.75 ? 1 : stand(on.k)) - ship.len) * ease(4);
+    const ahead = v > 5 ? Math.atan2(ship.vy, ship.vx) : ship.dir;
+    const b = smooth((p - 0.42) / 0.4);
+    let want = ahead;
+    if (b > 0) {
+      const full = wrap(on.a - ahead);
+      f.flip = f.flip === null ? full : f.flip + wrap(full - f.flip);
+      want = ahead + f.flip * b;
+      if (p > 0.82) want = on.a;
+    }
+    swing(want, 11, dt);
+    const burn = p < 0.4 ? 1 : p < 0.6 ? 0.2 : p < 0.94 ? 0.8 : 0;
+    ship.burn += (burn - ship.burn) * ease(8);
+    // Nearer to us on the way over, back to size by the time it is down.
+    const up = smooth(p / 0.35);
+    const land = smooth((p - 0.5) / 0.48);
+    ship.size = (f.size0 + (1.35 - f.size0) * up) * (1 - land) + land;
+    ship.len = (f.len0 + (1 - f.len0) * up) * (1 - land) + stand(on.k) * land;
+    movePage(f, dt);
     if (Math.random() < ship.burn * dt * 70) {
       const s = 14 + Math.random() * 22;
       const a = ship.dir + Math.PI + (Math.random() - 0.5) * 0.5;
@@ -486,8 +583,9 @@
     hg.translate(ship.x, ship.y);
     hg.rotate(ship.dir + Math.PI / 2); // drawn standing on its tail at 0,0, nose up
     hg.scale(s, s * ship.len);
-    if (ship.burn > 0) {
-      const len = (5 + 8 * ship.burn) * (0.85 + 0.15 * Math.sin(t * 60) + 0.1 * Math.sin(t * 37));
+    if (ship.burn > 0.03) {
+      hg.globalAlpha = Math.min(1, ship.burn * 3);
+      const len = (3 + 10 * ship.burn) * (0.85 + 0.15 * Math.sin(t * 60) + 0.1 * Math.sin(t * 37));
       const fl = hg.createLinearGradient(0, -2, 0, len);
       fl.addColorStop(0, "rgba(255,255,255,0.95)");
       fl.addColorStop(0.35, "rgba(255,214,110,0.9)");
@@ -499,6 +597,7 @@
       hg.quadraticCurveTo(2.4, len * 0.45, 2, -2.5);
       hg.fill();
     }
+    hg.globalAlpha = 1;
     // The shuttle's picture is 80 by 140, its engines at the foot of it.
     hg.imageSmoothingQuality = "high";
     if (shuttle.complete && shuttle.naturalWidth) hg.drawImage(shuttle, -8.4, -29, 16.8, 29.4);
@@ -521,8 +620,14 @@
       const o = el && orbs.find((x) => x.el === el);
       if (!o || still.matches) return;
       chosen = o;
-      chosenBy = performance.now() + 4000;
-      if (ship.fly ? ship.fly.to !== o : ship.at !== o) launch(o);
+      chosenBy = performance.now() + 6000;
+      const section = document.getElementById(el.hash.slice(1));
+      if (!section || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (ship.fly ? ship.fly.to !== o : ship.at !== o) {
+        e.preventDefault(); // portfolio.js leaves the scrolling to us
+        history.pushState(null, "", el.hash);
+        launch(o, section);
+      }
     },
     true,
   );
@@ -561,6 +666,7 @@
       ship.at = here();
       ship.spot = spot(ship.at);
       ship.dir = pad(ship.at, ship.spot).a;
+      ship.w = 0;
     }
     since = 0;
     wake();
@@ -651,6 +757,7 @@
     }
     if (!still.matches && open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
     moveShip(dt);
+    glowing(dt, t);
     drawShip(dt, t);
     if (t - ballAt > 0.012) {
       ballAt = t;
