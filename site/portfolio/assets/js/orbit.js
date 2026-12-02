@@ -262,64 +262,99 @@
   }
 
   // ------------------------------------------------------------------ ship
-  const UP = -38 * RAD; // where it stands on a planet: up and to the right, clear of the name
+  // Somewhere new on a planet each time: any direction but straight down (the name is
+  // there), and anywhere from near the middle of its face out to its edge.
+  const spot = () => ({ a: (-232 + Math.random() * 284) * RAD, k: 0.3 + 0.7 * Math.sqrt(Math.random()) });
   const shipC = document.createElement("canvas");
   shipC.className = "dock__ship";
   shipC.setAttribute("aria-hidden", "true");
   dock.append(shipC);
   const hg = shipC.getContext("2d");
   let shipW = 0;
-  const ship = { at: null, x: 0, y: 0, dir: UP, burn: 0, size: 1, fly: null };
+  const ship = { at: null, spot: spot(), x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, dir: 0, burn: 0, size: 1, len: 1, fly: null };
   const puffs = []; // exhaust
   let chosen = null; // the planet clicked, until the page gets there
   let chosenBy = 0;
   let stay = 0; // the menu stays open until then
 
   const here = () => orbs.find((o) => o.el.getAttribute("aria-current") === "true") || ship.at || orbs[0];
-  const pad = (o) => {
-    const r = ((o.size * unit) / 2) * (1 + 0.16 * o.grow) - 0.5;
-    return [o.x + Math.cos(UP) * r, o.y + Math.sin(UP) * r];
+  const pad = (o, sp) => {
+    const r = (((o.size * unit) / 2) * (1 + 0.16 * o.grow) - 0.5) * sp.k;
+    return [o.x + Math.cos(sp.a) * r, o.y + Math.sin(sp.a) * r];
   };
+  // Standing toward us on the face of a planet it looks shorter than out on the edge.
+  const stand = (sp) => 0.55 + 0.45 * sp.k;
   const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
+  // A flight is one smooth curve in time (a quintic) from where the ship is, with whatever
+  // speed and push it has right now, to standing still on the new spot. So a change of
+  // course half way only bends the path: nothing stops or jumps.
   function launch(to) {
-    const [tx, ty] = pad(to);
+    const sp = spot();
+    const [tx, ty] = pad(to, sp);
     const d = Math.hypot(tx - ship.x, ty - ship.y);
-    ship.fly = { to, x: ship.x, y: ship.y, dir: ship.dir, lift: 34 + d * 0.3, d, t: 0, T: 1.7 + d / 260 };
-    stay = performance.now() + (ship.fly.T + 0.7) * 1000;
-    setTimeout(check, (ship.fly.T + 0.75) * 1000);
+    const T = 1.8 + d / 260 + Math.hypot(ship.vx, ship.vy) / 420;
+    const push = ((42 + d * 0.12) * 58) / (T * T);
+    const fresh = !ship.fly; // off the ground it goes straight up first
+    const curve = (p0, v0, a0, p1, a1) => {
+      const D = p1 - p0;
+      const V = v0 * T;
+      const A = a0 * T * T;
+      const B = a1 * T * T;
+      return [p0, V, A / 2, 10 * D - 6 * V - 1.5 * A + 0.5 * B, -15 * D + 8 * V + 1.5 * A - B, 6 * D - 3 * V - 0.5 * A + 0.5 * B];
+    };
+    const ax = fresh ? Math.cos(ship.spot.a) * push : ship.ax;
+    const ay = fresh ? Math.sin(ship.spot.a) * push : ship.ay;
+    ship.fly = {
+      to,
+      sp,
+      tx,
+      ty,
+      cx: curve(ship.x, ship.vx, ax, tx, Math.cos(sp.a) * push),
+      cy: curve(ship.y, ship.vy, ay, ty, Math.sin(sp.a) * push),
+      t: 0,
+      T,
+    };
+    stay = performance.now() + (T + 0.7) * 1000;
+    setTimeout(check, (T + 0.75) * 1000);
   }
 
   function moveShip(dt) {
     const f = ship.fly;
+    const ease = (k) => 1 - Math.exp(-dt * k);
     if (!f) {
       if (!ship.at) return;
-      [ship.x, ship.y] = pad(ship.at);
-      ship.dir = UP;
+      [ship.x, ship.y] = pad(ship.at, ship.spot);
+      ship.vx = ship.vy = ship.ax = ship.ay = 0;
+      ship.dir = turnTo(ship.dir, ship.spot.a, ease(14));
+      ship.len += (stand(ship.spot) - ship.len) * ease(10);
+      ship.size += (1 - ship.size) * ease(8);
       ship.burn = 0;
-      ship.size = 1;
       return;
     }
     f.t = Math.min(1, f.t + dt / f.T);
-    // Slow off the ground, quick between, slow down onto the other.
     const p = f.t;
-    const u = p < 0.5 ? 8 * p ** 4 * 0.5 + 2 * p * p * 0.5 : 1 - ((2 - 2 * p) ** 4 / 2) * 0.5 - ((2 - 2 * p) ** 2 / 2) * 0.5;
-    const [tx, ty] = pad(f.to);
-    const keep = (v) => Math.max(12, Math.min(shipW - 12, v));
-    const ax = keep(f.x + Math.cos(f.dir) * f.lift);
-    const ay = keep(f.y + Math.sin(f.dir) * f.lift);
-    const bx = keep(tx + Math.cos(UP) * f.lift);
-    const by = keep(ty + Math.sin(UP) * f.lift);
-    const v = 1 - u;
-    ship.x = v * v * v * f.x + 3 * v * v * u * ax + 3 * v * u * u * bx + u * u * u * tx;
-    ship.y = v * v * v * f.y + 3 * v * v * u * ay + 3 * v * u * u * by + u * u * u * ty;
-    const dx = v * v * (ax - f.x) + 2 * v * u * (bx - ax) + u * u * (tx - bx);
-    const dy = v * v * (ay - f.y) + 2 * v * u * (by - ay) + u * u * (ty - by);
-    // It flies nose first, then turns over to come down on its tail.
-    const want = p > 0.6 ? UP : Math.atan2(dy, dx);
-    ship.dir = turnTo(ship.dir, want, 1 - Math.exp(-dt * (p > 0.6 ? 7 : 6)));
-    ship.burn = p < 0.4 ? 1 : p < 0.64 ? 0.25 : p < 0.97 ? 0.85 : 0.3;
-    ship.size = 1 + 0.35 * Math.sin(Math.PI * p);
+    const at = (c) => c[0] + p * (c[1] + p * (c[2] + p * (c[3] + p * (c[4] + p * c[5]))));
+    const speed = (c) => (c[1] + p * (2 * c[2] + p * (3 * c[3] + p * (4 * c[4] + p * 5 * c[5])))) / f.T;
+    const force = (c) => (2 * c[2] + p * (6 * c[3] + p * (12 * c[4] + p * 20 * c[5]))) / (f.T * f.T);
+    // The planet has drifted a little since: lean the path after it.
+    const [tx, ty] = pad(f.to, f.sp);
+    const lean = p * p * p * (10 - 15 * p + 6 * p * p);
+    ship.x = at(f.cx) + (tx - f.tx) * lean;
+    ship.y = at(f.cy) + (ty - f.ty) * lean;
+    ship.vx = speed(f.cx);
+    ship.vy = speed(f.cy);
+    ship.ax = force(f.cx);
+    ship.ay = force(f.cy);
+    // It points where it is going, then turns over to come down on its tail.
+    const v = Math.hypot(ship.vx, ship.vy);
+    const down = p > 0.62;
+    const want = down ? f.sp.a : v > 6 ? Math.atan2(ship.vy, ship.vx) : ship.dir;
+    ship.dir = turnTo(ship.dir, want, ease(down ? 6.5 : 7));
+    const burn = p < 0.4 ? 1 : p < 0.64 ? 0.25 : p < 0.97 ? 0.85 : 0.3;
+    ship.burn += (burn - ship.burn) * ease(9);
+    ship.size += ((p < 0.75 ? 1.35 : 1) - ship.size) * ease(2.6);
+    ship.len += ((p < 0.75 ? 1 : stand(f.sp)) - ship.len) * ease(4);
     if (Math.random() < ship.burn * dt * 70) {
       const s = 14 + Math.random() * 22;
       const a = ship.dir + Math.PI + (Math.random() - 0.5) * 0.5;
@@ -327,6 +362,7 @@
     }
     if (f.t >= 1) {
       ship.at = f.to;
+      ship.spot = f.sp;
       ship.fly = null;
     }
   }
@@ -354,7 +390,7 @@
     hg.save();
     hg.translate(ship.x, ship.y);
     hg.rotate(ship.dir + Math.PI / 2); // drawn standing on its tail at 0,0, nose up
-    hg.scale(s, s);
+    hg.scale(s, s * ship.len);
     if (ship.burn > 0) {
       const len = (5 + 8 * ship.burn) * (0.85 + 0.15 * Math.sin(t * 60) + 0.1 * Math.sin(t * 37));
       const fl = hg.createLinearGradient(0, -2, 0, len);
@@ -445,7 +481,11 @@
       }
       o.out = !open;
     });
-    if (open && !ship.fly) ship.at = here();
+    if (open && !ship.fly) {
+      ship.at = here();
+      ship.spot = spot();
+      ship.dir = ship.spot.a;
+    }
     since = 0;
     if (!raf) raf = requestAnimationFrame(frame);
   }
