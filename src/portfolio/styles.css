@@ -2745,16 +2745,10 @@ footer.closing::before {
 }
 
 /* ================================================================ nav: solar system */
-/* The sun sits in the corner with a quarter of it showing. Hover, keyboard focus or a tap
-   brings it out a little, and the planets swing in round it and slow to a stop: one per
-   section. Every distance is in --u, so the whole system scales together. */
-@property --a {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
+/* The sun sits in the corner with a quarter of it showing; opening the menu brings the
+   planets in round it, one per section. orbit.js draws and moves all of it: here are only
+   the places, the names and the dark sky behind. Distances are in --u. */
 #nav.nav--dock {
-  --u: 1px;
   inset: 0 auto auto 0;
   width: auto;
   height: auto;
@@ -2764,112 +2758,78 @@ footer.closing::before {
   -webkit-backdrop-filter: none;
   color: #f2f1fb;
 }
-@media (min-width: 1024px) {
-  #nav.nav--dock {
-    --u: 1.15px;
-  }
-}
 #nav .dock {
+  --u: 1px;
   position: relative;
   width: 64px;
   height: 64px;
 }
-/* The dark sky behind the open system, with the orbits drawn on it. */
 #nav .dock::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   z-index: -1;
-  width: calc(500 * var(--u));
-  height: calc(500 * var(--u));
-  background:
-    radial-gradient(circle at 0 0, transparent calc(128 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(128 * var(--u)), transparent calc(128 * var(--u) + 1px)),
-    radial-gradient(circle at 0 0, transparent calc(166 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(166 * var(--u)), transparent calc(166 * var(--u) + 1px)),
-    radial-gradient(circle at 0 0, transparent calc(226 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(226 * var(--u)), transparent calc(226 * var(--u) + 1px)),
-    radial-gradient(circle at 0 0, transparent calc(298 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(298 * var(--u)), transparent calc(298 * var(--u) + 1px)),
-    radial-gradient(circle at 0 0, transparent calc(348 * var(--u) - 1px), rgb(201 208 255 / 0.2) calc(348 * var(--u)), transparent calc(348 * var(--u) + 1px)),
-    radial-gradient(circle calc(500 * var(--u)) at 0 0, rgb(4 2 8 / 0.95) 0%, rgb(4 2 8 / 0.9) 66%, rgb(4 2 8 / 0) 100%);
+  width: calc(520 * var(--u));
+  height: calc(520 * var(--u));
+  background: radial-gradient(circle calc(520 * var(--u)) at 0 0, rgb(4 2 8 / 0.95) 0%, rgb(4 2 8 / 0.9) 66%, rgb(4 2 8 / 0) 100%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 500ms var(--m-ease);
+  transition: opacity 600ms var(--m-ease);
+}
+.dock__sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 150px;
+  height: 150px;
+  pointer-events: none;
 }
 #nav .dock .dock__icon {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 2;
+  z-index: 3;
   display: block;
-  width: 64px;
-  height: 64px;
-  border-radius: 0 0 64px 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 0 0 66px 0;
   cursor: pointer;
 }
-#nav .dock__icon::before {
-  content: "";
-  position: absolute;
-  top: -54px;
-  left: -54px;
-  width: 108px;
-  height: 108px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 66% 58%, rgb(255 250 220 / 0.75) 0 4%, transparent 14%),
-    radial-gradient(circle at 56% 80%, rgb(255 120 30 / 0.5) 0 3%, transparent 12%),
-    radial-gradient(circle, #fffbe6 0%, #ffe48a 36%, #ffb53a 64%, #ff7a1c 88%, #f4560f 100%);
-  box-shadow:
-    0 0 14px rgb(255 214 120 / 0.9),
-    0 0 42px rgb(255 160 50 / 0.6),
-    0 0 90px rgb(255 110 30 / 0.35);
-  transition: scale 700ms cubic-bezier(0.2, 1.3, 0.4, 1);
-}
-/* A halo that breathes. */
-#nav .dock__icon::after {
-  content: "";
-  position: absolute;
-  top: -110px;
-  left: -110px;
-  z-index: -1;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 180 70 / 0.5), rgb(255 130 40 / 0.16) 60%, transparent);
-  pointer-events: none;
-  animation: sun-breathe 5s ease-in-out infinite;
-}
-@keyframes sun-breathe {
-  50% {
-    scale: 1.14;
-    opacity: 0.65;
-  }
+/* Until the sun's map is in (or if it never comes), a plain glow holds its place. */
+#nav .dock:not(.has-sun) .dock__icon {
+  background: radial-gradient(circle 54px at 0 0, #fff0b8 0%, #ffb53a 60%, #ff7a1c 92%, transparent 100%);
 }
 #nav .dock__links {
   position: absolute;
   inset: 0 auto auto 0;
   z-index: 1;
   display: block;
-  width: calc(420 * var(--u));
-  height: calc(420 * var(--u));
+  width: calc(440 * var(--u));
+  height: calc(440 * var(--u));
   padding: 0;
   border-radius: 0 0 100% 0;
   background: none;
   font-size: 0.875rem;
   letter-spacing: 0;
   visibility: hidden;
-  opacity: 1;
+  opacity: 0;
   transform: none;
   pointer-events: none;
-  transition: visibility 0s 520ms;
+  transition:
+    opacity 500ms ease,
+    visibility 0s 560ms;
 }
 #nav .orb {
-  --a: calc(var(--rest) - 160deg); /* waiting out of sight, behind the corner */
+  --s: 40px;
   position: absolute;
   top: calc(var(--s) / -2);
   left: -42px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   width: 84px;
   min-height: 44px;
   padding: 0 0 4px;
@@ -2877,226 +2837,43 @@ footer.closing::before {
   font-weight: 500;
   line-height: 1.2;
   text-shadow: 0 0 8px rgb(4 2 8 / 1);
-  opacity: 0;
+  opacity: 1;
   transform-origin: 42px calc(var(--s) / 2);
-  transform: rotate(var(--a)) translateX(calc(var(--r) * var(--u))) rotate(calc(-1 * var(--a)));
-  transition:
-    --a 520ms cubic-bezier(0.6, 0, 0.9, 0.5),
-    opacity 420ms ease 80ms;
-}
-#nav .orb--earth {
-  --i: 0;
-  --r: 128;
-  --rest: 64deg;
-  --s: calc(32 * var(--u));
-  --spin: 16s;
-}
-#nav .orb--moon {
-  --i: 1;
-  --r: 166;
-  --rest: 17deg;
-  --s: calc(20 * var(--u));
-  --spin: 26s;
-}
-#nav .orb--mars {
-  --i: 2;
-  --r: 226;
-  --rest: 47deg;
-  --s: calc(26 * var(--u));
-  --spin: 18s;
-}
-#nav .orb--jupiter {
-  --i: 3;
-  --r: 298;
-  --rest: 71deg;
-  --s: calc(54 * var(--u));
-  --spin: 11s;
-}
-#nav .orb--saturn {
-  --i: 4;
-  --r: 348;
-  --rest: 30deg;
-  --s: calc(40 * var(--u));
-  --spin: 13s;
+  transition: none;
+  will-change: transform;
 }
 #nav .orb::after {
   display: none;
 }
-/* A planet: a ball with its surface sliding across it, lit from the sun's side. */
 .orb__ball {
-  position: relative;
   flex: none;
   width: var(--s);
   height: var(--s);
-  transition: scale 300ms var(--m-ease);
-}
-.orb__ball i {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
   border-radius: 50%;
-  box-shadow: 0 0 12px var(--glow);
 }
-.orb__ball i::before {
-  content: "";
-  position: absolute;
-  inset: 0 -100% 0 0;
-  background-size: 50% 100%;
-  animation: orb-spin var(--spin) linear infinite paused;
+.orb:not(.is-ready) .orb__ball {
+  background: radial-gradient(circle at 30% 30%, #c9ccd4, #3a3d4a);
 }
-.orb__ball i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 26% 24%, rgb(255 255 255 / 0.28) 0%, transparent 34%, rgb(0 0 0 / 0.35) 66%, rgb(0 0 0 / 0.82) 100%);
+.orb__ball canvas {
+  display: block;
+  max-width: none;
+  pointer-events: none;
 }
-@keyframes orb-spin {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.orb--earth {
-  --glow: rgb(90 170 255 / 0.65);
-}
-.orb--earth i::before {
-  background-color: #1f6fd6;
-  background-image:
-    radial-gradient(ellipse 34% 7% at 60% 22%, rgb(255 255 255 / 0.85) 60%, transparent),
-    radial-gradient(ellipse 30% 6% at 34% 66%, rgb(255 255 255 / 0.75) 60%, transparent),
-    radial-gradient(ellipse 18% 26% at 28% 36%, #3fa35a 80%, transparent),
-    radial-gradient(ellipse 11% 22% at 38% 70%, #4aa852 80%, transparent),
-    radial-gradient(ellipse 20% 20% at 74% 40%, #58a04c 80%, transparent),
-    radial-gradient(ellipse 10% 11% at 80% 74%, #b59a55 80%, transparent),
-    linear-gradient(#fff 0 6%, transparent 9% 93%, #fff 96%);
-}
-.orb--moon {
-  --glow: rgb(220 225 240 / 0.5);
-}
-.orb--moon i::before {
-  background-color: #c9ccd4;
-  background-image:
-    radial-gradient(circle at 24% 34%, #969aa6 0 9%, transparent 11%),
-    radial-gradient(circle at 46% 66%, #9da1ad 0 12%, transparent 14%),
-    radial-gradient(circle at 70% 28%, #a3a7b2 0 7%, transparent 9%),
-    radial-gradient(circle at 82% 64%, #9498a4 0 9%, transparent 11%);
-}
-.orb--mars {
-  --glow: rgb(255 120 70 / 0.55);
-}
-.orb--mars i::before {
-  background-color: #cf5a30;
-  background-image:
-    radial-gradient(ellipse 24% 12% at 32% 44%, #8f3518 70%, transparent),
-    radial-gradient(ellipse 16% 10% at 72% 62%, #9c3d1d 70%, transparent),
-    radial-gradient(ellipse 20% 9% at 62% 28%, #e58a58 70%, transparent),
-    linear-gradient(#f6e6da 0 7%, transparent 11%);
-}
-.orb--jupiter {
-  --glow: rgb(240 190 130 / 0.5);
-}
-.orb--jupiter i::before {
-  background-image:
-    radial-gradient(ellipse 13% 9% at 60% 66%, #b8452a 70%, #d98a5e 88%, transparent),
-    linear-gradient(#b99a7c 0%, #e9d6b8 13%, #c08a5c 22%, #f1e2c8 31%, #f1e2c8 40%, #a9683f 46%, #d9a878 54%, #f3e6cf 60%, #c99566 70%, #ead7b9 80%, #a98566 100%);
-}
-.orb--saturn {
-  --glow: rgb(240 215 150 / 0.45);
-}
-.orb--saturn i::before {
-  background-image: linear-gradient(#b89a63 0%, #ead9a8 22%, #d3b67c 38%, #f2e5bd 52%, #cdae74 68%, #e4cf9b 82%, #a88b58 100%);
-}
-/* Saturn's rings: one half behind the ball, the same ring again in front, cut to its lower half. */
-.orb--saturn .orb__ball::before,
-.orb--saturn .orb__ball::after {
-  content: "";
-  position: absolute;
-  inset: -48%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 60%, rgb(214 190 135 / 0.85) 62% 74%, rgb(120 100 66 / 0.5) 76% 78%, rgb(240 222 172 / 0.9) 80% 95%, transparent 98%);
-  transform: rotate(-20deg) scaleY(0.3);
-}
-.orb--saturn .orb__ball::after {
-  z-index: 2;
-  clip-path: inset(50% 0 0 0);
-}
-#nav .orb:is(:hover, :focus-visible) .orb__ball {
-  scale: 1.22;
+.orb__name {
+  position: relative;
+  transition: color 250ms ease;
 }
 #nav .orb:is(:hover, :focus-visible, [aria-current="true"]) .orb__name {
   color: #ffe08a;
 }
-/* Open: hover with a mouse, keyboard focus, or a tap (portfolio.js sets menu-open). */
-@media (hover: hover) {
-  #nav .dock:hover .dock__icon::before {
-    scale: 1.32;
-  }
-  #nav .dock:hover::before {
-    opacity: 1;
-  }
-  #nav .dock:hover .dock__links {
-    visibility: visible;
-    pointer-events: auto;
-    transition-delay: 0s;
-  }
-  #nav .dock:hover .orb {
-    --a: var(--rest);
-    opacity: 1;
-    transition:
-      --a 1.9s cubic-bezier(0.12, 0.78, 0.16, 1) calc(var(--i) * 70ms),
-      opacity 300ms ease calc(var(--i) * 70ms);
-  }
-}
-#nav .dock:has(:focus-visible) .dock__icon::before {
-  scale: 1.32;
-}
-#nav .dock:has(:focus-visible)::before {
+#nav .dock.is-open::before {
   opacity: 1;
 }
-#nav .dock:has(:focus-visible) .dock__links {
+#nav .dock.is-open .dock__links {
   visibility: visible;
+  opacity: 1;
   pointer-events: auto;
   transition-delay: 0s;
-}
-#nav .dock:has(:focus-visible) .orb {
-  --a: var(--rest);
-  opacity: 1;
-  transition:
-    --a 1.9s cubic-bezier(0.12, 0.78, 0.16, 1) calc(var(--i) * 70ms),
-    opacity 300ms ease calc(var(--i) * 70ms);
-}
-html.menu-open #nav .dock .dock__icon::before {
-  scale: 1.32;
-}
-html.menu-open #nav .dock::before {
-  opacity: 1;
-}
-html.menu-open #nav .dock .dock__links {
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0s;
-}
-html.menu-open #nav .dock .orb {
-  --a: var(--rest);
-  opacity: 1;
-  transition:
-    --a 1.9s cubic-bezier(0.12, 0.78, 0.16, 1) calc(var(--i) * 70ms),
-    opacity 300ms ease calc(var(--i) * 70ms);
-}
-#nav .dock:is(:hover, :has(:focus-visible)) .orb__ball i::before,
-html.menu-open #nav .orb__ball i::before {
-  animation-play-state: running;
-}
-@media (prefers-reduced-motion: reduce) {
-  #nav .dock .orb {
-    --a: var(--rest);
-    transition: opacity 200ms;
-  }
-  #nav .dock__icon::after,
-  #nav .dock .orb__ball i::before {
-    animation: none;
-  }
 }
 html.menu-open:not(.case-lock):not(.reel-open) {
   overflow: visible;
