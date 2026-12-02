@@ -2,7 +2,8 @@
  * The menu as a small solar system. The sun turns in the corner; opening the menu (hover,
  * keyboard focus or a tap) brings it out a little and the planets sweep in round it, lose
  * speed, and carry on very slowly in orbit. One that leaves the screen comes straight back
- * in at the other end of its orbit. Pointing at a planet holds them all still.
+ * in at the other end of its orbit. Pointing at a planet holds them all still, but not while
+ * the ship is flying.
  * A small ship stands on the planet of the section in view; go to another and it takes
  * off, flies over and lands there, the menu staying open until it is down.
  * The ship is a solid model, turned and lit in 3D, and goes round with the ground it is on.
@@ -1041,7 +1042,7 @@
     if (!open && since > 0.7) return; // shut: only the sun
     const pointed = ship.fly || orbs.find((o) => o.el.matches(":hover, :focus-visible"));
     for (const o of orbs) {
-      o.hold += ((pointed ? 0 : 1) - o.hold) * (1 - Math.exp(-dt * 4)); // eases to a stop, and off again
+      o.hold += ((pointed && !ship.fly ? 0 : 1) - o.hold) * (1 - Math.exp(-dt * 4)); // eases to a stop, and off again
       if (open && !still.matches) o.turn += o.spin * dt;
       o.grow += ((pointed === o ? 1 : 0) - o.grow) * (1 - Math.exp(-dt * 9));
       let jumped = false;
