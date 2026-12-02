@@ -3561,3 +3561,16 @@ h2[data-n]::before {
     animation: none;
   }
 }
+
+/* Contact: the details follow straight on from the closing line; the legal row keeps the foot. */
+.closing__wrap {
+  justify-content: flex-start;
+  gap: 36px;
+}
+.closing__foot {
+  flex: 1;
+  grid-template-rows: auto 1fr;
+}
+.closing__foot .foot__legal {
+  align-self: end;
+}
