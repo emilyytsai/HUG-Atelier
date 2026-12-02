@@ -202,6 +202,7 @@
   const navLinks = $$(".nav__links a[href^='#']");
   const themeMeta = $('meta[name="theme-color"]');
   let ticking = false;
+  let zoom = "";
 
   function frame() {
     ticking = false;
@@ -227,7 +228,8 @@
     });
 
     // Hero zoom: as the first screen scrolls away the headline grows toward the reader.
-    hero.style.setProperty("--p", motion.matches ? clamp(y / (heroH * 0.85)).toFixed(4) : "0");
+    const p = motion.matches ? clamp(y / (heroH * 0.85)).toFixed(4) : "0";
+    if (p !== zoom) hero.style.setProperty("--p", (zoom = p));
     nav.classList.toggle("is-solid", y > heroH - navH - 1);
     // The nav takes the tone of the section under it.
     if (tone && root.dataset.tone !== tone) {
@@ -235,7 +237,11 @@
       themeMeta.content = tone === "dark" ? "#0E0F11" : "#F4F4F2";
     }
     // The section in the middle of the screen is marked in the nav.
-    navLinks.forEach((a, i) => (current[i] ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+    navLinks.forEach((a, i) => {
+      if (current[i] === a.hasAttribute("aria-current")) return;
+      if (current[i]) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
   }
   const request = () => {
     if (!ticking) {
@@ -247,6 +253,19 @@
   window.addEventListener("resize", request);
   motion.addEventListener("change", request);
   frame();
+
+  // Endless animations (the moving colour in the words, the shooting stars) stop while they
+  // are off screen: the browser would go on working them out every frame.
+  window.addEventListener("load", () => {
+    if (!document.getAnimations || !motion.matches) return;
+    const away = new IntersectionObserver((seen) => seen.forEach((s) => s.target.classList.toggle("is-away", !s.isIntersecting)), { rootMargin: "80px" });
+    const found = new Set();
+    document.getAnimations().forEach((a) => {
+      const fx = a.effect;
+      if (fx && fx.target && fx.getTiming().iterations === Infinity && !fx.target.classList.contains("reentry")) found.add(fx.target);
+    });
+    found.forEach((el) => away.observe(el));
+  });
 
   // The hero's entrance: start it on the frame after the first paint (boot.js caps the wait at 700 ms).
   requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("is-entered")));

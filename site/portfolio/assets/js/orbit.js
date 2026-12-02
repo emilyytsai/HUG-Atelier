@@ -526,7 +526,12 @@
   let shot = null;
   let deep = null;
   const cast = new Float32Array(model.V.length * 5); // x, y, z, light, rim
-  function drawModel(ax, s, behind) {
+  let drawn = null; // the last picture: when, and where its corner was from the ship
+  function drawModel(ax, s, behind, t) {
+    if (drawn && t - drawn.t < (ship.fly ? 0.015 : 0.05) && t >= drawn.t && drawn.fly === !!ship.fly) {
+      hg.drawImage(shotC, 0, 0, drawn.N, drawn.N, ship.x + drawn.x, ship.y + drawn.y, drawn.w, drawn.w);
+      return;
+    }
     const half = Math.ceil(18.5 * s);
     const Q = dpr * fine;
     const N = Math.ceil(half * 2 * Q);
@@ -622,6 +627,7 @@
     shotG.putImageData(shot, 0, 0);
     hg.imageSmoothingQuality = "high";
     hg.drawImage(shotC, 0, 0, N, N, left, top, N / Q, N / Q);
+    drawn = { t, N, w: N / Q, x: left - ship.x, y: top - ship.y, fly: !!ship.fly };
   }
 
   // ------------------------------------------------------------- the page's trip
@@ -847,7 +853,6 @@
     const up = smooth(p / 0.35);
     const land = smooth((p - 0.5) / 0.48);
     ship.size = (f.size0 + (f.big - f.size0) * up) * (1 - land) + land;
-    movePage(f, dt);
     if (Math.random() < ship.burn * dt * 70) {
       const s = 14 + Math.random() * 22;
       const n = axes(ship.q)[1];
@@ -855,6 +860,7 @@
       puffs.push({ x: ship.x, y: ship.y, vx: (j() - n[0]) * s, vy: (j() - n[1]) * s, t: 0, T: 0.5 + Math.random() * 0.7 });
     }
     if (f.t >= 1) {
+      movePage(f, dt);
       ship.at = o;
       ship.spot = f.sp;
       ship.fly = null;
@@ -917,7 +923,7 @@
       hg.restore();
     };
     if (n[2] >= 0) flame(); // nose toward us: the fire is behind it
-    drawModel(ax, s, over);
+    drawModel(ax, s, over, t);
     if (n[2] < 0) flame();
   }
 
@@ -1008,16 +1014,20 @@
     if (!raf) raf = requestAnimationFrame(frame);
   };
   let turnOf = 0;
+  let calm = false; // open, and nothing but the slow drift going on
   function frame(ms) {
     raf = 0;
     const asleep = !open && since > 0.8 && Math.abs(54 - sunR) < 0.3;
     if (!asleep) raf = requestAnimationFrame(frame);
     else if (!still.matches) nap = setTimeout(wake, 110);
     const t = ms / 1000;
+    if (calm && ms - last * 1000 < 14) return;
     const dt = last ? Math.min(0.05, t - last) : 1 / 60;
     last = t;
     if (root.classList.contains("case-open") || root.classList.contains("reel-open")) return;
     since += dt;
+    // First, while nothing has been written yet: the browser need not work out the page twice.
+    if (ship.fly && ship.fly.page) movePage(ship.fly, dt);
 
     const goal = open ? 70 : 54;
     sunR += (goal - sunR) * (1 - Math.exp(-dt * 7));
@@ -1073,6 +1083,7 @@
       ship.q = pad(goalAt, ship.spot).q;
     }
     if (!still.matches && open && since > 1.2 && !ship.fly && ship.at !== goalAt) launch(goalAt);
+    calm = open && !ship.fly && !quick && since > 2 && heat < 0.004 && !puffs.length && orbs.every((o) => o.gap < 0.3 && Math.abs(o.grow - (pointed === o ? 1 : 0)) < 0.01);
     moveShip(dt);
     glowing(dt, t);
     drawShip(dt, t);

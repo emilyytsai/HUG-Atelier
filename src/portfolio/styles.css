@@ -3568,6 +3568,7 @@ h2[data-n]::before {
 }
 .reentry.is-on {
   visibility: visible;
+  will-change: opacity;
 }
 .reentry::before,
 .reentry::after {
@@ -3610,4 +3611,11 @@ h2[data-n]::before {
   .reentry {
     display: none;
   }
+}
+
+/* Off screen (portfolio.js): endless animations wait. */
+.is-away,
+.is-away::before,
+.is-away::after {
+  animation-play-state: paused !important;
 }
