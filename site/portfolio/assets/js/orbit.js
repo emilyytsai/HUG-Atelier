@@ -81,7 +81,7 @@
     const el = dock.querySelector(".orb--" + name);
     const canvas = document.createElement("canvas");
     el.querySelector(".orb__ball").replaceChildren(canvas);
-    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, hold: 1, grow: 0, ready: false };
+    return { name, el, canvas, g: canvas.getContext("2d"), i, ...p, th: p.rest, gap: 0, lag: 0, go: 1, away: 0, hold: 1, grow: 0, ready: false };
   });
   let unit = 1;
 
@@ -440,24 +440,50 @@
     if (now === open) return;
     open = now;
     dock.classList.toggle("is-open", open);
-    // Coming in while some are still on the way out: carry on from where each one is.
+    toggle.setAttribute("aria-expanded", String(open));
+    // Every planet comes in to its own place. One still in view on its way out (the pointer
+    // left and came straight back) just carries on from where it is.
     orbs.forEach((o) => {
-      if (open) {
-        const gone = since > 0.8 || !o.out;
-        o.gap = gone ? 150 + o.i * 12 : 0;
-        if (gone) o.th = o.rest - o.gap;
-        o.lag = gone ? o.i * 0.07 : 0;
+      if (!open) {
+        o.away = performance.now();
+        return;
       }
-      o.out = !open;
+      const [lo] = ends(o);
+      const seen = o.away && performance.now() - o.away < 700 && o.th > lo && o.th < 78;
+      o.gap = seen ? Math.max(0, o.rest - o.th) : 150 + o.i * 12; // never left short of it
+      if (!seen) o.th = o.rest - o.gap;
+      o.lag = seen ? 0 : o.i * 0.07;
+      o.go = 1;
     });
-    if (open && !ship.fly) {
+    // The ship is wherever it was left; if the page has moved on since, it flies after it.
+    if (open && !ship.at && !ship.fly) {
       ship.at = here();
-      ship.spot = spot();
       ship.dir = ship.spot.a;
     }
     since = 0;
     if (!raf) raf = requestAnimationFrame(frame);
   }
+
+  // The sun, clicked while the menu is open: every planet gathers speed, goes on round its
+  // orbit and slows down again in its own place.
+  function gather() {
+    orbs.forEach((o) => {
+      const [lo, hi] = ends(o);
+      const short = o.rest - o.th - o.gap;
+      if (o.gap > 4) return; // still on its way in
+      o.gap = short > 2 || (ship.fly && ship.fly.to === o) ? Math.max(0, short) : hi - o.th + (o.rest - lo);
+      o.go = 0;
+    });
+  }
+  dock.addEventListener(
+    "click",
+    (e) => {
+      if (!open || !e.target.closest("#nav-toggle")) return;
+      e.stopPropagation(); // it is open already: this is not the tap that opens it
+      gather();
+    },
+    true,
+  );
 
   function frame(ms) {
     raf = requestAnimationFrame(frame);
@@ -490,13 +516,12 @@
         }
         // Falls in fast, loses speed, and is left with its slow drift.
         const k = 1 - Math.exp(-dt * (2.5 - o.i * 0.13));
-        const step = o.gap * k;
+        o.go += (1 - o.go) * (1 - Math.exp(-dt * 2.2));
+        const step = o.gap * k * o.go * o.go;
         o.gap -= step;
         o.th += step + o.drift * dt * o.hold;
-        if (o.gap < 4) {
-          const [lo, hi] = ends(o);
-          if (o.th > hi) o.th = lo;
-        }
+        const [lo, hi] = ends(o);
+        if (o.th > hi) o.th = lo + (o.th - hi);
       } else {
         o.th += (30 + since * 420) * dt; // swept on out of sight
       }
