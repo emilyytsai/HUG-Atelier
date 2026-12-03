@@ -27,11 +27,13 @@
   // a second once settled; spin: turns a second; tilt: of its axis; ecc, wob: how far from
   // a perfect circle, and how it wanders.
   const PLANETS = {
-    earth: { r: 122, rest: 62, size: 38, drift: 2.125, spin: 0.016, tilt: 23, ecc: 0.035, air: [110, 180, 255] },
-    moon: { r: 176, rest: 18, size: 24, drift: 3.125, spin: 0.008, tilt: 6, ecc: 0.05 },
-    mars: { r: 238, rest: 47, size: 30, drift: 1.5, spin: 0.014, tilt: 25, ecc: 0.045, air: [255, 160, 120] },
-    jupiter: { r: 308, rest: 70, size: 62, drift: 0.8, spin: 0.02, tilt: 3, ecc: 0.025 },
-    saturn: { r: 366, rest: 29, size: 44, drift: 0.4, spin: 0.017, tilt: 20, ecc: 0.03, ring: true },
+    earth: { r: 124, rest: 60, size: 38, drift: 2.0, spin: 0.016, tilt: 23, ecc: 0.035, air: [110, 180, 255] },
+    // The moon rides beside Earth on its own small, slow orbit (satellite), not the sun's.
+    moon: { satellite: "earth", r: 124, rest: 0, size: 13, drift: 0.8, spin: 0.01, speed: 0.6, tilt: 6, ecc: 0.02 },
+    mars: { r: 200, rest: 47, size: 30, drift: 1.4, spin: 0.014, tilt: 25, ecc: 0.045, air: [255, 160, 120] },
+    jupiter: { r: 270, rest: 70, size: 60, drift: 0.8, spin: 0.02, tilt: 3, ecc: 0.025 },
+    saturn: { r: 330, rest: 29, size: 44, drift: 0.45, spin: 0.017, tilt: 20, ecc: 0.03, ring: true },
+    uranus: { r: 384, rest: 52, size: 34, drift: 0.3, spin: 0.016, tilt: 98, ecc: 0.03, air: [150, 220, 235] },
   };
 
   // ------------------------------------------------------------------ maps
@@ -1056,6 +1058,20 @@
       o.hold += (((pointed === o && !ship.fly) ? 0 : 1) - o.hold) * (1 - Math.exp(-dt * 4)); // only the pointed planet eases to a stop; the rest keep orbiting
       if (open && !still.matches) o.turn += o.spin * dt;
       o.grow += ((pointed === o ? 1 : 0) - o.grow) * (1 - Math.exp(-dt * 9));
+      // The moon is Earth's satellite: it rides a small, slow, slightly tilted orbit
+      // around Earth's current spot instead of circling the sun, and sits out the
+      // section, sweep and ship logic. Earth comes first in the list, so it is placed.
+      if (o.satellite) {
+        const host = orbs.find((h) => h.name === o.satellite) || orbs[0];
+        if (!still.matches) o.msa = (o.msa || 0) + (o.speed || 0.6) * dt;
+        else if (o.msa == null) o.msa = -0.7;
+        const mr = (host.size * 0.5 + o.size * 0.5 + 7) * unit;
+        o.x = host.x + Math.cos(o.msa) * mr;
+        o.y = host.y + Math.sin(o.msa) * mr * 0.62;
+        o.el.style.transform = `translate3d(${o.x.toFixed(2)}px, ${o.y.toFixed(2)}px, 0) scale(${(1 + 0.16 * o.grow).toFixed(3)})`;
+        o.el.style.zIndex = Math.sin(o.msa) < 0 ? "-1" : "1"; // behind Earth on the far (top) half, in front on the near half
+        continue;
+      }
       let jumped = false;
       if (still.matches) {
         o.th = o.rest;

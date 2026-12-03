@@ -115,8 +115,7 @@
     }));
   }
 
-  function draw(t) {
-    raf = requestAnimationFrame(draw);
+  function render(t) {
     const sy = still.matches ? 0 : window.scrollY;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.globalCompositeOperation = "source-over";
@@ -156,11 +155,31 @@
     g.globalCompositeOperation = "source-over";
   }
 
+  // ~30fps is plenty for a slow twinkle and parallax, and halves the per-frame
+  // work. Under reduced motion the field never changes, so it draws once and the
+  // loop stops entirely instead of repainting an identical frame 60 times a second.
+  let lastT = -999;
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    if (t - lastT < 32) return;
+    lastT = t;
+    render(t);
+  }
+  function start() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    if (still.matches) render(0);
+    else raf = requestAnimationFrame(loop);
+  }
   build();
-  raf = requestAnimationFrame(draw);
+  start();
   let wait = 0;
   window.addEventListener("resize", () => {
     clearTimeout(wait);
-    wait = setTimeout(build, 150);
+    wait = setTimeout(() => {
+      build();
+      start();
+    }, 150);
   });
+  still.addEventListener("change", start);
 })();
