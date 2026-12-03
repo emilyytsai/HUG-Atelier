@@ -1469,6 +1469,54 @@
     animation: fade 500ms var(--ease-silk) both;
   }
 
+  /* Search: a quiet field at the top of the index that filters the pieces live. */
+  .index-search {
+    position: relative;
+    max-width: 82rem;
+    margin: 0 auto clamp(1.75rem, 5vh, 3rem);
+  }
+  .index-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 1.05rem;
+    transform: translateY(-50%);
+    color: var(--color-taupe);
+    pointer-events: none;
+  }
+  .index-search-field {
+    width: min(100%, 30rem);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--color-ink);
+    background: rgb(255 255 255 / 0.55);
+    border: 1px solid rgb(26 26 26 / 0.12);
+    border-radius: 999px;
+    padding: 0.8rem 1.1rem 0.8rem 2.7rem;
+    transition:
+      border-color 300ms var(--ease-silk),
+      background 300ms var(--ease-silk);
+  }
+  .index-search-field::placeholder {
+    color: var(--color-taupe);
+  }
+  .index-search-field:focus-visible {
+    outline: none;
+    border-color: rgb(26 26 26 / 0.42);
+    background: rgb(255 255 255 / 0.9);
+  }
+  .index-empty {
+    max-width: 82rem;
+    margin: 0 auto;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: var(--color-taupe);
+  }
+  .index-grid > li[hidden],
+  .index-group[hidden] {
+    display: none;
+  }
+
   /* A single collection: its pieces in the same grid the index uses. */
   .collection-body {
     display: grid;

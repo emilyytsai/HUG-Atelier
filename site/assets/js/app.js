@@ -43,6 +43,8 @@
     lensImg: $("lens-img"),
     index: $("index"),
     indexGroups: $("index-groups"),
+    indexSearch: $("index-search"),
+    indexEmpty: $("index-empty"),
     collection: $("collection"),
     collectionBack: $("collection-back"),
     collectionName: $("collection-name"),
@@ -1751,6 +1753,8 @@
   // Every piece at once, grouped by category, for jumping straight to the
   // one a client asks about.
   const indexFrames = []; // by piece index
+  const indexItems = []; // { i, li, group, hay } for the search filter
+  let indexGroupEls = [];
   let indexOrder = [];
   function buildIndex() {
     if (indexOrder.length) return indexOrder;
@@ -1760,8 +1764,7 @@
     if (rest.length) groups.push({ label: categories.length ? "More" : "", items: rest });
     indexOrder = groups.flatMap((g) => g.items);
     let n = 0;
-    el.indexGroups.replaceChildren(
-      ...groups.map((g) => {
+    indexGroupEls = groups.map((g) => {
         const group = document.createElement("section");
         group.className = "index-group";
         if (g.label) {
@@ -1802,12 +1805,34 @@
           indexFrames[i] = frame;
           li.append(b);
           grid.append(li);
+          const hay = [piece.name, piece.ref, piece.collection, g.label, ...(piece.badges || [])]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          indexItems.push({ i, li, group, hay });
         });
         group.append(grid);
         return group;
-      }),
-    );
+      });
+    el.indexGroups.replaceChildren(...indexGroupEls);
     return indexOrder;
+  }
+
+  // The search field filters the grid live, hiding pieces and any group left empty.
+  function filterIndex(raw) {
+    const q = (raw || "").trim().toLowerCase();
+    let shown = 0;
+    for (const it of indexItems) {
+      const match = !q || it.hay.includes(q);
+      it.li.hidden = !match;
+      if (match) shown++;
+    }
+    indexGroupEls.forEach((group) => {
+      group.hidden = !indexItems.some((it) => it.group === group && !it.li.hidden);
+    });
+    const none = Boolean(q) && shown === 0;
+    el.indexEmpty.hidden = !none;
+    el.indexEmpty.textContent = none ? `No pieces match “${raw.trim()}”.` : "";
   }
   // The carousel photo morphs into its place in the grid, and back.
   function openIndex() {
@@ -1816,6 +1841,8 @@
     // Its own history entry, so the browser's back button closes it.
     remember("pushState", { hugIndex: true, pushed: true }, "", location.pathname + location.search);
     buildIndex();
+    if (el.indexSearch) el.indexSearch.value = "";
+    filterIndex("");
     const activeItem = count ? heroItems[state.active] : null;
     const from = count ? slides[state.active].frame : null;
     const to = activeItem && activeItem.type === "piece" ? indexFrames[activeItem.i] : null;
@@ -1872,6 +1899,17 @@
   }
   el.counter.addEventListener("click", openIndex);
   el.indexBack.addEventListener("click", leaveIndex);
+  if (el.indexSearch) {
+    el.indexSearch.addEventListener("input", () => filterIndex(el.indexSearch.value));
+    // Escape clears the search first; only an already-empty field lets it bubble up to close the index.
+    el.indexSearch.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el.indexSearch.value) {
+        e.stopPropagation();
+        el.indexSearch.value = "";
+        filterIndex("");
+      }
+    });
+  }
 
   // ------------------------------------------------------------ collection ---
 
