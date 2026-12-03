@@ -198,8 +198,9 @@ window.HUG_ATELIER = {
       category: "Earrings",
       images: ["assets/products/ef094-1.webp", "assets/products/ef094-2.webp"],
       alt: "assorted-shape freshwater pearl, white",
-      badges: ["Luxury-Grade Silver", "Variety Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "6.0 - 7.0mm"],
+      badges: ["Purchased", "Luxury-Grade Silver", "Variety Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "6.0 - 7.0mm"],
       price: 52,
+      sold: true,
     },
     {
       name: "Iris Bulb Earrings",

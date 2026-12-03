@@ -171,6 +171,22 @@
     img.src = small;
   }
 
+  // A sold piece: grey its photo and lay a bold "Purchased" over the frame.
+  function soldFrame(frame, piece) {
+    if (!frame) return;
+    const sold = !!(piece && piece.sold);
+    frame.classList.toggle("is-sold", sold);
+    let tag = frame.querySelector(":scope > .sold-tag");
+    if (sold && !tag) {
+      tag = document.createElement("span");
+      tag.className = "sold-tag";
+      tag.textContent = "Purchased";
+      frame.append(tag);
+    } else if (!sold && tag) {
+      tag.remove();
+    }
+  }
+
   function watchImage(img) {
     img.addEventListener("error", () => {
       if (img.dataset.full && img.getAttribute("src") !== img.dataset.full) {
@@ -214,6 +230,7 @@
     frame.append(img);
     button.append(frame);
     setImage(img, piece.images[0], "");
+    if (item.type !== "collection") soldFrame(frame, piece);
     button.addEventListener("click", () => {
       if (drag.suppressClick) return;
       if (item.type === "collection") openCollection(item.ci, { fromHero: true });
@@ -683,6 +700,7 @@
     state.image = imageIndex;
     resetDrag();
     setImage(el.mediaImg, piece.images[imageIndex], piece.alt);
+    soldFrame(el.mediaImg.parentElement, piece);
     setAmbient(piece.images[0]);
     setTone(piece.images[imageIndex]);
     setRef(el.ref, piece.ref);
@@ -1285,6 +1303,7 @@
     watchImage(img);
     setThumb(img, piece.images[0]);
     frame.append(img);
+    soldFrame(frame, piece);
     const name = document.createElement("span");
     name.className = "card-name";
     name.textContent = piece.name;

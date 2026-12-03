@@ -5,7 +5,7 @@
   "use strict";
 
   const DEFAULT_BADGES = ["Luxury-Grade Silver", "Organic Shape", "Freshwater Pearls"];
-  const PIECE_KEYS = ["name", "images", "image", "alt", "ref", "badges", "price", "hidden", "id", "orbit", "category", "collection"];
+  const PIECE_KEYS = ["name", "images", "image", "alt", "ref", "badges", "price", "hidden", "id", "orbit", "category", "collection", "sold"];
   const SETTING_KEYS = ["autoRotateSeconds", "photoSeconds", "idleReturnSeconds", "zoom"];
   const PHOTO = /^assets\/products\/(?:[^/]+\/)*[^/]+\.(?:webp|avif|jpe?g|png)$/i;
 
@@ -286,6 +286,7 @@
           orbit,
           category: category ? category.id : null,
           collection: collection ? collection.id : null,
+          sold: p.sold === true,
         }),
       );
     });

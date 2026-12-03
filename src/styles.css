@@ -473,6 +473,38 @@
     opacity: 0;
   }
 
+  /* A sold piece: grey the photo and lay a bold "Purchased" over the frame. */
+  .is-sold img {
+    filter: grayscale(1);
+    opacity: 0.5 !important;
+  }
+  .sold-tag {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: clamp(1rem, 2.1vw, 1.6rem);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #1a1a1a;
+    background: rgb(239 232 223 / 0.42);
+  }
+  .sold-tag::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(78%, 16rem);
+    height: 2.6em;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgb(26 26 26 / 0.55);
+    border-radius: 2px;
+  }
+
   .caption {
     display: grid;
     justify-items: center;
