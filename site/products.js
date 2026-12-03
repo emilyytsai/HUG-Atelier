@@ -349,8 +349,9 @@ window.HUG_ATELIER = {
       category: "Pendants",
       images: ["assets/products/nf239-1.webp", "assets/products/nf239-2.webp", "assets/products/nf239-3.webp", "assets/products/nf239-4.webp"],
       alt: "round freshwater pearl, white",
-      badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "5.0 - 6.0mm"],
+      badges: ["Purchased", "Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "5.0 - 6.0mm"],
       price: 42,
+      sold: true,
     },
     {
       name: "Bunnie Necklace",
