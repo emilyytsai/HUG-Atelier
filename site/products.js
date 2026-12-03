@@ -29,7 +29,7 @@ window.HUG_ATELIER = {
   settings: {
     autoRotateSeconds: 4,
     photoSeconds: 4,
-    idleReturnSeconds: 90,
+    idleReturnSeconds: 0,
     zoom: 2,
   },
 
