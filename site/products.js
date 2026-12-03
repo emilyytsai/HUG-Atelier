@@ -1,13 +1,14 @@
 /*
  * HUG Atelier: the collection
  * ---------------------------
- * Real names, specs and confirmed retail prices for the 40 named Catalog 1
+ * Real names, specs and confirmed retail prices for all 43 Catalog 1
  * pieces. Pearl shape and material come from fix of inventory_7-5-2025.csv
  * (it wins over Catalog 1 Price.pdf where the two disagree -- see
  * import/README.md). Photos are the supplier shots from the "_POPUP SHOP"
  * Drive folder (one subfolder per ref), resized to WebP as <ref>-<n>.webp.
- * They still carry supplier watermarks. E8121, E8156 and P8156 are still
- * unnamed and left out.
+ * They still carry supplier watermarks. E8121 (Sun Blossom Earrings) now
+ * has a photo; E8156 and P8156 (Water Drop) have none, so they use the
+ * photo-coming.jpg placeholder until supplier shots turn up.
  *
  * Add a piece     Copy one { ... }, block (from { to },) and paste it where
  *                 you want it. Order here = order on screen, in the main
@@ -115,6 +116,26 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "10.0 - 11.0mm"],
       price: 102,
+    },
+    {
+      name: "Sun Blossom Earrings",
+      ref: "E8121",
+      category: "Earrings",
+      collection: "Sun Blossom",
+      images: ["assets/products/e8121-1.jpg"],
+      alt: "round freshwater pearl, white",
+      badges: ["Gold-plated Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "7.0 - 8.0mm"],
+      price: 76,
+    },
+    {
+      name: "Water Drop Earrings",
+      ref: "E8156",
+      category: "Earrings",
+      collection: "Water Drop",
+      images: ["assets/products/photo-coming.jpg"],
+      alt: "round freshwater pearl, white",
+      badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "9.0 - 10.0mm"],
+      price: 72,
     },
     {
       name: "Heart Stud Earrings",
@@ -338,6 +359,16 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Gold-plated Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "8.0 - 9.0mm"],
       price: 46,
+    },
+    {
+      name: "Water Drop Pendant",
+      ref: "P8156",
+      category: "Pendants",
+      collection: "Water Drop",
+      images: ["assets/products/photo-coming.jpg"],
+      alt: "round freshwater pearl, white",
+      badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "10.0 - 11.0mm"],
+      price: 68,
     },
     {
       name: "Pearl Drop Pendant",
