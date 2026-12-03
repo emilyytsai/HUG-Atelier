@@ -700,7 +700,6 @@
     state.image = imageIndex;
     resetDrag();
     setImage(el.mediaImg, piece.images[imageIndex], piece.alt);
-    soldFrame(el.mediaImg.parentElement, piece);
     setAmbient(piece.images[0]);
     setTone(piece.images[imageIndex]);
     setRef(el.ref, piece.ref);
