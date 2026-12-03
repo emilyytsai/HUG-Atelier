@@ -2,7 +2,8 @@
  * HUG Atelier: the collection
  * ---------------------------
  * Real names, specs and confirmed retail prices for all 43 Catalog 1
- * pieces. Pearl shape and material come from fix of inventory_7-5-2025.csv
+ * pieces, plus CF187 (Classic Pearl String) from Catalog 2 -- 44 in all.
+ * Pearl shape and material come from fix of inventory_7-5-2025.csv
  * (it wins over Catalog 1 Price.pdf where the two disagree -- see
  * import/README.md). Photos are the supplier shots from the "_POPUP SHOP"
  * Drive folder (one subfolder per ref), resized to WebP as <ref>-<n>.webp.
@@ -314,6 +315,15 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, multicolor",
       badges: ["Silver", "Round Pearl", "Freshwater Pearls", "Multicolor", "4.0 - 10.0mm"],
       price: 46,
+    },
+    {
+      name: "Classic Pearl String",
+      ref: "CF187",
+      category: "Strings",
+      images: ["assets/products/cf187-1.jpg"],
+      alt: "round freshwater pearl, white",
+      badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "8.0 - 9.0mm"],
+      price: 50,
     },
     {
       name: "Snowdrop Simple Necklace",
