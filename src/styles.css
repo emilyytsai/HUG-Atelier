@@ -505,6 +505,25 @@
     border-radius: 2px;
   }
 
+  /* Collection set price: full total struck through, 5%-off price in bold. */
+  .collection-price {
+    margin: 0.5rem 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    font-family: var(--font-sans);
+  }
+  .collection-price .price-was {
+    text-decoration: line-through;
+    color: var(--color-taupe);
+    font-size: 0.95rem;
+  }
+  .collection-price .price-now {
+    font-weight: 700;
+    font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+    color: #1a1a1a;
+  }
+
   .caption {
     display: grid;
     justify-items: center;

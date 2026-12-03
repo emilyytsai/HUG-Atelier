@@ -49,6 +49,7 @@
     collectionBack: $("collection-back"),
     collectionName: $("collection-name"),
     collectionCount: $("collection-count"),
+    collectionPrice: $("collection-price"),
     collectionGrid: $("collection-grid"),
     menu: $("menu"),
     menuButton: $("menu-button"),
@@ -1941,6 +1942,28 @@
     const coll = collections[ci];
     el.collectionName.textContent = coll.label;
     el.collectionCount.textContent = pad(coll.pieces.length);
+    // Set price: sum the pieces, strike it through, show 5% off rounded up to
+    // the nearest even dollar. Needs at least two priced pieces to be a "set".
+    const priced = coll.pieces.map((i) => pieces[i].price).filter((p) => typeof p === "number");
+    if (priced.length >= 2) {
+      const full = priced.reduce((a, b) => a + b, 0);
+      const evenUp = (v) => {
+        const c = Math.ceil(v - 1e-9);
+        return c % 2 === 0 ? c : c + 1;
+      };
+      const now = evenUp(full * 0.95);
+      const was = document.createElement("span");
+      was.className = "price-was";
+      was.textContent = `$${full}`;
+      const nowEl = document.createElement("span");
+      nowEl.className = "price-now";
+      nowEl.textContent = `$${now}`;
+      el.collectionPrice.replaceChildren(was, nowEl);
+      el.collectionPrice.hidden = false;
+    } else {
+      el.collectionPrice.replaceChildren();
+      el.collectionPrice.hidden = true;
+    }
     let n = 0;
     el.collectionGrid.replaceChildren(
       ...coll.pieces.map((i) => {
