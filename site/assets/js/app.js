@@ -2506,6 +2506,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // While typing in a field (the search box), keys belong to it. Only Escape
+    // still reaches the shortcuts, so it can clear the search or close the view.
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable) && e.key !== "Escape") return;
     const key = e.key;
     if (key === "f" || key === "F") return toggleFullscreen();
     if (state.view === "showcase") {
