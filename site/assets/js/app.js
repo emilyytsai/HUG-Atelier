@@ -1995,7 +1995,11 @@
     el.collectionCount.textContent = pad(coll.pieces.length);
     // Set price: sum the pieces, strike it through, show 5% off rounded up to
     // the nearest even dollar. Needs at least two priced pieces to be a "set".
-    const priced = coll.pieces.map((i) => pieces[i].price).filter((p) => typeof p === "number");
+    // Sold pieces drop out of the sum — you can't buy the set with one gone.
+    const priced = coll.pieces
+      .map((i) => pieces[i])
+      .filter((p) => typeof p.price === "number" && !p.sold)
+      .map((p) => p.price);
     if (priced.length >= 2) {
       const full = priced.reduce((a, b) => a + b, 0);
       const evenUp = (v) => {

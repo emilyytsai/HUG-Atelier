@@ -409,6 +409,7 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "11.0 - 12.0mm"],
       price: 192,
+      sold: true,
     },
     {
       name: "Glittering Iris Pendant",
