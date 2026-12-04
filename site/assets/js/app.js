@@ -45,6 +45,7 @@
     indexGroups: $("index-groups"),
     indexSearch: $("index-search"),
     indexEmpty: $("index-empty"),
+    searchFab: $("search-fab"),
     collection: $("collection"),
     collectionBack: $("collection-back"),
     collectionName: $("collection-name"),
@@ -1854,7 +1855,7 @@
     el.indexEmpty.textContent = none ? `No pieces match “${raw.trim()}”.` : "";
   }
   // The carousel photo morphs into its place in the grid, and back.
-  function openIndex() {
+  function openIndex(focusSearch) {
     if (state.busy) return later(openIndex);
     if (state.view !== "showcase" || !total) return;
     // Its own history entry, so the browser's back button closes it.
@@ -1877,7 +1878,7 @@
       if (!morph) el.index.classList.add("is-fading");
       if (from) from.style.viewTransitionName = "";
       if (morph) to.style.viewTransitionName = "hero";
-      el.indexBack.focus({ preventScroll: true });
+      (focusSearch && el.indexSearch ? el.indexSearch : el.indexBack).focus({ preventScroll: true });
     };
     if (!morph) return update();
     state.busy = true;
@@ -1916,7 +1917,8 @@
     from.style.viewTransitionName = "hero";
     transition("index", update).finally(done);
   }
-  el.counter.addEventListener("click", openIndex);
+  el.counter.addEventListener("click", () => openIndex());
+  if (el.searchFab) el.searchFab.addEventListener("click", () => openIndex(true));
   el.indexBack.addEventListener("click", leaveIndex);
   if (el.indexSearch) {
     el.indexSearch.addEventListener("input", () => filterIndex(el.indexSearch.value));
