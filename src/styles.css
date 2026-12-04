@@ -944,6 +944,18 @@
     border-radius: 999px;
     background: rgb(26 26 26 / 0.32);
   }
+  /* A sold piece carries a "Purchased" badge; lift it out of the taupe list
+     with ink text and a filled pill so it reads at a glance. */
+  .badge.is-purchased {
+    color: var(--color-ink);
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--color-champagne);
+  }
+  .badge.is-purchased::before {
+    background: var(--color-ink);
+  }
   button.badge {
     min-height: 2.75rem;
     padding: 0 1rem;

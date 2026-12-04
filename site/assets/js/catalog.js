@@ -319,6 +319,9 @@
     const standalone = pieces.map((_, i) => i).filter((i) => !pieces[i].collection);
     const topCollections = orderedCollections
       .map((c, ci) => ({ type: "collection", ci, price: priceOfCollection(c), key: `collection:${c.id}` }))
+      // Iris is held out of the main carousel; it still has its own card in
+      // the Collections row.
+      .filter((e) => orderedCollections[e.ci].id !== "iris")
       .sort((a, b) => b.price - a.price)
       .slice(0, 5);
     const topPieces = standalone

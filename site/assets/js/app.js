@@ -732,6 +732,7 @@
     li.style.setProperty("--i", String(k + 3));
     const tag = document.createElement(badge.at ? "button" : "span");
     tag.className = badge.at ? "badge glass" : "badge";
+    if (badge.label === "Purchased") tag.classList.add("is-purchased");
     if (badge.at) {
       tag.type = "button";
       tag.setAttribute("aria-pressed", "false");
@@ -2037,6 +2038,7 @@
         watchImage(img);
         setThumb(img, piece.images[0]);
         frame.append(img);
+        soldFrame(frame, piece);
         const name = document.createElement("span");
         name.className = "index-name";
         name.textContent = piece.name;

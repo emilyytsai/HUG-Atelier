@@ -407,7 +407,7 @@ window.HUG_ATELIER = {
       collection: "Iris",
       images: ["assets/products/p8165-1.webp", "assets/products/p8165-2.webp"],
       alt: "round freshwater pearl, white",
-      badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "11.0 - 12.0mm"],
+      badges: ["Purchased", "Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "11.0 - 12.0mm"],
       price: 192,
       sold: true,
     },
