@@ -1882,6 +1882,38 @@ html.reel-open footer.closing {
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
   transform: translate(-50%, -50%);
 }
+/* The event write-up, a panel below the photos, in the project-case style. */
+.reel__body {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: min(680px, 92vw);
+  max-height: 48vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(20px, 3vh, 34px) clamp(20px, 3vw, 36px) clamp(26px, 5vh, 44px);
+  text-align: left;
+  background: linear-gradient(to top, rgb(10 11 13 / 0.95) 55%, rgb(10 11 13 / 0));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transform: translateX(-50%);
+  transition: transform 420ms var(--m-ease), opacity 420ms var(--m-ease);
+}
+.reel:not(.is-open) .reel__body {
+  transform: translate(-50%, 16px);
+  opacity: 0;
+}
+.reel__body .case__meta {
+  color: var(--color-paper);
+  opacity: 0.72;
+}
+.reel__body .case__body {
+  margin-block: 18px 0;
+}
+.reel__body .tags {
+  margin-top: 18px;
+}
 .reel__close {
   position: absolute;
   top: 20px;

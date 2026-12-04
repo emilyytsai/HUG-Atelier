@@ -17,6 +17,7 @@
   const title = dialog.querySelector(".reel__title");
   const date = dialog.querySelector(".reel__date");
   const poster = dialog.querySelector(".reel__poster");
+  const body = dialog.querySelector(".reel__body");
   const close = dialog.querySelector(".reel__close");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const BASE = "/portfolio/assets/images/asi/";
@@ -132,6 +133,7 @@
         title: ev.querySelector(".tl__title").textContent,
         sub: `${MONTHS[m - 1]} ${d}, ${y}`,
         poster: ev.querySelector(".tl__thumb img").getAttribute("src"),
+        body: ev.querySelector("template.tl__case"),
       },
       from,
     );
@@ -142,6 +144,15 @@
     const count = set.count;
     title.textContent = set.title;
     date.textContent = set.sub;
+    // The managerial / marketing write-up, below the photos. Cloned from the event's
+    // own <template> (no innerHTML, so it passes the page's Trusted-Types policy).
+    body.replaceChildren();
+    if (set.body && set.body.content) {
+      body.append(set.body.content.cloneNode(true));
+      body.hidden = false;
+    } else {
+      body.hidden = true;
+    }
     if (closing) {
       clearTimeout(closing);
       closing = 0;
@@ -230,7 +241,7 @@
       moved = false;
       return;
     }
-    if (!e.target.closest(".reel__head, .reel__poster, .reel__close")) shut();
+    if (!e.target.closest(".reel__head, .reel__poster, .reel__close, .reel__body")) shut();
   });
   dialog.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
