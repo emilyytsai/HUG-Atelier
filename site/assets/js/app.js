@@ -1784,7 +1784,7 @@
     if (rest.length) groups.push({ label: categories.length ? "More" : "", items: rest });
     indexOrder = groups.flatMap((g) => g.items);
     let n = 0;
-    indexGroupEls = groups.map((g) => {
+    const pieceGroups = groups.map((g) => {
         const group = document.createElement("section");
         group.className = "index-group";
         if (g.label) {
@@ -1834,7 +1834,56 @@
         group.append(grid);
         return group;
       });
-    el.indexGroups.replaceChildren(...indexGroupEls);
+    // Named collections get their own group at the top, searchable like the rest;
+    // picking one opens the collection and Back returns here.
+    const sections = [];
+    if (collections.length) {
+      const group = document.createElement("section");
+      group.className = "index-group";
+      const h = document.createElement("h2");
+      h.className = "index-cat";
+      h.textContent = "Collections";
+      group.append(h);
+      const grid = document.createElement("ul");
+      grid.className = "index-grid";
+      collections.forEach((coll, ci) => {
+        const rep = repPiece(ci);
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "index-item";
+        b.style.setProperty("--i", String(Math.min(ci, 14)));
+        const frame = document.createElement("span");
+        frame.className = "index-frame";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.draggable = false;
+        img.decoding = "async";
+        watchImage(img);
+        if (rep) setThumb(img, rep.images[0]);
+        frame.append(img);
+        const name = document.createElement("span");
+        name.className = "index-name";
+        name.textContent = coll.label;
+        const count = document.createElement("span");
+        count.className = "index-ref";
+        count.textContent = `${coll.pieces.length} pieces`;
+        b.append(frame, name, count);
+        b.addEventListener("click", () => openCollection(ci, { origin: "index", from: frame }));
+        li.append(b);
+        grid.append(li);
+        const hay = ["collection", coll.label, ...coll.pieces.map((i) => pieces[i].name)]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        indexItems.push({ i: -1, li, group, hay });
+      });
+      group.append(grid);
+      sections.push(group);
+    }
+    sections.push(...pieceGroups);
+    indexGroupEls = sections;
+    el.indexGroups.replaceChildren(...sections);
     return indexOrder;
   }
 
@@ -1852,7 +1901,7 @@
     });
     const none = Boolean(q) && shown === 0;
     el.indexEmpty.hidden = !none;
-    el.indexEmpty.textContent = none ? `No pieces match “${raw.trim()}”.` : "";
+    el.indexEmpty.textContent = none ? `Nothing matches “${raw.trim()}”.` : "";
   }
   // The carousel photo morphs into its place in the grid, and back.
   function openIndex(focusSearch) {
@@ -2006,9 +2055,11 @@
   // card's in the Collections row) morphs into the first piece in the grid,
   // and back into it on the way out.
   let collectionFrom = null;
-  function openCollection(ci, { fromHero = false, from = null } = {}) {
-    if (state.busy) return later(() => openCollection(ci, { fromHero, from }));
-    if (state.view !== "showcase" || !collections[ci]) return;
+  let collectionOrigin = "showcase"; // "showcase" or "index": where Back returns to
+  function openCollection(ci, { fromHero = false, from = null, origin = "showcase" } = {}) {
+    if (state.busy) return later(() => openCollection(ci, { fromHero, from, origin }));
+    if (!(state.view === "showcase" || state.view === "index") || !collections[ci]) return;
+    collectionOrigin = origin;
     if (fromHero) {
       const k = heroItems.findIndex((item) => item.type === "collection" && item.ci === ci);
       if (k >= 0 && state.active !== k) {
@@ -2056,8 +2107,10 @@
     const from = collections[ci] ? collectionFrames[collections[ci].pieces[0]] : null;
     const to = collectionFrom;
     collectionFrom = null;
+    const backTo = collectionOrigin; // return to the index when opened from it
+    collectionOrigin = "showcase";
     const update = () => {
-      showView("showcase");
+      showView(backTo);
       if (from) from.style.viewTransitionName = "";
       if (to && onScreen(to)) to.style.viewTransitionName = "hero";
     };
