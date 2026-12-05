@@ -1851,6 +1851,7 @@ html.reel-open footer.closing {
 .reel__stage {
   position: absolute;
   inset: 0;
+  bottom: var(--panel, 0); /* the write-up panel takes the space below */
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -1876,25 +1877,27 @@ html.reel-open footer.closing {
 .reel__poster {
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: calc((100% - var(--panel, 0px)) / 2); /* centred in the space above the panel */
   width: min(360px, 70vw);
   border-radius: 12px;
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
   transform: translate(-50%, -50%);
 }
-/* The event write-up, a panel below the photos, in the project-case style. */
+/* The panel below the photos: title, date, and (if any) the write-up, in the
+   project-case style. Sized to its content, up to half the screen, scrolls if
+   the write-up runs longer. */
 .reel__body {
   position: absolute;
   left: 50%;
   bottom: 0;
   z-index: 3;
   width: min(680px, 92vw);
-  max-height: 40vh;
+  max-height: 50vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(20px, 3vh, 34px) clamp(20px, 3vw, 36px) clamp(26px, 5vh, 44px);
+  padding: clamp(18px, 3vh, 30px) clamp(20px, 3vw, 36px) clamp(24px, 5vh, 40px);
   text-align: left;
-  background: linear-gradient(to top, rgb(10 11 13 / 0.95) 55%, rgb(10 11 13 / 0));
+  background: linear-gradient(to top, rgb(10 11 13 / 0.96) calc(100% - 22px), rgb(10 11 13 / 0));
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   transform: translateX(-50%);
@@ -1904,32 +1907,40 @@ html.reel-open footer.closing {
   transform: translate(-50%, 16px);
   opacity: 0;
 }
+.reel__body .reel__title {
+  margin-bottom: 4px;
+}
+.reel__body .reel__date {
+  margin-top: 0;
+}
 .reel__body .case__meta {
+  margin-top: 14px;
   color: var(--color-paper);
   opacity: 0.72;
 }
 .reel__body .case__body {
-  margin-block: 18px 0;
+  margin-block: 16px 0;
 }
 .reel__body .tags {
-  margin-top: 18px;
+  margin-top: 16px;
 }
-/* With a write-up open, keep the photos in the upper area so the panel sits
-   below them rather than over them: shrink the spinning stage and lift the
-   poster. The panel takes the bottom 40vh, the stage the top 60vh. */
-.reel.has-body .reel__stage {
-  bottom: 40vh;
+/* A button that jumps to the matching Proudest Projects case. */
+.reel__project {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid rgb(244 244 242 / 0.28);
+  border-radius: 999px;
+  color: var(--color-paper);
+  font-size: var(--t-label);
+  cursor: pointer;
+  transition: background-color var(--m-out), border-color var(--m-out);
 }
-.reel.has-body .reel__poster {
-  top: 34%;
-}
-@media (max-width: 700px) {
-  .reel.has-body .reel__stage {
-    bottom: 44vh;
-  }
-  .reel__body {
-    max-height: 44vh;
-  }
+.reel__project:hover {
+  background: rgb(244 244 242 / 0.12);
+  border-color: rgb(244 244 242 / 0.5);
 }
 .reel__close {
   position: absolute;

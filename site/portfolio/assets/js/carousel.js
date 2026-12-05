@@ -14,8 +14,6 @@
   const root = document.documentElement;
   const world = dialog.querySelector(".reel__world");
   const stage = dialog.querySelector(".reel__stage");
-  const title = dialog.querySelector(".reel__title");
-  const date = dialog.querySelector(".reel__date");
   const poster = dialog.querySelector(".reel__poster");
   const body = dialog.querySelector(".reel__body");
   const close = dialog.querySelector(".reel__close");
@@ -142,18 +140,19 @@
   // Any set of images: base folder, how many, a title and a line under it.
   function open(set, from) {
     const count = set.count;
-    title.textContent = set.title;
-    date.textContent = set.sub;
-    // The managerial / marketing write-up, below the photos. Cloned from the event's
-    // own <template> (no innerHTML, so it passes the page's Trusted-Types policy).
+    // The panel below the photos: the title and date, then the write-up if the event
+    // has one. Cloned from the event's own <template> (no innerHTML, so it passes the
+    // page's Trusted-Types policy). The stage is sized to sit above this panel.
     body.replaceChildren();
-    if (set.body && set.body.content) {
-      body.append(set.body.content.cloneNode(true));
-      body.hidden = false;
-    } else {
-      body.hidden = true;
-    }
-    dialog.classList.toggle("has-body", !body.hidden); // lifts the photos above the panel
+    const h = document.createElement("h3");
+    h.className = "reel__title";
+    h.textContent = set.title;
+    const d = document.createElement("p");
+    d.className = "reel__date";
+    d.textContent = set.sub;
+    body.append(h, d);
+    if (set.body && set.body.content) body.append(set.body.content.cloneNode(true));
+    body.hidden = false;
     if (closing) {
       clearTimeout(closing);
       closing = 0;
@@ -169,9 +168,9 @@
     poster.hidden = !none;
     if (none) {
       poster.src = set.poster;
-      poster.alt = "Event poster for " + title.textContent;
+      poster.alt = "Event poster for " + set.title;
     }
-    dialog.setAttribute("aria-label", `${title.textContent}, ${date.textContent}`);
+    dialog.setAttribute("aria-label", `${set.title}, ${set.sub}`);
     s = 0;
     goal = 0;
     fling = 0;
@@ -188,6 +187,9 @@
     });
     dialog.showModal();
     root.classList.add("case-lock", "reel-open");
+    // The photos take the space above the panel; the panel is as tall as its content,
+    // up to half the screen, and scrolls if the write-up runs longer.
+    dialog.style.setProperty("--panel", Math.min(body.offsetHeight, Math.round(window.innerHeight * 0.5)) + "px");
     requestAnimationFrame(() => dialog.classList.add("is-open"));
     cancelAnimationFrame(raf);
     if (!none) raf = requestAnimationFrame(frame);
@@ -242,7 +244,23 @@
       moved = false;
       return;
     }
-    if (!e.target.closest(".reel__head, .reel__poster, .reel__close, .reel__body")) shut();
+    if (!e.target.closest(".reel__poster, .reel__close, .reel__body")) shut();
+  });
+  // A write-up can carry a button that jumps to a Proudest Projects case: close the
+  // reel, scroll that project's card into view, then open it.
+  body.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-project]");
+    if (!link) return;
+    const target = document.getElementById(link.getAttribute("data-project"));
+    shut();
+    if (target)
+      setTimeout(
+        () => {
+          target.scrollIntoView({ block: "center" });
+          target.click();
+        },
+        still.matches ? 0 : 460,
+      );
   });
   dialog.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
