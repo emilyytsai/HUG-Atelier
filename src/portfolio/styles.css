@@ -1854,6 +1854,7 @@ html.reel-open footer.closing {
   position: absolute;
   inset: 0;
   overflow-y: auto;
+  overflow-x: hidden; /* the 3D cylinder strips project sideways; clip them, no sideways scroll */
   overscroll-behavior: contain;
 }
 .reel__stage {
