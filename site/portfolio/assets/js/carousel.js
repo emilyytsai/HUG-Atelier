@@ -153,6 +153,7 @@
     } else {
       body.hidden = true;
     }
+    dialog.classList.toggle("has-body", !body.hidden); // lifts the photos above the panel
     if (closing) {
       clearTimeout(closing);
       closing = 0;

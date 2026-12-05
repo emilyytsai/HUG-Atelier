@@ -1889,7 +1889,7 @@ html.reel-open footer.closing {
   bottom: 0;
   z-index: 3;
   width: min(680px, 92vw);
-  max-height: 48vh;
+  max-height: 40vh;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: clamp(20px, 3vh, 34px) clamp(20px, 3vw, 36px) clamp(26px, 5vh, 44px);
@@ -1913,6 +1913,23 @@ html.reel-open footer.closing {
 }
 .reel__body .tags {
   margin-top: 18px;
+}
+/* With a write-up open, keep the photos in the upper area so the panel sits
+   below them rather than over them: shrink the spinning stage and lift the
+   poster. The panel takes the bottom 40vh, the stage the top 60vh. */
+.reel.has-body .reel__stage {
+  bottom: 40vh;
+}
+.reel.has-body .reel__poster {
+  top: 34%;
+}
+@media (max-width: 700px) {
+  .reel.has-body .reel__stage {
+    bottom: 44vh;
+  }
+  .reel__body {
+    max-height: 44vh;
+  }
 }
 .reel__close {
   position: absolute;
