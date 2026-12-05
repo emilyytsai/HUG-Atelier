@@ -1848,12 +1848,20 @@ html.reel-open footer.closing {
   font-size: var(--t-lead);
   color: var(--color-steel);
 }
-.reel__stage {
+/* The reel is one scrolling page: the photos fill the first screen, the write-up
+   sits below, you scroll down to read it. */
+.reel__scroll {
   position: absolute;
   inset: 0;
-  bottom: var(--panel, 0); /* the write-up panel takes the space below */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.reel__stage {
+  position: relative;
+  width: 100%;
+  min-height: 86svh;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: pan-y; /* vertical scroll stays with the page, horizontal drag spins */
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1877,34 +1885,25 @@ html.reel-open footer.closing {
 .reel__poster {
   position: absolute;
   left: 50%;
-  top: calc((100% - var(--panel, 0px)) / 2); /* centred in the space above the panel */
+  top: 50%; /* centred in the photo screen */
   width: min(360px, 70vw);
   border-radius: 12px;
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
   transform: translate(-50%, -50%);
 }
-/* The panel below the photos: title, date, and (if any) the write-up, in the
-   project-case style. Sized to its content, up to half the screen, scrolls if
-   the write-up runs longer. */
+/* The write-up section, in normal flow below the photos: title, date, and (if
+   any) the project-case-style body. Scroll down from the carousel to read it. */
 .reel__body {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  z-index: 3;
+  position: relative;
   width: min(680px, 92vw);
-  max-height: 50vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: clamp(18px, 3vh, 30px) clamp(20px, 3vw, 36px) clamp(24px, 5vh, 40px);
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 56px) clamp(20px, 3vw, 36px) clamp(48px, 12vh, 96px);
   text-align: left;
-  background: linear-gradient(to top, rgb(10 11 13 / 0.96) calc(100% - 22px), rgb(10 11 13 / 0));
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  transform: translateX(-50%);
+  color: var(--color-paper);
   transition: transform 420ms var(--m-ease), opacity 420ms var(--m-ease);
 }
 .reel:not(.is-open) .reel__body {
-  transform: translate(-50%, 16px);
+  transform: translateY(16px);
   opacity: 0;
 }
 .reel__body .reel__title {

@@ -16,6 +16,7 @@
   const stage = dialog.querySelector(".reel__stage");
   const poster = dialog.querySelector(".reel__poster");
   const body = dialog.querySelector(".reel__body");
+  const scroll = dialog.querySelector(".reel__scroll");
   const close = dialog.querySelector(".reel__close");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const BASE = "/portfolio/assets/images/asi/";
@@ -164,7 +165,6 @@
     // A short set repeats round the cylinder so it never runs out.
     while (urls.length && urls.length < 14) urls = urls.concat(urls.slice(0, count));
     const none = !count;
-    stage.hidden = none;
     poster.hidden = !none;
     if (none) {
       poster.src = set.poster;
@@ -187,9 +187,7 @@
     });
     dialog.showModal();
     root.classList.add("case-lock", "reel-open");
-    // The photos take the space above the panel; the panel is as tall as its content,
-    // up to half the screen, and scrolls if the write-up runs longer.
-    dialog.style.setProperty("--panel", Math.min(body.offsetHeight, Math.round(window.innerHeight * 0.5)) + "px");
+    if (scroll) scroll.scrollTop = 0; // always open showing the carousel
     requestAnimationFrame(() => dialog.classList.add("is-open"));
     cancelAnimationFrame(raf);
     if (!none) raf = requestAnimationFrame(frame);
@@ -246,21 +244,38 @@
     }
     if (!e.target.closest(".reel__poster, .reel__close, .reel__body")) shut();
   });
-  // A write-up can carry a button that jumps to a Proudest Projects case: close the
-  // reel, scroll that project's card into view, then open it.
+  // A write-up can carry a button that jumps to a Proudest Projects case. It behaves
+  // like a nav link: close the reel, glide down to the Projects section, and once the
+  // page settles there, open that project's case. No jump.
   body.addEventListener("click", (e) => {
     const link = e.target.closest("[data-project]");
     if (!link) return;
     const target = document.getElementById(link.getAttribute("data-project"));
+    const section = document.getElementById("projects");
     shut();
-    if (target)
-      setTimeout(
-        () => {
-          target.scrollIntoView({ block: "center" });
+    if (!target || !section) return;
+    setTimeout(
+      () => {
+        if (still.matches) {
+          section.scrollIntoView({ block: "start" });
           target.click();
-        },
-        still.matches ? 0 : 460,
-      );
+          return;
+        }
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+        // Open the case once the smooth scroll finishes. scrollend where supported,
+        // a timer as the fallback, whichever lands first.
+        let done = false;
+        const openIt = () => {
+          if (done) return;
+          done = true;
+          window.removeEventListener("scrollend", openIt);
+          target.click();
+        };
+        window.addEventListener("scrollend", openIt);
+        setTimeout(openIt, 1600);
+      },
+      still.matches ? 0 : 460,
+    );
   });
   dialog.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -298,8 +313,9 @@
   stage.addEventListener(
     "wheel",
     (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // a vertical wheel scrolls down to the write-up
       e.preventDefault();
-      goal += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0025;
+      goal += e.deltaX * 0.0025;
     },
     { passive: false },
   );
