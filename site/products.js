@@ -358,8 +358,9 @@ window.HUG_ATELIER = {
       category: "Pendants",
       images: ["assets/products/nf330-1.webp"],
       alt: "round freshwater pearl, white",
-      badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "5.0 - 6.0mm"],
+      badges: ["Purchased", "Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "5.0 - 6.0mm"],
       price: 42,
+      sold: true,
     },
     {
       name: "Sun Blossom Pendant",
