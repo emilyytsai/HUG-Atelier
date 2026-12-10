@@ -1185,6 +1185,14 @@
     if (state.view !== "focus" || list.length < 2 || state.busy || !delta) return;
     showPiece(list[wrapIn(list.indexOf(state.focus) + delta, list.length)], delta);
   }
+  // Arrow keys flip through the open piece's own photos, looping, rather than
+  // jumping to the next piece. A one-photo piece has nothing to step through.
+  function stepPhoto(dir) {
+    if (state.view !== "focus" || state.busy) return;
+    const piece = pieces[state.focus];
+    if (!piece || piece.images.length < 2) return;
+    showImage(wrapIn(state.image + dir, piece.images.length));
+  }
   // Jump to a given piece (a link, or the browser's back/forward).
   function goTo(i) {
     if (i === state.focus) return;
@@ -2164,17 +2172,10 @@
     const moving = Math.abs(zoom.tx - zoom.x) > 0.0005 || Math.abs(zoom.ty - zoom.y) > 0.0005;
     zoom.raf = zoom.on || moving ? requestAnimationFrame(tick) : 0;
   }
-  function startZoom(e) {
-    if (state.busy) return;
-    aim(e);
-    if (!zoom.on) {
-      zoom.x = zoom.tx;
-      zoom.y = zoom.ty;
-    }
-    zoom.on = true;
-    el.media.classList.add("is-zoomed");
-    if (!zoom.raf) zoom.raf = requestAnimationFrame(tick);
-    syncCycle();
+  function startZoom() {
+    // The per-photo hover/hold magnifier was removed at Roby's request, so
+    // this never engages. Kept as a no-op since the pointer handlers still call it.
+    return;
   }
   function endZoom(now = false, keepCrop = false) {
     clearTimeout(zoom.delay);
@@ -2264,12 +2265,10 @@
     el.focus.style.removeProperty("--fade");
   }
 
-  function showLens(x, y) {
-    el.lensImg.src = el.mediaImg.currentSrc || el.mediaImg.src;
-    el.lensImg.style.width = `${touch.rect.width}px`;
-    el.lensImg.style.height = `${touch.rect.height}px`;
-    moveLens(x, y);
-    el.lens.classList.add("is-on");
+  function showLens() {
+    // The touch loupe was removed at Roby's request. A hold or up-swipe no
+    // longer magnifies; only the sideways photo swipe stays live.
+    return;
   }
   function moveLens(x, y) {
     const r = touch.rect;
@@ -2599,8 +2598,8 @@
       if (key === "Escape" || key === "Backspace") leaveCollection();
       else return;
     } else {
-      if (key === "ArrowRight") step(1);
-      else if (key === "ArrowLeft") step(-1);
+      if (key === "ArrowRight") stepPhoto(1);
+      else if (key === "ArrowLeft") stepPhoto(-1);
       else if (key === "Escape" || key === "Backspace") back();
       else return;
     }
