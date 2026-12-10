@@ -39,6 +39,8 @@ const PUBLIC =
 // The portfolio (http://localhost:8080/portfolio) is a separate site in its own folder.
 const PORTFOLIO_PUBLIC =
   /^portfolio\/(?:index\.html|share\.jpg|[^/]+\.pdf|assets\/(?:css\/[^/]+\.css|js\/[^/]+\.js|moments\/(?:[^/]+\/)?[^/]+\.(?:js|css)|fonts\/[^/]+\.(?:woff2|txt)|icons\/[^/]+\.(?:svg|png)|images\/(?:[^/]+\/){0,2}[^/]+\.(?:webp|avif|jpe?g|png)))$/i;
+// The digital business card (http://localhost:8080/card), its own small page.
+const CARD_PUBLIC = /^card\/(?:index\.html|card\.(?:css|js)|qr\.svg)$/i;
 
 // Same headers as the hosted site, minus the https-only ones.
 const SITE = readHeaders().find((b) => b.path === "/*").headers;
@@ -72,10 +74,11 @@ function locate(rawUrl) {
   if (path === "/") path = "/index.html";
   if (path === "/portfolio" || path === "/portfolio/") path = "/portfolio/index.html";
   if (path === "/resume" || path === "/resume/") path = "/portfolio/Roby_Ho_Resume.pdf";
+  if (path === "/card" || path === "/card/") path = "/card/index.html";
   const file = resolve(ROOT, `.${path}`);
   const rel = relative(ROOT, file).split(sep).join("/");
   if (!rel || rel.startsWith("..") || rel.split("/").some((part) => part.startsWith("."))) return null;
-  if (!PUBLIC.test(rel) && !PORTFOLIO_PUBLIC.test(rel)) return null;
+  if (!PUBLIC.test(rel) && !PORTFOLIO_PUBLIC.test(rel) && !CARD_PUBLIC.test(rel)) return null;
   try {
     const real = realpathSync(file);
     if (!real.startsWith(ROOT + sep)) return null; // symlink pointing outside site/

@@ -1,0 +1,202 @@
+/* Roby Ho's digital business card. Matches the printed HUG Atelier card:
+   cream page, olive wordmark and detail, gold name. */
+
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/assets/fonts/bodoni-moda-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/jost-latin.woff2") format("woff2");
+}
+
+:root {
+  --cream: #fdf8eb;
+  --white: #ffffff;
+  --olive: #584910;
+  --olive-soft: #8e845d;
+  --gold: #c29409;
+  --display: "Bodoni Moda", Didot, "Times New Roman", serif;
+  --sans: "Jost", Futura, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--olive);
+  background: var(--cream);
+  display: grid;
+  place-items: center;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  width: min(100%, 25rem);
+  background: var(--white);
+  border-radius: 1.5rem;
+  box-shadow: 0 1.5rem 4rem rgb(88 73 16 / 0.12);
+  padding: clamp(1.75rem, 7vw, 2.75rem) clamp(1.5rem, 6vw, 2.5rem) clamp(1.5rem, 6vw, 2.25rem);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Wordmark */
+.mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--olive);
+  line-height: 0.9;
+}
+.mark__hug {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 13vw, 3.25rem);
+  letter-spacing: 0.04em;
+}
+.mark__atelier {
+  font-weight: 400;
+  font-size: clamp(0.85rem, 4vw, 1.05rem);
+  letter-spacing: 0.55em;
+  padding-left: 0.55em; /* balance the tracking */
+  margin-top: 0.35rem;
+}
+
+.name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 10vw, 2.6rem);
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+/* Contact rows */
+.rows {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(88 73 16 / 0.14);
+  border-radius: 0.75rem;
+  background: var(--cream);
+  color: var(--olive);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.row:hover,
+.row:focus-visible {
+  border-color: var(--gold);
+  background: #fffdf6;
+  outline: none;
+}
+.row__label {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--olive-soft);
+  flex: none;
+}
+.row__value {
+  font-size: 0.98rem;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* Save button */
+.save {
+  width: 100%;
+  padding: 0.95rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--olive);
+  color: var(--cream);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  transition: background 160ms ease;
+}
+.save:hover,
+.save:focus-visible {
+  background: #6d5a14;
+  outline: none;
+}
+
+/* QR */
+.qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.qr img {
+  width: 10rem;
+  height: 10rem;
+  image-rendering: pixelated; /* keep the modules crisp */
+}
+.qr figcaption {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--olive-soft);
+}
+
+.foot a {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--olive-soft);
+  text-decoration: none;
+}
+.foot a:hover {
+  color: var(--gold);
+}
+
+/* Copy toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--olive);
+  color: var(--cream);
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
