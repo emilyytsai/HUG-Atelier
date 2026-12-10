@@ -173,6 +173,7 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "8.0 - 9.0mm"],
       price: 96,
+      sold: true,
     },
     {
       name: "Bow Knot Threader Earrings",
