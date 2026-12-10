@@ -2,8 +2,7 @@
  * Pop-up shop hours. A floating calendar button opens a panel showing two weeks
  * of the Titan Student Union pop-up as open or closed days, with the open hours.
  * The schedule is read off the shop calendar and flattened to open/closed here;
- * no staffing or coverage detail is shown. The panel opens on its own once the
- * page has loaded, and the button reopens it.
+ * no staffing or coverage detail is shown. The panel opens when the button is pressed.
  *
  * CSP here is strict (script-src 'self', Trusted Types), so the DOM is built with
  * createElement and textContent only, never innerHTML, and nothing runs inline.
@@ -164,29 +163,5 @@
   });
 
   build();
-
-  // Open on its own once the entrance is done: wait for the loader to clear, then
-  // let the logo's entrance play a beat before the panel eases in.
-  let opened = false;
-  const autoOpen = () => {
-    if (opened) return;
-    opened = true;
-    open();
-  };
-  const loader = document.getElementById("loader");
-  if (loader && !loader.hidden && !loader.classList.contains("is-done")) {
-    const obs = new MutationObserver(() => {
-      if (loader.hidden || loader.classList.contains("is-done")) {
-        obs.disconnect();
-        setTimeout(autoOpen, 650);
-      }
-    });
-    obs.observe(loader, { attributes: true, attributeFilter: ["class", "hidden"] });
-    setTimeout(() => {
-      obs.disconnect();
-      autoOpen();
-    }, 8000); // a safety net if the loader never reports done
-  } else {
-    setTimeout(autoOpen, 900);
-  }
+  // The panel no longer opens on its own; it opens only when the button is pressed.
 })();
