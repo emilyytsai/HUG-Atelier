@@ -48,6 +48,7 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Gold-plated Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "8.0 - 9.0mm"],
       price: 60,
+      sold: true,
     },
     {
       name: "Solitaire Freshwater Ring",
