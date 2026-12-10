@@ -1824,6 +1824,18 @@ html[data-vt="close"]::view-transition-new(hero) {
   animation: none;
   opacity: 0;
 }
+/* A sold piece wears a grey veil and a "Purchased" tag that live on the
+   thumbnail capture. Cutting that capture snaps them off, so let it cross-fade
+   across the morph: opening fades it out into the sharp photo, closing fades
+   the veil and tag back in. */
+html[data-vt="open"][data-sold]::view-transition-old(hero) {
+  animation: var(--vt-morph) var(--ease-silk) both fade reverse;
+  opacity: 1;
+}
+html[data-vt="close"][data-sold]::view-transition-new(hero) {
+  animation: var(--vt-morph) var(--ease-silk) both fade;
+  opacity: 1;
+}
 html[data-vt="open"]::view-transition-new(hero),
 html[data-vt="close"]::view-transition-old(hero) {
   animation: none;

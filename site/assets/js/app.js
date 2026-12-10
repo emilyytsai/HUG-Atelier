@@ -1048,12 +1048,16 @@
       el.mediaImg.src = piece.images[0];
       // Text waits for the photo to land before rising.
       el.focus.classList.add("via-morph");
+      // A sold piece carries a grey veil and a "Purchased" tag; flag it so the
+      // old capture fades out across the morph instead of cutting off.
+      el.root.toggleAttribute("data-sold", !!piece.sold);
       // The large photo must be decoded before the morph captures it, or the
       // first frames show an empty frame.
       const start = () =>
         transition("open", update).finally(() => {
           el.media.style.viewTransitionName = "";
           el.focus.classList.remove("via-morph");
+          el.root.removeAttribute("data-sold");
           state.busy = false;
           runQueued();
         });
@@ -1151,7 +1155,12 @@
     if (animate && canMorph() && (frame || origin === "row")) {
       state.busy = true;
       el.media.style.viewTransitionName = "hero";
-      transition("close", update).finally(done);
+      // So the grey veil and "Purchased" tag fade back in instead of popping.
+      el.root.toggleAttribute("data-sold", !!(pieces[i] && pieces[i].sold));
+      transition("close", update).finally(() => {
+        el.root.removeAttribute("data-sold");
+        done();
+      });
     } else {
       update();
       done();
