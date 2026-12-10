@@ -332,6 +332,7 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "5.0 - 6.0mm"],
       price: 50,
+      sold: true,
     },
     {
       name: "Sun Mount Simple Necklace",
