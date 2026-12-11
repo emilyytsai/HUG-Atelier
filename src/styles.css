@@ -2158,8 +2158,10 @@ body.hours-locked {
 }
 
 .c3d__stage {
-  perspective: 1500px;
-  width: min(380px, 84vw);
+  perspective: 1800px;
+  /* Fill most of the screen, scaled to it, capped so a turned card never
+     spills past the edges on a wide or short window. */
+  width: min(90vw, calc(76vh * 1.75), 880px);
   aspect-ratio: 1.75;
   touch-action: none; /* the drag spins the card rather than scrolling */
 }
@@ -2198,7 +2200,7 @@ body.hours-locked {
   transform: rotateY(180deg) translateZ(1px);
   display: grid;
   place-items: center;
-  padding: 6% 7%;
+  padding: 4% 4.5%;
 }
 .c3d__hug {
   font-family: var(--font-display);
@@ -2219,37 +2221,41 @@ body.hours-locked {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6cqw;
+  gap: 4cqw;
   border-radius: 4% / 7%;
   background: #ffffff;
-  padding: 7% 8%;
+  padding: 4% 5%;
   box-shadow: inset 0 0 0 1px rgb(88 73 16 / 0.06);
 }
 .c3d__qr {
   flex: none;
-  width: 34cqw;
-  height: 34cqw;
+  width: 27cqw;
+  height: 27cqw;
 }
 .c3d__info {
+  flex: 1;
+  min-width: 0; /* let the column shrink so the email never clips */
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.4cqh;
+  gap: 1.3cqh;
 }
 .c3d__name {
-  margin: 0 0 1.5cqh;
+  margin: 0 0 1cqh;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 11cqw;
-  letter-spacing: 0.06em;
+  font-size: 9cqw;
+  letter-spacing: 0.05em;
   color: #c29409;
 }
 .c3d__line {
   margin: 0;
+  max-width: 100%;
   font-family: var(--font-sans);
-  font-size: 3.5cqw;
-  letter-spacing: 0.02em;
+  font-size: 3cqw;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   color: #584910;
 }
 .c3d__hint {
@@ -2264,6 +2270,14 @@ body.hours-locked {
   .card-doc,
   .card-scrim {
     transition: none;
+  }
+}
+/* On a phone, render it at the real size of a US business card (3.5 x 2 in),
+   shrinking only on a very narrow screen so it never runs to the edges. */
+@media (max-width: 560px) {
+  .c3d__stage {
+    perspective: 1200px;
+    width: min(3.5in, 92vw);
   }
 }
 .hours-head {
