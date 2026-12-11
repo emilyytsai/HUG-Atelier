@@ -2102,6 +2102,170 @@ body.hours-locked {
   outline: none;
   box-shadow: 0 0 0 1.5px rgb(26 26 26 / 0.45);
 }
+
+/* The Card button stacks just above the Schedule button, same right edge. */
+.fab--card {
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 3.25rem + 0.7rem);
+}
+
+/* Business-card popup: a 3D card that spins, built from the same design as /card. */
+.card-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.75rem);
+}
+.card-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(26 26 26 / 0.46);
+  opacity: 0;
+  transition: opacity 320ms var(--ease-silk);
+}
+.card-dialog.is-open .card-scrim {
+  opacity: 1;
+}
+.card-doc {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 3vh, 1.75rem);
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 360ms var(--ease-silk),
+    scale 360ms var(--ease-silk);
+}
+.card-dialog.is-open .card-doc {
+  opacity: 1;
+  scale: 1;
+}
+.card-close {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  color: var(--color-cream);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-close:hover {
+    color: var(--color-cream);
+    background: rgb(244 244 242 / 0.18);
+  }
+}
+
+.c3d__stage {
+  perspective: 1500px;
+  width: min(380px, 84vw);
+  aspect-ratio: 1.75;
+  touch-action: none; /* the drag spins the card rather than scrolling */
+}
+.c3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(6deg) rotateY(-22deg);
+  cursor: grab;
+  will-change: transform;
+}
+.c3d:active {
+  cursor: grabbing;
+}
+.c3d__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 5% / 8.75%;
+  backface-visibility: hidden;
+  background: #fdf8eb;
+  box-shadow:
+    0 2rem 4rem rgb(26 26 26 / 0.45),
+    inset 0 0 0 1px rgb(88 73 16 / 0.08);
+  container-type: size;
+}
+.c3d__face--front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #584910;
+  transform: translateZ(1px);
+}
+.c3d__face--back {
+  transform: rotateY(180deg) translateZ(1px);
+  display: grid;
+  place-items: center;
+  padding: 6% 7%;
+}
+.c3d__hug {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20cqw;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+}
+.c3d__atelier {
+  font-size: 4.6cqw;
+  letter-spacing: 0.52em;
+  padding-left: 0.52em;
+  margin-top: 3cqh;
+}
+.c3d__panel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6cqw;
+  border-radius: 4% / 7%;
+  background: #ffffff;
+  padding: 7% 8%;
+  box-shadow: inset 0 0 0 1px rgb(88 73 16 / 0.06);
+}
+.c3d__qr {
+  flex: none;
+  width: 34cqw;
+  height: 34cqw;
+}
+.c3d__info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.4cqh;
+}
+.c3d__name {
+  margin: 0 0 1.5cqh;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11cqw;
+  letter-spacing: 0.06em;
+  color: #c29409;
+}
+.c3d__line {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 3.5cqw;
+  letter-spacing: 0.02em;
+  color: #584910;
+}
+.c3d__hint {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(244 244 242 / 0.72);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-doc,
+  .card-scrim {
+    transition: none;
+  }
+}
 .hours-head {
   flex: none;
   margin-bottom: clamp(1rem, 2.5vw, 1.5rem);

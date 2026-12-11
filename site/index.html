@@ -21,6 +21,7 @@
   <script src="assets/js/catalog.js" defer></script>
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/popup-calendar.js" defer></script>
+  <script src="assets/js/card3d.js" defer></script>
 </head>
 <body class="font-sans">
   <div id="loader" class="loader" aria-hidden="true">
@@ -171,6 +172,48 @@
       </svg>
     </span>
   </button>
+
+  <!-- Business card: a floating button, above Schedule, that pops a 3D render of the card. -->
+  <button id="card-fab" type="button" class="fab fab--right fab--card glass" aria-haspopup="dialog" aria-controls="card-dialog" aria-expanded="false" aria-label="View my business card">
+    <span class="fab__label">Card</span>
+    <span class="fab__icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+        <circle cx="8" cy="10.5" r="2"/>
+        <path d="M13 9.5h5M13 12.5h5M6 15.5h12"/>
+      </svg>
+    </span>
+  </button>
+
+  <div id="card-dialog" class="card-dialog" role="dialog" aria-modal="true" aria-label="Roby Ho business card" hidden>
+    <div class="card-scrim" data-card-close></div>
+    <div class="card-doc" role="document">
+      <button id="card-close" type="button" class="hours-close card-close" aria-label="Close" data-card-close>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="c3d__stage">
+        <div class="c3d" id="c3d">
+          <div class="c3d__face c3d__face--front">
+            <span class="c3d__hug">HUG</span>
+            <span class="c3d__atelier">ATELIER</span>
+          </div>
+          <div class="c3d__face c3d__face--back">
+            <div class="c3d__panel">
+              <img class="c3d__qr" src="/card/qr.svg" alt="" width="180" height="180">
+              <div class="c3d__info">
+                <p class="c3d__name">ROBY HO</p>
+                <p class="c3d__line">(818) 943-8832</p>
+                <p class="c3d__line">robyhobusiness@gmail.com</p>
+                <p class="c3d__line">instagram: huggesu</p>
+                <p class="c3d__line">discord: hug4</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="c3d__hint">Drag to spin</p>
+    </div>
+  </div>
 
   <div id="hours-dialog" class="hours-dialog" role="dialog" aria-modal="true" aria-labelledby="hours-title" aria-describedby="hours-sub" hidden>
     <div class="hours-scrim" data-hours-close></div>
