@@ -128,6 +128,7 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Gold-plated Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "Cubic Zirconia", "7.0 - 8.0mm"],
       price: 76,
+      sold: true,
     },
     {
       name: "Water Drop Earrings",
