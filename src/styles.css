@@ -2163,18 +2163,20 @@ body.hours-locked {
      spills past the edges on a wide or short window. */
   width: min(90vw, calc(76vh * 1.75), 880px);
   aspect-ratio: 1.75;
-  touch-action: none; /* the drag spins the card rather than scrolling */
+  touch-action: manipulation;
 }
 .c3d {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(6deg) rotateY(-22deg);
-  cursor: grab;
+  transform: rotateY(0deg);
+  cursor: pointer;
   will-change: transform;
+  /* A smooth, slightly weighted turn when the card is clicked. */
+  transition: transform 900ms cubic-bezier(0.62, 0.02, 0.2, 1);
 }
-.c3d:active {
-  cursor: grabbing;
+.c3d--instant {
+  transition: none;
 }
 .c3d__face {
   position: absolute;
@@ -2268,7 +2270,8 @@ body.hours-locked {
 }
 @media (prefers-reduced-motion: reduce) {
   .card-doc,
-  .card-scrim {
+  .card-scrim,
+  .c3d {
     transition: none;
   }
 }
