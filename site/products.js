@@ -344,6 +344,7 @@ window.HUG_ATELIER = {
       alt: "round freshwater pearl, white",
       badges: ["Gold-plated Luxury-Grade Silver", "Round Pearl", "Freshwater Pearls", "White", "5.0 - 6.0mm"],
       price: 46,
+      sold: true,
     },
     {
       name: "Pebble Line Necklace",
