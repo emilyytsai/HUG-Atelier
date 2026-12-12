@@ -500,13 +500,13 @@
         <!-- Tabs: coursework, awards, certificates, languages (tabs.js). -->
         <div class="acad" data-tabs>
           <div class="acad__tabs" role="tablist" aria-label="Academics">
-          <button type="button" role="tab" class="acad__tab" id="tab-course" aria-controls="panel-course" aria-selected="true">Relevant Coursework</button>
-          <button type="button" role="tab" class="acad__tab" id="tab-awards" aria-controls="panel-awards" aria-selected="false" tabindex="-1">Awards</button>
+          <button type="button" role="tab" class="acad__tab" id="tab-awards" aria-controls="panel-awards" aria-selected="true">Awards</button>
+          <button type="button" role="tab" class="acad__tab" id="tab-course" aria-controls="panel-course" aria-selected="false" tabindex="-1">Relevant Coursework</button>
           <button type="button" role="tab" class="acad__tab" id="tab-certs" aria-controls="panel-certs" aria-selected="false" tabindex="-1">Certificates</button>
           <button type="button" role="tab" class="acad__tab" id="tab-lang" aria-controls="panel-lang" aria-selected="false" tabindex="-1">Languages</button>
           </div>
 
-          <div class="acad__panel" role="tabpanel" id="panel-course" aria-labelledby="tab-course">
+          <div class="acad__panel" role="tabpanel" id="panel-course" aria-labelledby="tab-course" hidden>
             <div class="acad__cols">
               <div>
                 <h3 class="acad__h">Completed</h3>
@@ -557,7 +557,7 @@
             </div>
           </div>
 
-          <div class="acad__panel" role="tabpanel" id="panel-awards" aria-labelledby="tab-awards" hidden>
+          <div class="acad__panel" role="tabpanel" id="panel-awards" aria-labelledby="tab-awards">
             <ul class="acad__boxes">
               <li class="acad__box"><span class="acad__big">1st Place, CSUF Sales Games</span><span class="acad__when">Fall 2025</span></li>
               <li class="acad__box"><span class="acad__big">Student of the Year, Business Department</span><span class="acad__org">La Quinta High School</span><span class="acad__when">2022-2023</span></li>
